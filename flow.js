@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261229zf';
+import { t } from './i18n.js?v=20261229zg';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -52,8 +52,8 @@ const STAGES = [
   { key: 'flowTension', dur: 13, at: [1.29, 0.285, 1.447], dist: 0.46, dir: [0.6, 0.3, 0.74] },
   { key: 'flowTraverse', dur: 18, at: [1.25, 0.83, 1.4476], dist: 0.72, dir: [0.6, 0.8, 0.04] },
   { key: 'flowWinder', dur: 24, at: [1.65, 0.75, 1.17], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
-  { key: 'flowDoffDown', dur: 4, ...COPVIEW, go: true },
   { key: 'flowDoffShift', dur: 4.5, ...COPVIEW, go: true },
+  { key: 'flowDoffDown', dur: 4, ...COPVIEW, go: true },
   { key: 'flowDoffTurn', dur: 8, ...COPVIEW, at: [2.0, 0.84, 1.3], dist: 1.75, go: true },
   { key: 'flowDoffUp', dur: 7, ...COPVIEW, go: true },
   { key: 'flowDoffPush', dur: 6.5, at: [1.65, 1.0, 1.55], dist: 2.6, dir: [0.42, 0.3, 0.86], go: true },
@@ -61,7 +61,7 @@ const STAGES = [
 let sum = 0;
 for (const s of STAGES) { s.start = sum; sum += s.dur; }
 const at = key => STAGES.findIndex(s => s.key === key);
-const WIND = { start: STAGES[at('flowTraverse')].start, dur: STAGES[at('flowTraverse')].dur + STAGES[at('flowWinder')].dur }, DOFF = { start: STAGES[at('flowDoffDown')].start, dur: STAGES.filter(s => s.key.startsWith('flowDoff')).reduce((a, s) => a + s.dur, 0) };
+const WIND = { start: STAGES[at('flowTraverse')].start, dur: STAGES[at('flowTraverse')].dur + STAGES[at('flowWinder')].dur }, DOFF = { start: STAGES[at('flowDoffShift')].start, dur: STAGES.filter(s => s.key.startsWith('flowDoff')).reduce((a, s) => a + s.dur, 0) };
 const NEW_WIND = 20.6;                                 // second of the cop change at which the yarn is cut and the new paper tube starts winding
 const R0 = 0.0455, R1 = 0.111, BAIL = 0.0305;           // new and full package radius, Roller Bail radius (Winder file)
 const CHIP = new THREE.Color(0xffffff), MELT = new THREE.Color(0xff9a1f), YARN = new THREE.Color(0xf4f8ff);
@@ -1152,10 +1152,10 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const p = on ? clamp01(w / WIND.dur) : 0, c = Math.max(0, w - WIND.dur); // c = seconds into the cop change
     const size = q => Math.sqrt(R0 * R0 + (R1 * R1 - R0 * R0) * q);
     const R = size(p), changing = on && c > 0, caught = c >= NEW_WIND, cut = caught;
-    // cop change, step by step: TR Box down, Yarn Shift Guide drags the yarn, Turret turns, TR Box up with the cut, Pusher
-    const drop = ease((c - 0.8) / 2.4), drag = c < NEW_WIND + 0.7 ? ease((c - 5) / 2.6) : 1 - ease((c - NEW_WIND - 0.7) / 1.2);
+    // cop change, in the order of the Winder file: Yarn Shift Guide drags the yarn, TR Box down, Turret turns, TR Box up with the cut, Pusher
+    const drop = ease((c - 5.3) / 2.4), drag = c < NEW_WIND + 0.7 ? ease((c - 1.2) / 2.6) : 1 - ease((c - NEW_WIND - 0.7) / 1.2);
     const turnF = 1093 + 108 * clamp01((c - 8.9) / 6.9), rise = ease((c - 17) / 2.2), arm = c < NEW_WIND + 1.6 ? ease((c - 19.2) / 1.3) : 1 - ease((c - NEW_WIND - 1.6) / 1);
-    const open = changing ? ease((c - 4.3) / 0.6) * (1 - ease((c - NEW_WIND) / 0.6)) : 0;
+    const open = changing ? ease((c - 0.5) / 0.6) * (1 - ease((c - NEW_WIND) / 0.6)) : 0;
     const th = changing ? turnAt(turnF) : 0, half = th / Math.PI, push0 = DOFF.dur - 5.9;
     const push = c < push0 ? 0 : c < push0 + 2.5 ? ease((c - push0) / 2.5) : c < push0 + 3 ? 1 : 1 - ease((c - push0 - 3) / 2);
     const out = c < push0 ? 0 : ease((c - push0) / 2.5) * 0.707;

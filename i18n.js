@@ -163,10 +163,10 @@ export const STRINGS = {
     flowTensionText: 'เส้นด้ายออกจาก OFR ผ่าน Guide Roller แล้วขึ้นไปแตะ Ceramic Guide ของ Tension Detector เพื่อตรวจจับแรงตึงของเส้นด้ายทุกเส้นตลอดเวลาก่อนพันเข้าลูก (กราฟเป็นภาพจำลอง ไม่ใช่ค่าจริง)',
     flowInterlace: 'Interlace Air Guide',
     flowInterlaceText: 'หัวเป่า 1 หัวต่อเส้นด้าย 1 เส้น ลมแรง 2 เส้นพุ่งใส่เส้นด้าย ทำให้เส้นใยพันกันเป็นปมถี่ๆ ตลอดเส้น ด้ายจึงไม่แตกเส้นตอนพันเข้าลูกและตอนนำไปใช้ต่อ',
-    flowDoffDown: 'กลับ Cop 1: TR Box ลง',
-    flowDoffDownText: 'ลูกด้ายเต็มแล้ว TR Box เลื่อนลง ให้ Roller Bail ห่างจากลูกด้าย และเปิดทางให้ Turret หมุนได้',
-    flowDoffShift: 'กลับ Cop 2: Yarn Shift Guide ลากเส้นด้าย',
-    flowDoffShiftText: 'Yarn Shift Guide (สีเขียว) เลื่อนลากเส้นด้ายออกไปด้านข้าง ไปรอที่ตำแหน่งจับเส้นด้ายของหลอดเปล่า',
+    flowDoffShift: 'กลับ Cop 1: Yarn Shift Guide ลากเส้นด้าย',
+    flowDoffShiftText: 'ลูกด้ายเต็มแล้ว Yarn Shift Guide (สีเขียว) เลื่อนลากเส้นด้ายออกไปด้านข้าง ไปรอที่ตำแหน่งจับเส้นด้ายของหลอดเปล่า',
+    flowDoffDown: 'กลับ Cop 2: TR Box ลง',
+    flowDoffDownText: 'TR Box เลื่อนลง ให้ Roller Bail ห่างจากลูกด้าย และเปิดทางให้ Turret หมุนได้',
     flowDoffTurn: 'กลับ Cop 3: Turret หมุนครึ่งรอบ',
     flowDoffTurnText: 'Turret หมุนครึ่งรอบ ลูกด้ายเต็มขึ้นไปด้านบน หลอดกระดาษเปล่าลงมาแทนที่ โดยเส้นด้ายยังวิ่งต่อเนื่อง',
     flowDoffUp: 'กลับ Cop 4: TR Box ขึ้น พร้อม Cutter ตัด',
@@ -330,10 +330,10 @@ export const STRINGS = {
     flowTensionText: 'After the OFR the yarn goes round the Guide Roller and up across the ceramic guide of the Tension Detector, which senses the tension of every yarn all the time before winding. (The graph is an illustration, not real values.)',
     flowInterlace: 'Interlace Air Guide',
     flowInterlaceText: 'One nozzle for each yarn. Two strong air streams hit the yarn and tangle its filaments into closely spaced knots along the whole length, so it does not split when it is wound and later used.',
-    flowDoffDown: 'Cop change 1: TR Box down',
-    flowDoffDownText: 'The package is full. The TR Box moves down, so the Roller Bail leaves the package and the Turret is free to turn.',
-    flowDoffShift: 'Cop change 2: Yarn Shift Guide drags the yarn',
-    flowDoffShiftText: 'The Yarn Shift Guide (green) drags the yarn to the side, to the place where the empty paper tube will catch it.',
+    flowDoffShift: 'Cop change 1: Yarn Shift Guide drags the yarn',
+    flowDoffShiftText: 'The package is full. The Yarn Shift Guide (green) drags the yarn to the side, to the place where the empty paper tube will catch it.',
+    flowDoffDown: 'Cop change 2: TR Box down',
+    flowDoffDownText: 'The TR Box moves down, so the Roller Bail leaves the package and the Turret is free to turn.',
     flowDoffTurn: 'Cop change 3: Turret turns half a round',
     flowDoffTurnText: 'The Turret turns half a round. The full package goes up and an empty paper tube takes its place, while the yarn keeps running.',
     flowDoffUp: 'Cop change 4: TR Box up, Cutter cuts',
@@ -512,10 +512,10 @@ export const STRINGS = {
     flowTensionText: 'OFR を出た糸は Guide Roller を回り、Tension Detector のセラミックガイドに触れながら上がります。巻き取る前に、すべての糸の張力を常に検出します。(グラフはイメージで、実際の値ではありません。)',
     flowInterlace: 'Interlace Air Guide',
     flowInterlaceText: '糸 1 本にノズル 1 個です。2 本の強い空気流が糸に当たり、繊維が絡んで細かい間隔の結び目ができます。これにより、巻取り時や使用時に糸が割れません。',
-    flowDoffDown: 'Cop 切替 1: TR Box 下降',
-    flowDoffDownText: '満巻になると TR Box が下降し、Roller Bail がパッケージから離れて、Turret が回転できるようになります。',
-    flowDoffShift: 'Cop 切替 2: Yarn Shift Guide が糸を寄せる',
-    flowDoffShiftText: 'Yarn Shift Guide (緑) が糸を横へ寄せ、空の紙管が糸をつかむ位置まで運びます。',
+    flowDoffShift: 'Cop 切替 1: Yarn Shift Guide が糸を寄せる',
+    flowDoffShiftText: '満巻になると Yarn Shift Guide (緑) が糸を横へ寄せ、空の紙管が糸をつかむ位置まで運びます。',
+    flowDoffDown: 'Cop 切替 2: TR Box 下降',
+    flowDoffDownText: 'TR Box が下降し、Roller Bail がパッケージから離れて、Turret が回転できるようになります。',
     flowDoffTurn: 'Cop 切替 3: Turret 半回転',
     flowDoffTurnText: 'Turret が半回転し、満巻のパッケージが上へ、空の紙管が下へ移動します。糸は走り続けます。',
     flowDoffUp: 'Cop 切替 4: TR Box 上昇と Cutter の切断',
@@ -619,7 +619,7 @@ export function mountLangPicker() {
     nav.closest('header').after(nav); // its own bar under the header
     ZONES.forEach(([href, name, icon], i) => {
       const on = i >= from && i <= to ? ' class="on"' : '';
-      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261229zf"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
+      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261229zg"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
     });
     const cur = nav.querySelector('[aria-current]');
     if (cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
