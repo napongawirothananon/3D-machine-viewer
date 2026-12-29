@@ -1,6 +1,6 @@
 // Text of pfy.html in Thai, English and Japanese.
 // No company name, item numbers, capacity or process values.
-import { mountLangPicker, getLang } from "./i18n.js?v=20261229y";
+import { mountLangPicker, getLang } from "./i18n.js?v=20261229z";
 const S = {
 th: {
  intro: 'แผนก PFY รับผิดชอบการผลิตเส้นด้ายโพลีเอสเตอร์ใยยาว (Polyester Filament Yarn) ครบทุกขั้นตอน ตั้งแต่การผสมเม็ด Chip การหลอม การฉีดเส้นใย การดึงยืด จนถึงการกรอเก็บเป็นลูกด้าย เพื่อส่งมอบวัตถุดิบที่มีคุณภาพสม่ำเสมอให้แก่อุตสาหกรรมปลายทาง',
