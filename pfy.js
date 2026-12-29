@@ -1,6 +1,6 @@
 // Text of pfy.html in Thai, English and Japanese.
 // No company name, item numbers, capacity or process values.
-import { mountLangPicker, getLang } from "./i18n.js?v=20261229f";
+import { mountLangPicker, getLang } from "./i18n.js?v=20261229g";
 const S = {
 th: {
  intro: 'PFY ย่อมาจาก Polyester Filament Yarn คือเส้นด้ายโพลีเอสเตอร์แบบใยยาว แผนก PFY เปลี่ยนเม็ด Chip ให้เป็นลูกด้ายที่พร้อมนำไปใช้ต่อ',
@@ -11,18 +11,6 @@ th: {
  longT: 'ใยยาว (Filament)', longP: 'เส้นใยยาวตลอดทั้งเส้นด้าย ผิวจึงเรียบ และมีปลายขนน้อย',
  useT: "Application: เส้นด้ายของเราไปเป็นอะไร",
  useP: "แบ่งตามชนิดวัสดุ สีของลูกด้ายในภาพคือสีเส้นด้ายที่ผลิต",
- g1: "PET White",
- g1L: [["Seat belt", "เข็มขัดนิรภัยในรถ"], ["Sling belt", "สายพานผ้าใบสำหรับยกของหนัก"], ["Accessory belt", "สายรัดและสายกระเป๋า"], ["Rope", "เชือก"], ["Resin hose", "เส้นใยเสริมแรงในสายยางพลาสติก"], ["Rubber hose", "เส้นใยเสริมแรงในท่อยาง"]],
- g2: "PET Dope dye",
- g2L: [["Fishing net", "อวนและตาข่ายจับปลา"], ["Shore protection net", "ตาข่ายป้องกันชายฝั่ง"], ["Safety rope", "เชือกนิรภัย"], ["Sling belt", "สายพานผ้าใบสำหรับยกของหนัก"], ["Round sling", "สลิงผ้าใบแบบวงกลม"]],
- g3: "PET Recycled",
- g3L: [["Sewing thread", "ด้ายเย็บ"]],
- g4: "Nylon6 Dope dye",
- g4L: [["Fishing net", "อวนและตาข่ายจับปลา"]],
- g5: "Nylon6 White",
- g5L: [["Fishing net", "อวนและตาข่ายจับปลา"], ["Heavy rope", "เชือกรับแรงสูง"], ["Starter rope", "เชือกดึงสตาร์ทเครื่องยนต์"]],
- g6: "Nylon66",
- g6L: [["Airbag cushion", "ถุงลมนิรภัย"], ["Bicycle tire", "ผ้าใบเสริมแรงในยางจักรยาน"]],
  stepT: 'จาก Chip เป็นลูกด้าย 7 ขั้น ใน 2 Zone', stepP: 'งานของแผนกแบ่งเป็น 2 Zone ตามสภาพของวัสดุ Spinning Zone ทำเส้นใย ส่วน Winding Zone ดึงยืดและพันเก็บ',
  zs: 'ขั้นที่ 1 ถึง 5 จากเม็ด Chip จนเป็นเส้นใยที่เย็นตัวแล้ว', zw: 'ขั้นที่ 6 และ 7 จากเส้นใยจนเป็นลูกด้าย',
  in: 'เข้า', out: 'ออก', see: 'ดูโมเดล',
@@ -45,18 +33,6 @@ en: {
  longT: 'Filament (long fibre).', longP: 'Each fibre runs the full length of the yarn, so the surface is smooth with few loose ends.',
  useT: "Applications: what our yarn becomes",
  useP: "Grouped by material. The package colours show the yarn colours made.",
- g1: "PET White",
- g1L: [["Seat belt", "Safety belts in cars"], ["Sling belt", "Webbing slings for lifting heavy loads"], ["Accessory belt", "Straps and bag belts"], ["Rope", "Ropes"], ["Resin hose", "Reinforcement in plastic hoses"], ["Rubber hose", "Reinforcement in rubber hoses"]],
- g2: "PET Dope dye",
- g2L: [["Fishing net", "Nets for fishing"], ["Shore protection net", "Nets that protect the coast"], ["Safety rope", "Ropes for safety use"], ["Sling belt", "Webbing slings for lifting heavy loads"], ["Round sling", "Endless loop slings"]],
- g3: "PET Recycled",
- g3L: [["Sewing thread", "Thread for sewing"]],
- g4: "Nylon6 Dope dye",
- g4L: [["Fishing net", "Nets for fishing"]],
- g5: "Nylon6 White",
- g5L: [["Fishing net", "Nets for fishing"], ["Heavy rope", "Ropes for high loads"], ["Starter rope", "Pull cords that start engines"]],
- g6: "Nylon66",
- g6L: [["Airbag cushion", "Car airbags"], ["Bicycle tire", "Fabric reinforcement in bicycle tyres"]],
  stepT: 'Chip to yarn package: seven steps in two zones', stepP: 'The department’s work is split into two zones by the state of the material. The Spinning Zone makes the filaments; the Winding Zone draws and winds them.',
  zs: 'Steps 1 to 5: from chips to cooled filaments', zw: 'Steps 6 and 7: from filaments to yarn packages',
  in: 'In', out: 'Out', see: 'View the model:',
@@ -79,18 +55,6 @@ ja: {
  longT: '長繊維（Filament）', longP: '繊維が糸の全長にわたって続くため、表面がなめらかで毛羽が少なくなります。',
  useT: "用途：糸が使われる製品",
  useP: "素材別にまとめています。パッケージの色は、生産している糸の色です。",
- g1: "PET White",
- g1L: [["Seat belt", "自動車のシートベルト"], ["Sling belt", "重い物を吊るベルトスリング"], ["Accessory belt", "ストラップやかばんのベルト"], ["Rope", "ロープ"], ["Resin hose", "樹脂ホースの補強糸"], ["Rubber hose", "ゴムホースの補強糸"]],
- g2: "PET Dope dye",
- g2L: [["Fishing net", "漁網"], ["Shore protection net", "海岸保護用ネット"], ["Safety rope", "安全ロープ"], ["Sling belt", "重い物を吊るベルトスリング"], ["Round sling", "輪状のラウンドスリング"]],
- g3: "PET Recycled",
- g3L: [["Sewing thread", "縫い糸"]],
- g4: "Nylon6 Dope dye",
- g4L: [["Fishing net", "漁網"]],
- g5: "Nylon6 White",
- g5L: [["Fishing net", "漁網"], ["Heavy rope", "高荷重用ロープ"], ["Starter rope", "エンジン始動用ロープ"]],
- g6: "Nylon66",
- g6L: [["Airbag cushion", "エアバッグ"], ["Bicycle tire", "自転車タイヤの補強布"]],
  stepT: 'Chip からパッケージまで：2 つの Zone、7 つの工程', stepP: '部門の仕事は、材料の状態によって 2 つの Zone に分かれます。Spinning Zone でフィラメントを作り、Winding Zone で延伸して巻き取ります。',
  zs: '工程 1～5：Chip から冷えたフィラメントまで', zw: '工程 6～7：フィラメントからパッケージまで',
  in: '入る', out: '出る', see: 'モデルを見る：',
@@ -108,12 +72,6 @@ ja: {
 function render() {
   const s = S[getLang()] || S.th;
   document.querySelectorAll('[data-a]').forEach(el => { el.textContent = s[el.dataset.a]; });
-  document.querySelectorAll('[data-apps]').forEach(el => {
-    el.replaceChildren(...s[el.dataset.apps].map(([name, what]) => {
-      const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('span');
-      b.textContent = name; d.textContent = what; li.append(b, d); return li;
-    }));
-  });
 }
 document.addEventListener('langchange', render);
 mountLangPicker(); // sets the language and fires langchange
