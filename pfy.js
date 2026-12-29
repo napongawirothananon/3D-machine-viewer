@@ -1,6 +1,6 @@
 // Text of pfy.html in Thai, English and Japanese.
 // No company name, item numbers, capacity or process values.
-import { mountLangPicker, getLang } from "./i18n.js?v=20261229g";
+import { mountLangPicker, getLang } from "./i18n.js?v=20261229h";
 const S = {
 th: {
  intro: 'PFY ย่อมาจาก Polyester Filament Yarn คือเส้นด้ายโพลีเอสเตอร์แบบใยยาว แผนก PFY เปลี่ยนเม็ด Chip ให้เป็นลูกด้ายที่พร้อมนำไปใช้ต่อ',

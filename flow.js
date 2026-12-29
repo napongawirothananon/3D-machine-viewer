@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261229g';
+import { t } from './i18n.js?v=20261229h';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -71,8 +71,6 @@ const RATIO = {
   flowDraw2: ['Total Draw Ratio = 4GR ÷ 1GR', '1GR', '4GR'], flowRelax: ['Relax Ratio (%) = (4GR − 5GR) ÷ 4GR × 100', '4GR', '5GR'],
   flowOFR: ['OFR Ratio (%) = (OFR − 5GR) ÷ 5GR × 100', '5GR', 'OFR'],
 };
-// where on yarn 1 (share of its length) the wraps of each pair of rolls lie
-const WRAPS = { flow1GR: ['1GR', 0.02, 0.135], flow2GR: ['2GR', 0.135, 0.27], flowDraw1: ['3GR', 0.29, 0.46], flowDraw2: ['4GR', 0.46, 0.735], flowRelax: ['5GR', 0.746, 0.93] };
 // layers of the Pack from the top: part names of the Pack file, colour, stage
 const LAYERS = [
   { name: 'T-Block', re: /^(CMP-003|CMP-018)/, color: 0x8fb0dc, stage: 'flowPkInlet', y: 0.22 },
@@ -812,19 +810,13 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   function setPanel(key) {
     const neck = key === 'flowNeck', pack = PACK.has(key), on = RATIO[key] || neck || pack;
     panel.hidden = !on; if (!on) return;
-    neckCv.hidden = !neck; panL.hidden = !pack; panR.hidden = neck || pack; panF.hidden = !RATIO[key]?.[0]; panC.hidden = !WRAPS[key]; panN.hidden = false;
+    neckCv.hidden = !neck; panL.hidden = !pack; panR.hidden = neck || pack; panF.hidden = !RATIO[key]?.[0]; panN.hidden = false;
     panT.textContent = t(neck ? 'flowNeckZoom' : pack ? 'flowLayers' : 'flowRolls');
     panN.textContent = t(neck ? 'flowNeckNote' : pack ? 'flowLayersNote' : 'flowRollsNote');
     if (pack) for (const { l, row } of layerRows) row.classList.toggle('on', l.stage === key);
     if (neck || pack) return;
     const [f, a, b] = RATIO[key]; panF.textContent = f;
-    for (const { r, row, wd } of rows) { row.classList.toggle('on', r.name === a || r.name === b); wd.textContent = r.heat < 0 ? '' : t('flowHeat' + r.heat); row.querySelector('.wr').textContent = wrapsOf[r.name] ? fmtWrap(wrapsOf[r.name]) : ''; }
-  }
-  function countWraps(key, share) {
-    const w = WRAPS[key]; if (!w) return;
-    const all = wrapsOf[w[0]], n = Math.abs(turned(Math.min(share, w[2])) - turned(w[1])), done = n > all - 0.45;
-    const txt = done ? t('flowWrapDone').replace('{r}', w[0]).replace('{n}', fmtWrap(all)) : t('flowWrapNow').replace('{r}', w[0]).replace('{n}', Math.min(Math.floor(n) + 1, Math.ceil(all)));
-    if (panC.textContent !== txt) panC.textContent = txt;
+    for (const { r, row, wd } of rows) { row.classList.toggle('on', r.name === a || r.name === b); wd.textContent = r.heat < 0 ? '' : t('flowHeat' + r.heat); }
   }
   // one filament, magnified: thick and slow with tangled molecules, then thin and fast with molecules in line
   function drawNeck() {
@@ -849,12 +841,6 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     g.fillStyle = '#ffc27a'; g.textAlign = 'left'; g.fillText('← 2GR', 8, 44); g.fillText(t('flowNeckA'), 8, H - 22);
     g.fillStyle = '#9adfff'; g.textAlign = 'right'; g.fillText('3GR →', W - 8, 44); g.fillText(t('flowNeckB'), W - 8, H - 22);
   }
-  // wraps on each pair of rolls: turning of yarn 1 in full circles, from the yarn curve of the Take Up file
-  const turned = (() => { const q = yarns[0].path, out = [0]; for (let i = 1; i < q.p.length - 1; i++) { const a = q.p[i - 1], b = q.p[i], c = q.p[i + 1], ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y; out.push(out[i - 1] + Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) / (2 * Math.PI)); } out.push(out[out.length - 1]); return u => { const d = clamp01(u) * q.len; let i = 0; while (i < q.s.length - 1 && q.s[i + 1] <= d) i++; return out[i]; }; })();
-  const wrapsOf = Object.fromEntries(Object.values(WRAPS).map(([n, a, b]) => [n, Math.round(Math.abs(turned(b) - turned(a)) * 2) / 2]));
-  const fmtWrap = n => t('flowWraps').replace('{n}', n % 1 ? t('flowHalf').replace('{n}', Math.floor(n)) : n);
-  rows.forEach(({ r, row }) => { const w = document.createElement('span'); w.className = 'wr'; row.append(w); });
-  const panC = document.createElement('p'); panC.className = 'count'; panel.insertBefore(panC, panF);
   const layerRows = LAYERS.map(l => { const row = document.createElement('div'), sw = document.createElement('i'), nm = document.createElement('span'); sw.style.background = hex(l.color); nm.textContent = l.name; row.append(sw, nm); return { l, row }; });
   const panL = document.createElement('div'); panL.className = 'layers'; panL.append(...layerRows.map(x => x.row)); panel.insertBefore(panL, panR);
   let capKey = '';
@@ -996,7 +982,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
 
     let yk = 0;
     for (const s of STAGES) if (s.yarn && time > s.start) yk += (s.yarn - yk) * clamp01((time - s.start) / (s.dur * (s.run || 0.45))); // reaches the guide early, then the camera stays
-    yarnMat.dashOffset = -time * 1.6; countWraps(shown, yk);
+    yarnMat.dashOffset = -time * 1.6;
     for (const y of yarns) { y.line.geometry.instanceCount = Math.floor(yk * y.line.userData.count); y.line.visible = yk > 0; }
 
     // winding: the package grows, the yarn is traversed over its width

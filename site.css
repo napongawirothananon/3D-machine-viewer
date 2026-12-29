@@ -113,7 +113,7 @@ table.props td:first-child { color: var(--muted); width: 42%; }
 .line-fig { margin: 0; }
 .line-pic { position: relative; height: clamp(540px, 80vh, 860px); aspect-ratio: 1210 / 1160; }
 /* the picture is larger than the box: x -430..1640, y -140..1300 in the units of the svg; its edges fade into the band */
-.line-pic img { position: absolute; left: -35.54%; top: -12.07%; width: 171.07%; height: 124.14%; max-width: none; }
+.line-pic img { position: absolute; left: 0; top: 0; height: 100%; width: 72.15%; }
 .line-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .yarn-path { fill: none; stroke: var(--flow); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
 .yarn-path .s6 { stroke-width: 1.8; }
@@ -271,8 +271,6 @@ footer.site { border-top: 1px solid var(--blue-line); padding: 16px 24px; color:
 #flowPanel .rolls div.on { opacity: 1; background: rgba(255,255,255,.14); }
 #flowPanel .nm { font-weight: 600; } #flowPanel i { width: 16px; height: 16px; border-radius: 50%; } #flowPanel .wd { font-size: 15px; }
 #flowPanel .tr { height: 10px; background: rgba(255,255,255,.14); border-radius: 0; } #flowPanel u { display: block; height: 100%; background: #fff; border-radius: 0; }
-#flowPanel .wr { font-size: 14px; text-align: right; }
-#flowPanel .count { margin: 10px 0 0; font-size: 19px; font-weight: 600; color: #ffd54a; }
 #flowPanel .layers { margin-top: 8px; } #flowPanel .layers div { display: flex; gap: 12px; align-items: center; padding: 6px 8px; font-size: 17px; border-radius: 0; opacity: .55; }
 #flowPanel .layers div.on { opacity: 1; font-weight: 600; background: rgba(255,255,255,.16); } #flowPanel .layers i { border-radius: 0; width: 26px; }
 #flowPanel .on u { background: var(--flow); }
