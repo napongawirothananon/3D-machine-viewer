@@ -11,11 +11,10 @@
 <link rel="stylesheet" href="site.css">
 <style>
   /* Home: zone flow (production line order, follows the yarn path) */
-  .line { display: grid; grid-template-columns: 1fr 2.4fr 1fr; gap: 16px; align-items: stretch; }
-  .side { display: grid; gap: 12px; }
+  .line { display: grid; grid-template-columns: 3fr 1.2fr; gap: 16px; align-items: stretch; }
   .spin { background: #E6EEF8; border-radius: 12px; padding: 16px; margin: 0 !important; display: flex; flex-direction: column; gap: 12px; }
   .spin h3 { margin: 0; color: #0B3D7A; font-size: 20px; }
-  .spin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+  .spin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; flex: 1; }
   .hero p { max-width: 70ch; margin-inline: 0; }
   .zone { min-height: 44px; display: flex; flex-direction: column; gap: 8px; background: #fff; color: #0B3D7A; border: 2px solid #0B3D7A; border-radius: 12px; padding: 18px; text-decoration: none; box-sizing: border-box; }
   .zone:hover, .zone:focus-visible { background: #E6EEF8; outline: none; box-shadow: 0 0 0 3px #9bb8dc; }
@@ -47,16 +46,14 @@
   <section id="zones" aria-labelledby="zones-title">
     <h2 id="zones-title" data-i18n="zoneFlowLabel"></h2>
     <div class="line">
-      <div class="side">
+      <section class="spin" aria-labelledby="spin-title">
+        <h3 id="spin-title">Spinning Zone</h3>
+        <div class="spin-grid">
       <a class="zone" href="microsuper.html">
         <span class="zone-no">1</span>
         <span class="zone-name">Micro Super</span>
         <span class="zone-desc" data-i18n="zoneMicroDesc"></span>
       </a>
-      </div>
-      <section class="spin" aria-labelledby="spin-title">
-        <h3 id="spin-title">Spinning Zone</h3>
-        <div class="spin-grid">
       <a class="zone" href="extruder.html">
         <span class="zone-no">2</span>
         <span class="zone-name">Extruder</span>
@@ -80,7 +77,9 @@
         </div>
         <a class="btn" href="spinning.html" data-i18n="goSpinning"></a>
       </section>
-      <div class="side">
+      <section class="spin" aria-labelledby="wind-title">
+        <h3 id="wind-title">Winding Zone</h3>
+        <div class="spin-grid">
       <a class="zone" href="takeup.html">
         <span class="zone-no">6</span>
         <span class="zone-name">Take Up</span>
@@ -91,7 +90,9 @@
         <span class="zone-name">Winder</span>
         <span class="zone-desc" data-i18n="zoneWinderDesc"></span>
       </a>
-      </div>
+        </div>
+        <a class="btn" href="winding.html" data-i18n="goWinding"></a>
+      </section>
     </div>
   </section>
 

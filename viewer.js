@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { t, applyLang, mountLangPicker } from './i18n.js';
+import { initFlow } from './flow.js';
 
 const body = document.body;
 const MACHINES = body.dataset.models
@@ -306,6 +307,8 @@ document.addEventListener('langchange', () => {
   buildMenu();
 });
 
+let flowTick = null;
+
 // ---- load models -----------------------------------------------------------
 const loader = new GLTFLoader();
 const sceneBox = new THREE.Box3();
@@ -458,6 +461,8 @@ async function loadModel(m) {
     scene.add(grid);
 
     renderTree();
+    // Overview only: chip to yarn simulation. The page still works if it cannot start.
+    flowTick = await initFlow({ scene, camera, controls, renderer, components, homeView: () => homeView }).catch(e => { console.error(e); return null; });
     statusEl.textContent = `${t('loaded')}: ${components.size} ${t('pieces')}`;
     setTimeout(() => { statusEl.style.opacity = '0.5'; }, 2500);
   } catch (err) {
@@ -466,7 +471,9 @@ async function loadModel(m) {
   }
 })();
 
+const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
+  flowTick?.(Math.min(clock.getDelta(), 0.1));
   controls.update();
   renderer.render(scene, camera);
 });

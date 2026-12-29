@@ -1,0 +1,383 @@
+// Material flow simulation for the overview page: chip -> polymer -> filament -> yarn -> yarn package.
+// Paths come from models/flow.json (centrelines, rollers and yarn curves of the Blender files).
+// Speeds are for viewing only, not process values. Flow inside the hopper, pump, distribution block and Pack is ASSUMED.
+import * as THREE from 'three';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { t } from './i18n.js';
+
+// dur = seconds the front needs; at/dist/dir = camera for the stage
+const STAGES = [
+  { key: 'flowChip', dur: 8, at: [-0.558, 8.0, -1.95], dist: 3.6 },
+  { key: 'flowExtruder', dur: 6, at: [-0.4, 6.8, -0.95], dist: 3.6 },
+  { key: 'flowMelt', dur: 5, at: [-0.05, 6.45, 0.15], dist: 2.6 },
+  { key: 'flowPump', dur: 5, at: [0.587, 6.25, 0.35], dist: 2.4 },
+  { key: 'flowChimney', dur: 5, at: [0.587, 4.5, 0.5], dist: 5.6 },
+  { key: 'flowTakeUp', dur: 12, at: [1.15, 1.45, 0.9], dist: 4.6, dir: [-0.3, 0.22, 0.93] },
+  { key: 'flowWinder', dur: 26, at: [1.65, 0.75, 1.4], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
+];
+let sum = 0;
+for (const s of STAGES) { s.start = sum; sum += s.dur; }
+const WIND = STAGES[6], HOLD = 4;                       // seconds a full package is shown before the next one starts
+const R0 = 0.0455, R1 = 0.111, BAIL = 0.0305;           // new and full package radius, Roller Bail radius (Winder file)
+const CHIP = new THREE.Color(0xffffff), MELT = new THREE.Color(0xff9a1f), YARN = new THREE.Color(0xf4f8ff);
+const v3 = a => new THREE.Vector3(...a);
+const clamp01 = x => Math.min(1, Math.max(0, x));
+
+class Path extends THREE.Curve {
+  constructor(pts) {
+    super();
+    this.p = pts.map(v3);
+    this.s = [0];
+    for (let i = 1; i < pts.length; i++) this.s.push(this.s[i - 1] + this.p[i].distanceTo(this.p[i - 1]));
+    this.len = this.s[this.s.length - 1];
+  }
+  getPoint(u, out = new THREE.Vector3()) {
+    const d = clamp01(u) * this.len;
+    let a = 0, b = this.s.length - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (this.s[m] <= d) a = m; else b = m; }
+    return out.lerpVectors(this.p[a], this.p[b], (d - this.s[a]) / (this.s[b] - this.s[a] || 1));
+  }
+  getPointAt(u, out) { return this.getPoint(u, out); }
+}
+
+// Fat line made of separate segments: seg = [x1,y1,z1,x2,y2,z2,...], dist = [d1,d2,...] along the path for moving dashes
+function fatLine(seg, dist, mat, colors) {
+  const g = new LineSegmentsGeometry().setPositions(seg);
+  if (colors) g.setColors(colors);
+  const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(dist), 2, 1);
+  g.setAttribute('instanceDistanceStart', new THREE.InterleavedBufferAttribute(buf, 1, 0));
+  g.setAttribute('instanceDistanceEnd', new THREE.InterleavedBufferAttribute(buf, 1, 1));
+  const l = new LineSegments2(g, mat);
+  l.frustumCulled = false;
+  l.raycast = () => {};
+  l.renderOrder = 5;
+  l.userData.count = dist.length / 2;
+  return l;
+}
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export async function initFlow({ scene, camera, controls, renderer, components, homeView }) {
+  const bar = document.getElementById('flowBar');
+  if (!bar) return null;
+  const D = await fetch('models/flow.json').then(r => { if (!r.ok) throw new Error('flow.json ' + r.status); return r.json(); });
+
+  const group = new THREE.Group();
+  group.visible = false;
+  group.userData.noPick = true;
+  scene.add(group);
+  const lineMats = [];
+  const lineMat = o => { const m = new LineMaterial({ toneMapped: false, ...o }); lineMats.push(m); return m; };
+  const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), col = new THREE.Color();
+
+  // ---- chips ----
+  const chipGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.02, 8); // drawn larger than real chips so they can be seen
+  const chipSets = D.chips.map(p => {
+    const path = new Path(p), n = 170;
+    const m = new THREE.InstancedMesh(chipGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }), n);
+    const seed = Array.from({ length: n }, (_, i) => ({ u: i / n, x: Math.random() - 0.5, y: Math.random() - 0.5, z: Math.random() - 0.5, q: new THREE.Quaternion().random() }));
+    m.frustumCulled = false; m.raycast = () => {};
+    group.add(m);
+    return { path, m, seed };
+  });
+  const sA = v3(D.screw.a), sB = v3(D.screw.b), nS = 260;
+  const screwMesh = new THREE.InstancedMesh(chipGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }), nS);
+  screwMesh.frustumCulled = false; screwMesh.raycast = () => {};
+  group.add(screwMesh);
+  const screwSeed = Array.from({ length: nS }, (_, i) => ({ u: i / nS, r: 0.8 + Math.random() * 0.4, q: new THREE.Quaternion().random() }));
+
+  // ---- polymer ----
+  const meltTex = canvasTexture(128, 8, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#ff8a12'); gr.addColorStop(0.5, '#ffd06a'); gr.addColorStop(1, '#ff8a12');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  const tubes = [];
+  const tube = (pts, r, stage, from, to) => {
+    const path = new Path(pts), seg = Math.max(24, Math.round(path.len / 0.015));
+    const tex = meltTex.clone(); tex.repeat.set(path.len / 0.22, 1);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(path, seg, r, 10), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    m.raycast = () => {}; m.renderOrder = 4;
+    group.add(m);
+    tubes.push({ m, tex, stage, from, to, total: m.geometry.index.count, seg });
+  };
+  tube(D.meltMain, 0.014, 2, 0, 0.8);
+  D.meltBranch.forEach(p => tube(p, 0.012, 2, 0.8, 1));
+  D.meltPack.forEach(p => tube(p, 0.01, 3, 0, 0.95));
+  const gearShape = new THREE.Shape();
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = i % 4 < 2 ? 0.034 : 0.026; gearShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  const gearGeo = new THREE.ExtrudeGeometry(gearShape, { depth: 0.024, bevelEnabled: false }).translate(0, 0, -0.012);
+  const gears = [];
+  for (const p of D.pump) for (const s of [-1, 1]) {
+    const g = new THREE.Mesh(gearGeo, new THREE.MeshStandardMaterial({ color: 0x9fc6ff, metalness: 0.3, roughness: 0.4 }));
+    g.position.set(p[0], p[1] + s * 0.03, p[2]); g.raycast = () => {};
+    group.add(g); gears.push({ g, s });
+  }
+
+  // ---- filaments: Pack to the oiling roller ----
+  const LV = 40, NF = 18, filMat = lineMat({ linewidth: 1.3, vertexColors: true, dashed: true, dashSize: 0.16, gapSize: 0.035 });
+  const fils = D.filament.map(f => {
+    const a = v3(f.from), b = v3(f.to), seg = [], dist = [], colr = [], p = new THREE.Vector3();
+    const at = (i, l) => {
+      const k = l / LV, ang = i / NF * Math.PI * 2 + (i % 3), r = f.r * (0.35 + 0.65 * ((i % 3) / 2)) * (1 - k);
+      p.lerpVectors(a, b, k); p.x += Math.cos(ang) * r; p.z += Math.sin(ang) * r;
+      col.copy(MELT).lerp(YARN, clamp01(k * 3)); // cools in the quench air
+    };
+    const L = a.distanceTo(b) / LV;
+    for (let l = 0; l < LV; l++) for (let i = 0; i < NF; i++) {
+      at(i, l); seg.push(p.x, p.y, p.z); colr.push(col.r, col.g, col.b);
+      at(i, l + 1); seg.push(p.x, p.y, p.z); colr.push(col.r, col.g, col.b);
+      dist.push(l * L + i * 0.07, (l + 1) * L + i * 0.07);
+    }
+    const line = fatLine(seg, dist, filMat, colr);
+    group.add(line);
+    return line;
+  });
+
+  // ---- yarn through the Take Up to the guide roller of the Winder ----
+  const yarnMat = lineMat({ color: 0xe9f1ff, linewidth: 2, dashed: true, dashSize: 0.2, gapSize: 0.05 });
+  const yarns = D.yarn.map(pts => {
+    const path = new Path(pts), seg = [], dist = [];
+    for (let i = 1; i < path.p.length; i++) {
+      const a = path.p[i - 1], b = path.p[i], n = Math.max(1, Math.ceil(a.distanceTo(b) / 0.08));
+      for (let k = 0; k < n; k++) {
+        const p = new THREE.Vector3().lerpVectors(a, b, k / n), q = new THREE.Vector3().lerpVectors(a, b, (k + 1) / n);
+        seg.push(p.x, p.y, p.z, q.x, q.y, q.z);
+        const d = path.s[i] - path.s[i - 1];
+        dist.push(path.s[i - 1] + d * k / n, path.s[i - 1] + d * (k + 1) / n);
+      }
+    }
+    const line = fatLine(seg, dist, yarnMat);
+    group.add(line);
+    return { line, end: path.p[path.p.length - 1], len: path.len };
+  });
+
+  // ---- yarn packages ----
+  const packTex = canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#a9b9cf'; g.lineWidth = 3;
+    for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + 128, h); g.moveTo(i * 32, 0); g.lineTo(i * 32 - 128, h); g.stroke(); }
+  });
+  packTex.repeat.set(2, 2);
+  const RUN = 12;
+  const packs = D.winder.map((w, i) => {
+    const holder = new THREE.Group();
+    holder.position.set(w.spin[0], w.spin[1], w.z);
+    const geo = new THREE.CylinderGeometry(1, 1, 0.306, 48).rotateX(Math.PI / 2);
+    const side = new THREE.MeshStandardMaterial({ map: packTex, roughness: 0.8 }), cap = new THREE.MeshStandardMaterial({ color: 0xe4e0d4, roughness: 0.9 });
+    const cop = new THREE.Mesh(geo, [side, cap, cap]);
+    const paper = new THREE.Mesh(new THREE.CylinderGeometry(0.0445, 0.0445, 0.334, 32).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 0.9 }));
+    cop.raycast = paper.raycast = () => {};
+    holder.add(cop, paper);
+    group.add(holder);
+    const bail = new THREE.Mesh(new THREE.CylinderGeometry(BAIL, BAIL, 0.32, 32).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8fb7e8, transparent: true, opacity: 0.55, metalness: 0.4, roughness: 0.3 }));
+    bail.position.set(w.bail[0], w.bail[1], w.z); bail.raycast = () => {};
+    group.add(bail);
+    const run = fatLine(new Array(RUN * 6).fill(0), Array.from({ length: RUN * 2 }, (_, k) => k * 0.05), yarnMat);
+    group.add(run);
+    return { w, holder, cop, paper, bail, run, i };
+  });
+
+  // The TR Boxes of the Winder: they sink while the package grows, so the Roller Bail keeps touching it.
+  const trBox = { L: [], R: [] };
+  {
+    const nameR = new Set(D.trNodes), nameL = new Set(D.trNodesL);
+    const root = scene.getObjectByName('winder');
+    root?.updateWorldMatrix(true, true);
+    root?.traverse(o => {
+      for (const [k, set] of [['R', nameR], ['L', nameL]]) {
+        if (!set.has(o.name)) continue;
+        for (let p = o.parent; p; p = p.parent) if (set.has(p.name)) return;
+        const up = new THREE.Vector3(0, 1, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(o.parent.matrixWorld).invert());
+        trBox[k].push({ o, home: o.position.clone(), up });
+      }
+    });
+  }
+  const setBox = (k, dy) => { for (const n of trBox[k]) n.o.position.copy(n.home).addScaledVector(n.up, dy); };
+
+  // ---- see-through machines and dark room while the flow runs ----
+  let saved = null;
+  const ground = () => scene.getObjectByName('SceneGround');
+  const grid = () => scene.children.find(o => o.type === 'GridHelper');
+  function setGhost(on) {
+    if (on && !saved) {
+      const mats = new Set();
+      for (const key of new Set([...components.values()].map(c => c.machine))) scene.getObjectByName(key)?.traverse(o => { if (o.material) for (const m of [].concat(o.material)) mats.add(m); });
+      saved = { mats: [...mats].map(m => ({ m, t: m.transparent, o: m.opacity, d: m.depthWrite })), bg: scene.background, gc: ground().material.color.getHex() };
+      for (const { m } of saved.mats) { m.transparent = true; m.opacity = Math.min(m.opacity, 0.085); m.depthWrite = false; m.needsUpdate = true; }
+      scene.background = new THREE.Color(0x14243c);
+      ground().material.color.set(0x1a2d49);
+      if (grid()) grid().visible = false;
+    } else if (!on && saved) {
+      for (const s of saved.mats) { s.m.transparent = s.t; s.m.opacity = s.o; s.m.depthWrite = s.d; s.m.needsUpdate = true; }
+      scene.background = saved.bg;
+      ground().material.color.setHex(saved.gc);
+      if (grid()) grid().visible = true;
+      saved = null;
+    }
+  }
+
+  // ---- control bar ----
+  const play = document.createElement('button');
+  play.className = 'btn primary'; play.type = 'button'; play.id = 'flowPlay';
+  const list = document.createElement('div');
+  list.className = 'flow-stages';
+  const chips = STAGES.map((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.addEventListener('click', () => { if (!running) start(); if (time < s.start) time = s.start; follow = true; view = i; hold = true; });
+    list.appendChild(b);
+    return b;
+  });
+  const note = document.createElement('div');
+  note.className = 'flow-note';
+  bar.append(play, list, note);
+  const text = () => {
+    play.textContent = running ? t('flowStop') : t('flowPlay');
+    chips.forEach((b, i) => { b.textContent = t(STAGES[i].key); });
+    note.textContent = t('flowNote');
+  };
+
+  let running = false, time = 0, view = -1, follow = false, hold = false;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function start() {
+    running = true; time = 0; view = -1; follow = !calm; hold = false;
+    setGhost(true); group.visible = true;
+    bar.classList.add('on'); text();
+  }
+  function stop() {
+    running = false; follow = false;
+    group.visible = false; setGhost(false);
+    setBox('L', 0); setBox('R', 0);
+    camera.clearViewOffset();
+    bar.classList.remove('on'); chips.forEach(b => b.removeAttribute('aria-current'));
+    text();
+  }
+  play.addEventListener('click', () => {
+    if (!running) return start();
+    stop();
+    camera.position.copy(homeView().pos); controls.target.copy(homeView().target);
+  });
+  const release = () => { follow = hold = false; };
+  controls.addEventListener('start', release); // the visitor takes over the camera
+  document.getElementById('btnResetView')?.addEventListener('click', release);
+  document.addEventListener('langchange', text);
+  text();
+  bar.hidden = false;
+
+  const stageAt = tm => { let i = 0; STAGES.forEach((s, k) => { if (tm >= s.start) i = k; }); return i; };
+  const goal = new THREE.Vector3(), eye = new THREE.Vector3(), tmp = new THREE.Vector3();
+
+  function moveCamera(dt) {
+    if (!follow) return;
+    if (!hold) view = time > sum ? -1 : stageAt(time);
+    if (view < 0) { goal.copy(homeView().target); eye.copy(homeView().pos); }
+    else {
+      const s = STAGES[view];
+      goal.fromArray(s.at);
+      eye.fromArray(s.dir || [-0.72, 0.28, 0.64]).normalize().multiplyScalar(s.dist * Math.max(1, 1.35 / camera.aspect)).add(goal);
+    }
+    const k = calm ? 1 : 1 - Math.exp(-dt * 1.8);
+    controls.target.lerp(goal, k);
+    camera.position.lerp(eye, k);
+  }
+
+  function frame(dt) {
+    if (!running) return;
+    time += dt;
+    const f = i => clamp01((time - STAGES[i].start) / STAGES[i].dur);
+    const now = stageAt(time);
+    chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === (hold ? view : now)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    moveCamera(dt);
+
+    // chips fall through the feeders, are stirred in the hopper and drop into the Extruder
+    for (const c of chipSets) {
+      const front = time / STAGES[0].dur;
+      c.seed.forEach((s, i) => {
+        const u = (s.u + front) % 1, seen = u <= front;
+        c.path.getPoint(u, pos); pos.x += s.x * 0.05; pos.y += s.y * 0.05; pos.z += s.z * 0.05;
+        c.m.setMatrixAt(i, mat4.compose(pos, s.q, scl.setScalar(seen ? 1 : 0)));
+      });
+      c.m.instanceMatrix.needsUpdate = true;
+    }
+    // along the screw: solid white chip turns into amber melt
+    const sf = Math.max(0, (time - STAGES[1].start) / STAGES[1].dur);
+    const turns = sA.distanceTo(sB) / D.screw.pitch;
+    screwSeed.forEach((s, i) => {
+      const u = (s.u + sf) % 1, a = u * turns * Math.PI * 2 + (i % 2) * Math.PI - time * 3;
+      pos.lerpVectors(sA, sB, u); pos.x += Math.cos(a) * D.screw.r * s.r; pos.y += Math.sin(a) * D.screw.r * s.r;
+      screwMesh.setMatrixAt(i, mat4.compose(pos, s.q, scl.setScalar(u <= sf ? 1 + u * 0.7 : 0)));
+      screwMesh.setColorAt(i, col.copy(CHIP).lerp(MELT, clamp01((u - 0.25) / 0.45)));
+    });
+    screwMesh.instanceMatrix.needsUpdate = true;
+    screwMesh.instanceColor.needsUpdate = true;
+
+    for (const p of tubes) {
+      const k = clamp01((f(p.stage) - p.from) / (p.to - p.from));
+      p.m.geometry.setDrawRange(0, Math.floor(k * p.seg) * (p.total / p.seg));
+      p.tex.offset.x = -time * 0.9;
+    }
+    if (f(3) > 0) for (const { g, s } of gears) g.rotation.z = s * time * 2;
+
+    const fk = f(4);
+    filMat.dashOffset = -time * 1.1;
+    for (const l of fils) { l.geometry.instanceCount = Math.floor(fk * LV) * NF; l.visible = fk > 0; }
+
+    const yk = f(5);
+    yarnMat.dashOffset = -time * 1.6;
+    for (const y of yarns) { y.line.geometry.instanceCount = Math.floor(yk * y.line.userData.count); y.line.visible = yk > 0; }
+
+    // winding: the package grows, the yarn is traversed over its width
+    const w = time - WIND.start, on = w > 0;
+    const p = on ? clamp01((w % (WIND.dur + HOLD)) / WIND.dur) : 0;
+    const R = Math.sqrt(R0 * R0 + (R1 * R1 - R0 * R0) * p);
+    for (const k of packs) {
+      const by = k.w.spin[1] - R - BAIL;
+      k.cop.visible = k.run.visible = on;
+      k.cop.scale.set(R, R, 1);
+      if (on) { k.holder.rotation.z -= dt * 5 * R0 / R; k.bail.rotation.z += dt * 5 * R0 / BAIL; } // same surface speed
+      k.bail.position.y = by;
+      if (!on) continue;
+      const tri = Math.abs(((w * 0.9 + k.i * 0.13) % 2) - 1) * 2 - 1, z = k.w.z + tri * 0.115;
+      const a = k.run.geometry.attributes.instanceStart.data.array, q = [];
+      const e = yarns[k.i].end;
+      q.push([e.x, e.y, e.z], [k.w.trav, by - 0.043, z]);
+      for (let j = 0; j < RUN - 1; j++) { const g = j / (RUN - 2) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), z]); }
+      for (let j = 0; j < RUN; j++) { a.set(q[j], j * 6); a.set(q[j + 1], j * 6 + 3); }
+      k.run.geometry.attributes.instanceStart.data.needsUpdate = true;
+      const dd = k.run.geometry.attributes.instanceDistanceStart.data; // dashes run on from the yarn before the guide
+      let len = yarns[k.i].len;
+      for (let j = 0; j < RUN; j++) { dd.array[j * 2] = len; len += Math.hypot(q[j + 1][0] - q[j][0], q[j + 1][1] - q[j][1], q[j + 1][2] - q[j][2]); dd.array[j * 2 + 1] = len; }
+      dd.needsUpdate = true;
+    }
+    const bailY = D.winder[0].spin[1] - R - BAIL;
+    setBox('L', bailY - D.winder[0].bail[1] - D.trPose.L);
+    setBox('R', bailY - D.winder[0].bail[1] - D.trPose.R);
+    renderer.getSize(tmp);
+    for (const m of lineMats) m.resolution.set(tmp.x, tmp.y);
+    // keep the picture clear of the stage list on the right
+    if (tmp.x > 760) camera.setViewOffset(tmp.x, tmp.y, 125, 0, tmp.x, tmp.y); else camera.clearViewOffset();
+  }
+
+  // review hook: ?flow=12 starts the simulation 12 s in and holds it there
+  const q = new URLSearchParams(location.search);
+  let frozen = false;
+  if (q.has('flow')) {
+    start();
+    time = Number(q.get('flow')) || 0;
+    frozen = q.has('hold');
+    const settle = () => { follow = !q.has('cam'); for (let i = 0; i < 60; i++) moveCamera(0.2); follow = false; };
+    if (frozen) { settle(); window.flowSeek = s => { time = s; settle(); }; }
+  }
+  return dt => frame(frozen ? 0 : dt);
+}
