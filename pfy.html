@@ -13,7 +13,7 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<link rel="stylesheet" href="site.css?v=20261229zc">
+<link rel="stylesheet" href="site.css?v=20261229zd">
 <style>
   .pfy-head h1 { margin: 0 0 14px; font-size: clamp(32px, 3.6vw, 58px); line-height: 1.3; }
   .pfy-head p { font-size: clamp(17px, 1.15vw, 20px); margin: 0; }
@@ -35,11 +35,10 @@
   .steps .plate { height: 220px; } .steps .plate:hover { background: #d3e1f3; }
   .steps h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 22px; color: var(--blue); }
   .steps p { margin: 0 0 6px; font-size: 18px; max-width: 40em; }
-  .st-text a { display: inline-block; padding: 8px 0; font-size: 16.5px; font-weight: 600; text-underline-offset: 4px; }
+  .st-text a { margin-top: 6px; font-size: 16px; }
   .steps dl { margin: 0; font-size: 17px; }
   .steps dt { color: #475a73; font-size: 16px; } .steps dd { margin: 0 0 10px; font-weight: 600; } .steps dd:last-child { margin: 0; }
-  .pfy-band .btn.primary { background: #fff; color: var(--blue); } .pfy-band .btn { background: transparent; color: #fff; margin: 0 8px 10px 0; }
-  .pfy-band .btn.primary:hover { background: var(--blue-soft); } .pfy-band .btn:hover { background: rgba(255,255,255,.14); }
+  .pfy-band .btn { margin: 0 8px 10px 0; }
   @media (min-width: 1101px) { .end .wrap { display: flex; justify-content: space-between; align-items: center; gap: 48px; } .end .wrap > .acts { width: auto; white-space: nowrap; } .end .wrap p { margin: 0; } .end .btn { margin: 0 0 0 8px; } .steps li:last-child { border: 0; } }
   @media (max-width: 1100px) {
     .end .wrap > div { width: auto; }
@@ -51,15 +50,15 @@
     .pfy-head .wrap { padding-block: 36px 20px; }
     .steps li { grid-template-columns: minmax(0, 1fr); padding: 22px 0; } .steps dl { grid-column: auto; display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; } .steps dd { margin: 0; }
     .steps .plate { height: 210px; padding: 14px; }
-    .pfy-band .btn { display: block; text-align: center; margin-right: 0; }
+    .pfy-band .btn { display: flex; margin-right: 0; }
   }
 </style>
 </head>
 <body class="home-page pfy-page">
 <header class="topbar">
-  <a class="brand" href="index.html?v=20261229zc" data-i18n="siteTitle"></a>
+  <a class="brand" href="index.html?v=20261229zd" data-i18n="siteTitle"></a>
   <span class="spacer"></span>
-  <a class="nav" href="index.html?v=20261229zc" data-i18n="navHome"></a>
+  <a class="nav" href="index.html?v=20261229zd" data-i18n="navHome"></a>
   <span data-lang-slot></span>
 </header>
 
@@ -95,44 +94,44 @@
   <section>
     <h2 data-a="stepT"></h2>
     <p class="sub" data-a="stepP"></p>
-    <div class="zone-bar"><h3>Spinning Zone</h3><p data-a="zs"></p><a href="spinning.html?v=20261229zc" data-i18n="goSpinning"></a></div>
+    <div class="zone-bar"><h3>Spinning Zone</h3><p data-a="zs"></p><a href="spinning.html?v=20261229zd" data-i18n="goSpinning"></a></div>
     <ol class="steps">
       <li>
-        <a class="plate" href="microsuper.html?v=20261229zc" tabindex="-1" aria-hidden="true"><img src="img/microsuper.webp" width="331" height="560" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">1</span>Micro Super</h4><p data-a="s1"></p><a href="microsuper.html?v=20261229zc"><span data-a="see"></span> Micro Super</a></div>
+        <a class="plate" href="microsuper.html?v=20261229zd" tabindex="-1" aria-hidden="true"><img src="img/microsuper.webp" width="331" height="560" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">1</span>Micro Super</h4><p data-a="s1"></p><a href="microsuper.html?v=20261229zd"><span data-a="see"></span> Micro Super</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i1"></dd><dt data-a="out"></dt><dd data-a="o1"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="extruder.html?v=20261229zc" tabindex="-1" aria-hidden="true"><img src="img/extruder.webp" width="720" height="519" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">2</span>Extruder</h4><p data-a="s2"></p><a href="extruder.html?v=20261229zc"><span data-a="see"></span> Extruder</a></div>
+        <a class="plate" href="extruder.html?v=20261229zd" tabindex="-1" aria-hidden="true"><img src="img/extruder.webp" width="720" height="519" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">2</span>Extruder</h4><p data-a="s2"></p><a href="extruder.html?v=20261229zd"><span data-a="see"></span> Extruder</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i2"></dd><dt data-a="out"></dt><dd data-a="o2"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="heatbox.html?v=20261229zc" tabindex="-1" aria-hidden="true"><img src="img/heatbox.webp" width="640" height="542" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">3</span>Heat Box &amp; Spinbox</h4><p data-a="s3"></p><a href="heatbox.html?v=20261229zc"><span data-a="see"></span> Heat Box &amp; Spinbox</a></div>
+        <a class="plate" href="heatbox.html?v=20261229zd" tabindex="-1" aria-hidden="true"><img src="img/heatbox.webp" width="640" height="542" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">3</span>Heat Box &amp; Spinbox</h4><p data-a="s3"></p><a href="heatbox.html?v=20261229zd"><span data-a="see"></span> Heat Box &amp; Spinbox</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i3"></dd><dt data-a="out"></dt><dd data-a="o3"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="pack.html?v=20261229zc" tabindex="-1" aria-hidden="true"><img src="img/pack.webp" width="427" height="560" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">4</span>Pack</h4><p data-a="s4"></p><a href="pack.html?v=20261229zc"><span data-a="see"></span> Pack</a></div>
+        <a class="plate" href="pack.html?v=20261229zd" tabindex="-1" aria-hidden="true"><img src="img/pack.webp" width="427" height="560" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">4</span>Pack</h4><p data-a="s4"></p><a href="pack.html?v=20261229zd"><span data-a="see"></span> Pack</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i4"></dd><dt data-a="out"></dt><dd data-a="o4"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="chimney.html?v=20261229zc" tabindex="-1" aria-hidden="true"><img src="img/chimney.webp" width="456" height="640" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">5</span>Chimney</h4><p data-a="s5"></p><a href="chimney.html?v=20261229zc"><span data-a="see"></span> Chimney</a></div>
+        <a class="plate" href="chimney.html?v=20261229zd" tabindex="-1" aria-hidden="true"><img src="img/chimney.webp" width="456" height="640" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">5</span>Chimney</h4><p data-a="s5"></p><a href="chimney.html?v=20261229zd"><span data-a="see"></span> Chimney</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i5"></dd><dt data-a="out"></dt><dd data-a="o5"></dd></dl>
       </li>
     </ol>
-    <div class="zone-bar"><h3>Winding Zone</h3><p data-a="zw"></p><a href="winding.html?v=20261229zc" data-i18n="goWinding"></a></div>
+    <div class="zone-bar"><h3>Winding Zone</h3><p data-a="zw"></p><a href="winding.html?v=20261229zd" data-i18n="goWinding"></a></div>
     <ol class="steps" start="6">
       <li>
-        <a class="plate" href="takeup.html?v=20261229zc" tabindex="-1" aria-hidden="true"><img src="img/takeup.webp" width="900" height="809" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">6</span>Take Up</h4><p data-a="s6"></p><a href="takeup.html?v=20261229zc"><span data-a="see"></span> Take Up</a></div>
+        <a class="plate" href="takeup.html?v=20261229zd" tabindex="-1" aria-hidden="true"><img src="img/takeup.webp" width="900" height="809" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">6</span>Take Up</h4><p data-a="s6"></p><a href="takeup.html?v=20261229zd"><span data-a="see"></span> Take Up</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i6"></dd><dt data-a="out"></dt><dd data-a="o6"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="winder.html?v=20261229zc" tabindex="-1" aria-hidden="true"><img src="img/winder.webp" width="900" height="812" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">7</span>Winder</h4><p data-a="s7"></p><a href="winder.html?v=20261229zc"><span data-a="see"></span> Winder</a></div>
+        <a class="plate" href="winder.html?v=20261229zd" tabindex="-1" aria-hidden="true"><img src="img/winder.webp" width="900" height="812" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">7</span>Winder</h4><p data-a="s7"></p><a href="winder.html?v=20261229zd"><span data-a="see"></span> Winder</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i7"></dd><dt data-a="out"></dt><dd data-a="o7"></dd></dl>
       </li>
     </ol>
@@ -143,12 +142,12 @@
   <div class="wrap"><div>
     <h2 id="flow-title" data-a="flowT"></h2>
     <p data-a="flowP"></p></div>
-    <div class="acts"><a class="btn primary" href="overview.html?v=20261229zc&amp;flow=0" data-i18n="homeFlowBtn"></a><a class="btn" href="overview.html?v=20261229zc" data-i18n="homeOverviewBtn"></a></div>
+    <div class="acts"><a class="btn primary" href="overview.html?v=20261229zd&amp;flow=0" data-i18n="homeFlowBtn"></a><a class="btn" href="overview.html?v=20261229zd" data-i18n="homeOverviewBtn"></a></div>
   </div>
 </section>
 
 <footer class="site" data-i18n="homeFoot"></footer>
-<script type="module" src="pfy.js?v=20261229zc"></script>
-<script type="module" src="yarn3d.js?v=20261229zc"></script>
+<script type="module" src="pfy.js?v=20261229zd"></script>
+<script type="module" src="yarn3d.js?v=20261229zd"></script>
 </body>
 </html>
