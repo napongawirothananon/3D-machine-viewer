@@ -5,7 +5,7 @@
 // Shows once per page load. Close: the X button or Esc.. Clicks pass through to the page beside the figure.
 
 const TEXT = {
-  th: { hi: 'สวัสดีค่ะ', msg: 'ยินดีต้อนรับสู่แผนก PFY', close: 'ปิด' },
+  th: { hi: 'สวัสดีจ้า', msg: 'ยินดีต้อนรับสู่แผนก PFY', close: 'ปิด' },
   en: { hi: 'Sawasdee!', msg: 'Welcome to the PFY Department', close: 'Close' },
   ja: { hi: 'サワディー！', msg: 'PFY 部門へようこそ', close: '閉じる' },
 };
