@@ -99,6 +99,8 @@ table.props td:first-child { color: var(--muted); width: 42%; }
 .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; padding-block: 28px 24px; }
 .hero h1 { margin: 0 0 18px; font-size: clamp(32px, 3.9vw, 64px); line-height: 1.25; font-weight: 700; color: var(--blue); text-wrap: balance; }
 .hero p { margin: 0 0 28px; font-size: clamp(17px, 1.15vw, 20px); line-height: 1.75; max-width: 34em; }
+.hero .welcome { margin: 0 0 26px; padding-left: 16px; border-left: 5px solid #f08300; line-height: 1.5; }
+.hero .welcome strong { display: block; font-size: clamp(22px, 1.75vw, 30px); line-height: 1.35; color: var(--blue); }
 .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .home-page .btn { font-size: 17px; font-weight: 600; min-height: 52px; padding: 12px 22px; line-height: 1.5; }
 .hero .btn.primary { font-size: 19px; padding: 11px 28px; }

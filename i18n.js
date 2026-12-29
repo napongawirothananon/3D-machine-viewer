@@ -19,6 +19,7 @@ export const STRINGS = {
     overviewRef: 'กล่องใส Heating Hood เป็นรูปทรงอ้างอิง ยังไม่มีโมเดล · ฝาของ Spinbox ปิดอยู่ ถ้าจะดู Pack ข้างใน ให้เอาเครื่องหมายหน้า ASM-07_Spinbox_Lids ออก',
     langLabel: 'ภาษา',
     // home
+    homeWelcome: 'ยินดีต้อนรับสู่แผนก PFY มาดูกันว่าเส้นด้ายของเราผลิตขึ้นมาอย่างไร',
     homeTitle: 'จากเม็ด Chip จนเป็นลูกด้าย',
     homeLead: 'ดูเครื่องจักรของสายการผลิตเส้นด้ายโพลีเอสเตอร์แบบ 3 มิติ เม็ด Chip เข้าที่ด้านบน หลอมเป็น Polymer ออกมาเป็นเส้นใย เย็นตัว ถูกดึงยืด แล้วพันเป็นลูกด้ายที่ด้านล่าง',
     homeFlowBtn: 'ดูการไหล Chip → ลูกด้าย',
@@ -337,6 +338,7 @@ export const STRINGS = {
     goWinding: 'See the Winding Zone joined together',
     noteMicroSuper: 'From the Micro_Super_actual file. Values not in a drawing are estimates (ASSUMED).',
     noteHeatBox: 'Built from photos and clips; there is no drawing yet. Most sizes are estimates (ASSUMED).',
+    homeWelcome: 'Come in and see how our yarn is made.',
     homeTitle: 'From chip to yarn package',
     homeLead: 'Explore the machines of a polyester yarn line in 3D. Chips go in at the top, melt into polymer, come out as filaments, cool, are drawn, and are wound into yarn packages at the bottom.',
     homeFlowBtn: 'Watch the flow: chip → yarn package',
@@ -506,6 +508,7 @@ export const STRINGS = {
     goWinding: 'Winding Zone をつないで見る',
     noteMicroSuper: 'Micro_Super_actual ファイルのモデルです。図面にない値は推定値 (ASSUMED) です。',
     noteHeatBox: '写真と動画から作成しました。図面はまだなく、寸法の多くは推定値 (ASSUMED) です。',
+    homeWelcome: 'PFY 部門へようこそ。私たちの糸ができるまでをご覧ください。',
     homeTitle: 'Chip から糸のパッケージまで',
     homeLead: 'ポリエステル糸の生産ラインを 3D で見られます。上から入った Chip は溶けてポリマーになり、フィラメントとして出て冷え、延伸され、下でパッケージに巻き取られます。',
     homeFlowBtn: '流れを見る：Chip → パッケージ',
