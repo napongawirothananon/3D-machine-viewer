@@ -26,22 +26,43 @@ const STAGES = [
   { key: 'flowCoolAir', dur: 9, at: [0.3, 4.4, 0.15], dist: 3.0, dir: [-0.93, 0.12, 0.36] },
   { key: 'flowCoolSet', dur: 8, at: [0.3, 4.0, 0.45], dist: 2.8, dir: [-0.84, 0.1, 0.54] },
   { key: 'flowOil', dur: 10, at: [0.31, 2.2, 0.52], dist: 0.98, dir: [-0.3, 0.3, 0.9] },
-  { key: 'flowTakeUp', dur: 7, at: [0.6, 1.5, 0.7], dist: 3.2, dir: [-0.3, 0.22, 0.93], yarn: 0.27 },
-  { key: 'flowAG1', dur: 8, at: [0.935, 1.79, 0.85], dist: 0.42, dir: [-0.5, 0.2, 0.84], yarn: 0.33 },
-  { key: 'flowAG2', dur: 9, at: [1.695, 2.735, 1.03], dist: 0.42, dir: [-0.25, 0.35, 0.9], yarn: 0.5 },
-  { key: 'flowAG3', dur: 9, at: [2.24, 1.875, 1.31], dist: 0.42, dir: [-0.55, 0.15, 0.82], yarn: 0.78 },
-  { key: 'flowInterlace', dur: 10, at: [0.795, 0.67, 1.27], dist: 0.75, dir: [-0.8, 0.15, 0.58], yarn: 1 },
-  { key: 'flowWinder', dur: 26, at: [1.65, 0.75, 1.17], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
+  { key: 'flowTakeUp', dur: 10, at: [0.42, 0.95, 0.72], dist: 2.2, dir: [-0.3, 0.16, 0.94], yarn: 0.253 },
+  { key: 'flowNeck', dur: 12, at: [0.58, 1.02, 0.85], dist: 0.5, dir: [-0.3, 0.2, 0.93], yarn: 0.305 },
+  { key: 'flowAG1', dur: 8, at: [0.935, 1.79, 0.85], dist: 0.42, dir: [-0.5, 0.2, 0.84], yarn: 0.306 },
+  { key: 'flowDraw1', dur: 10, at: [1.3, 2.3, 0.95], dist: 1.9, dir: [-0.22, 0.1, 0.97], yarn: 0.49 },
+  { key: 'flowAG2', dur: 9, at: [1.695, 2.735, 1.03], dist: 0.42, dir: [-0.25, 0.35, 0.9], yarn: 0.51 },
+  { key: 'flowDraw2', dur: 10, at: [1.95, 2.35, 1.15], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.724 },
+  { key: 'flowAG3', dur: 9, at: [2.24, 1.875, 1.31], dist: 0.42, dir: [-0.55, 0.15, 0.82], yarn: 0.745 },
+  { key: 'flowRelax', dur: 10, at: [1.9, 1.85, 1.34], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.935 },
+  { key: 'flowInterlace', dur: 10, at: [0.795, 0.67, 1.27], dist: 0.75, dir: [-0.8, 0.15, 0.58], yarn: 0.985 },
+  { key: 'flowOFR', dur: 10, at: [0.88, 0.22, 1.27], dist: 0.85, dir: [-0.35, 0.28, 0.9], yarn: 1 },
+  { key: 'flowTraverse', dur: 18, at: [1.25, 0.83, 1.4476], dist: 0.72, dir: [0.6, 0.8, 0.04] },
+  { key: 'flowWinder', dur: 24, at: [1.65, 0.75, 1.17], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
   { key: 'flowDoff', dur: 17, at: [1.65, 1.0, 1.55], dist: 2.6, dir: [0.42, 0.3, 0.86] },
 ];
 let sum = 0;
 for (const s of STAGES) { s.start = sum; sum += s.dur; }
 const at = key => STAGES.findIndex(s => s.key === key);
-const WIND = STAGES[at('flowWinder')], DOFF = STAGES[at('flowDoff')];
+const WIND = { start: STAGES[at('flowTraverse')].start, dur: STAGES[at('flowTraverse')].dur + STAGES[at('flowWinder')].dur }, DOFF = STAGES[at('flowDoff')];
 const NEW_WIND = 9;                                    // second of the cop change at which the new paper tube starts winding
 const R0 = 0.0455, R1 = 0.111, BAIL = 0.0305;           // new and full package radius, Roller Bail radius (Winder file)
 const CHIP = new THREE.Color(0xffffff), MELT = new THREE.Color(0xff9a1f), YARN = new THREE.Color(0xf4f8ff);
 const v3 = a => new THREE.Vector3(...a);
+// Godet Rollers in yarn order. heat 0 = no heater set, 1 (warm) to 4 (hottest): the order only. speed = bar length for the picture.
+// Real temperatures and speeds are not on this public page.
+const HEAT = [0x9fb6d3, 0xffe27a, 0xffa51f, 0xf2640c, 0xcf1b1b], hex = h => '#' + h.toString(16).padStart(6, '0');
+const ROLLS = [
+  { name: '1GR', heat: 1, speed: 18, main: '1GR_Main_Roll_D233' }, { name: '2GR', heat: 2, speed: 21, main: '2GR_Main_Roll_D233' },
+  { name: '3GR', heat: 3, speed: 55, main: '3GR_Fixed_Roll_D233' }, { name: '4GR', heat: 4, speed: 91, main: '4GR_Fixed_Roll_D233' },
+  { name: '5GR', heat: 0, speed: 84, main: '5GR_Right_Fixed_Roll_D233' }, { name: 'OFR', heat: -1, speed: 98, main: 'OFR_Front_Roll_D65' },
+];
+// ratio shown at a stage and the two rolls it compares
+const RATIO = {
+  flowTakeUp: ['Prestretch = 2GR ÷ 1GR', '1GR', '2GR'], flowDraw1: ['First Draw Ratio = 3GR ÷ 1GR', '1GR', '3GR'],
+  flowDraw2: ['Total Draw Ratio = 4GR ÷ 1GR', '1GR', '4GR'], flowRelax: ['Relax Ratio (%) = (4GR − 5GR) ÷ 4GR × 100', '4GR', '5GR'],
+  flowOFR: ['OFR Ratio (%) = (OFR − 5GR) ÷ 5GR × 100', '5GR', 'OFR'],
+};
+const TAKEUP = new Set(['flowTakeUp', 'flowNeck', 'flowAG1', 'flowDraw1', 'flowAG2', 'flowDraw2', 'flowAG3', 'flowRelax', 'flowInterlace', 'flowOFR']);
 const clamp01 = x => Math.min(1, Math.max(0, x));
 
 class Path extends THREE.Curve {
@@ -438,6 +459,118 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
   }
 
+  // ---- Godet Rollers: name and a turning arrow ring (speed for viewing), turning the way the yarn goes ----
+  const rollMarks = ROLLS.map(r => {
+    const o = scene.getObjectByName(r.main); if (!o) return null;
+    const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), rad = (box.max.y - box.min.y) / 2;
+    let turn = 0;
+    const p = yarns[0].path.p;
+    for (let i = 1; i < p.length; i++) {
+      const ax = p[i - 1].x - c.x, ay = p[i - 1].y - c.y, bx = p[i].x - c.x, by = p[i].y - c.y;
+      if (Math.hypot(ax, ay) < rad * 1.25 && Math.hypot(bx, by) < rad * 1.25 && p[i].z > box.min.z - 0.05 && p[i].z < box.max.z + 0.05) turn += ax * by - ay * bx;
+    }
+    const ring = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false, side: THREE.DoubleSide, map: canvasTexture(256, 256, (g, w) => {
+      g.translate(w / 2, w / 2); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 13;
+      for (let k = 0; k < 3; k++) {
+        g.beginPath(); g.arc(0, 0, 100, 0.35, 1.75); g.stroke();
+        g.save(); g.rotate(0.35); g.beginPath(); g.moveTo(100, -34); g.lineTo(76, 6); g.lineTo(124, 6); g.fill(); g.restore();
+        g.rotate(Math.PI * 2 / 3);
+      }
+    }) }));
+    const dir = turn >= 0 ? 1 : -1;
+    ring.position.set(c.x, c.y, box.max.z + 0.012); ring.scale.set(rad * 0.92 * dir, rad * 0.92, 1); ring.renderOrder = 9; ring.raycast = () => {};
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(160, 80, (g, w, h) => {
+      g.font = '700 58px Sarabun, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.strokeStyle = '#0d1b30'; g.lineJoin = 'round';
+      g.strokeText(r.name, w / 2, h / 2 + 4); g.fillStyle = '#fff'; g.fillText(r.name, w / 2, h / 2 + 4);
+    }) }));
+    const k = Math.max(rad, 0.06);
+    tag.position.set(c.x, c.y + (rad < 0.05 ? 0.085 : 0), box.max.z + 0.02); tag.scale.set(k * 1.05, k * 0.525, 1); tag.renderOrder = 10; tag.raycast = () => {};
+    group.add(ring, tag);
+    return { ring, tag, rate: dir * r.speed * (rad < 0.05 ? 0.05 : 0.03) };
+  }).filter(Boolean);
+  function drawRolls(on) {
+    for (const m of rollMarks) { m.ring.visible = m.tag.visible = on; if (on) m.ring.rotation.z = time * m.rate; }
+  }
+
+  // ---- Draw Point (Necking Point) between 2GR and 3GR: the filaments turn thin at once. Place and size are drawn for viewing (ASSUMED). ----
+  const NECK_T = 0.25, neckGroup = new THREE.Group();
+  {
+    const LEN = 0.17, H = 26, wide = 0.0034, thin = wide / Math.sqrt(3.5), prof = [], cols = [];
+    const back = new THREE.Color(0xff9a1f), front = new THREE.Color(0x5cc8ff);
+    for (let i = 0; i <= H; i++) { const x = (i / H - 0.5) * LEN, u = clamp01((x + 0.012) / 0.024), e = u * u * (3 - 2 * u); prof.push(new THREE.Vector2(wide + (thin - wide) * e, x)); cols.push(back.clone().lerp(front, e)); }
+    const geo = new THREE.LatheGeometry(prof, 10), cc = [];
+    for (let i = 0; i < geo.attributes.position.count; i++) cc.push(...cols[i % (H + 1)].toArray());
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x333333 });
+    const mid = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    for (const y of yarns) {
+      const i = y.path.p.findIndex((b, k) => k && y.path.p[k - 1].x < 0.7 && b.x > 1.2 && b.y > 2);
+      const a = y.path.p[i - 1], b = y.path.p[i], T = b.clone().sub(a).normalize();
+      const c = a.clone().lerp(b, NECK_T); mid.addScaledVector(c, 1 / yarns.length);
+      const m = new THREE.Mesh(geo, mat); m.position.copy(c); m.quaternion.setFromUnitVectors(up, T); m.raycast = () => {}; neckGroup.add(m);
+      neckGroup.userData.T = T;
+    }
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(256, 256, (g, w) => { g.strokeStyle = '#ffd54a'; g.lineWidth = 12; g.beginPath(); g.arc(w / 2, w / 2, 112, 0, 7); g.stroke(); }) }));
+    halo.position.copy(mid); halo.scale.set(0.085, 0.085, 1); halo.renderOrder = 11;
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(620, 84, (g, w, h) => {
+      g.fillStyle = '#ffd54a'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); g.font = '700 44px Sarabun, sans-serif'; g.fillStyle = '#14233a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Draw Point (Necking Point)', w / 2, h / 2 + 4);
+    }) }));
+    tag.position.copy(mid).add(new THREE.Vector3(0.062, -0.062, 0.02)); tag.scale.set(0.148, 0.02, 1); tag.renderOrder = 12;
+    halo.raycast = tag.raycast = () => {};
+    neckGroup.add(halo, tag); neckGroup.userData.halo = halo; group.add(neckGroup);
+  }
+
+  // ---- Traverse: the Hanetora blades. Each rotor has two blades turning against each other; one takes the yarn out, the other brings it back.
+  // Centres, blade length and the 60 degree steps between rotors are measured from the Winder file; the speed is for viewing.
+  const blades = [], rotors = [];
+  {
+    const root = scene.getObjectByName('winder'), box = new THREE.Box3(), inBox = new Set([...D.trNodes, ...D.trNodesL]);
+    root?.updateWorldMatrix(true, true);
+    const own1 = o => { o.geometry.computeBoundingBox(); return box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).getCenter(new THREE.Vector3()); }; // without its children: the blades hang on the discs
+    const cen = n => { const o = scene.getObjectByName(n); return o?.isMesh ? own1(o) : null; };
+    for (const h of ['L', 'R']) for (let n = 1; n <= 6; n++) {
+      const c = cen(`Hanetora_Disc_Lower${n}_${h}`), lo = cen(`Hanetora_Ceramic_Lower${n}_${h}`), upc = cen(`Hanetora_Ceramic_Upper${n}_${h}`);
+      if (!c || !lo || !upc) continue;
+      const snap = q => Math.round(Math.atan2(q.z - c.z, q.x - c.x) / (Math.PI / 6)) * Math.PI / 6; // the file sets the blades 60 degrees apart
+      rotors.push({ h, c, lower: snap(lo), upper: snap(upc) });
+    }
+    root?.traverse(o => {
+      const m = /^Hanetora_(?:Blade|Blade_Screw|Ceramic|Disc|Disc_Screws)_(Lower|Upper)(\d)_([LR])/.exec(o.name);
+      if (!m) return;
+      let own = inBox.has(o.name);
+      for (let p = o.parent; p; p = p.parent) { if (blades.some(b => b.o === p)) return; if (inBox.has(p.name)) own = false; } // follows its parent
+      const c = cen(`Hanetora_Disc_Lower${m[2]}_${m[3]}`); if (!c) return;
+      blades.push({ o, dir: m[1] === 'Lower' ? 1 : -1, h: m[3], own, c, pos: o.position.clone(), quat: o.quaternion.clone(), pw: o.parent.matrixWorld.clone(), pi: o.parent.matrixWorld.clone().invert() });
+    });
+  }
+  // the yarn of this stage: a thick line with a dot where the blade holds it
+  const holdMat = lineMat({ color: 0xffffff, linewidth: 5 });
+  const holds = D.winder.map(() => {
+    const line = fatLine(new Array(12).fill(0), [0, 1, 1, 2], holdMat), dot = new THREE.Mesh(new THREE.SphereGeometry(0.006, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd54a, toneMapped: false, depthTest: false }));
+    dot.renderOrder = 9; line.raycast = dot.raycast = () => {}; group.add(line, dot); return { line, dot };
+  });
+  let traPhase = 0;                                                    // turns of the blades; one turn = out and back
+  function setBlades(turn, dyL, dyR) {
+    const mW = new THREE.Matrix4(), mT = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    for (const b of blades) {
+      // angles are measured from x towards z, so a positive step is a negative turn about y
+      mW.makeTranslation(b.c.x, b.c.y + (b.own ? (b.h === 'L' ? dyL : dyR) : 0), b.c.z).multiply(mT.makeRotationY(-b.dir * turn * Math.PI * 2)).multiply(mT.makeTranslation(-b.c.x, -b.c.y, -b.c.z));
+      mW.premultiply(b.pi).multiply(b.pw).decompose(p, q, s);
+      b.o.position.copy(b.pos).applyMatrix4(mW); b.o.quaternion.copy(b.quat).premultiply(q);
+    }
+  }
+  // z of the yarn: the blade whose tip is on the yarn side pushes it along the guide
+  const wrap = a => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
+  const travers = D.winder.map(w => rotors.filter(r => r.h === w.head && Math.abs(r.c.z - w.z) < 0.15));
+  function yarnZ(i, turn) {
+    let best = [9, 0];
+    for (const r of travers[i]) for (const [a0, dir] of [[r.lower, 1], [r.upper, -1]]) {
+      const a = wrap(a0 + dir * turn * Math.PI * 2);
+      if (Math.abs(a) < best[0]) best = [Math.abs(a), r.c.z + 0.0866 * Math.tan(Math.max(-Math.PI / 6, Math.min(Math.PI / 6, a)))];
+    }
+    return best[0] < 9 ? best[1] : D.winder[i].z;
+  }
+
   // ---- yarn packages ----
   const packTex = canvasTexture(256, 256, (g, w, h) => {
     g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, w, h);
@@ -557,17 +690,22 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   }
 
   // parts of the stage on show stand out from the see-through machines
-  const FOCUS = { flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
+  const FOCUS = { flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowTraverse: /^(Hanetora_(Blade|Ceramic|Disc)_(Upper|Lower)|Wave_Guide_Curve)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
   const focusMat = new THREE.MeshLambertMaterial({ color: 0xb9c9e0, transparent: true, opacity: 0.32, depthWrite: false });
   const pushMat = new THREE.MeshLambertMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.95 });
+  const solid = c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, toneMapped: false });
+  const heatMats = HEAT.map(solid), lowMat = solid(0xff8a1f), upMat = solid(0x38a8f0);
+  const ofrMat = solid(0xdfe8f5);
+  const focusOf = n => n.startsWith('Pusher_') ? pushMat : /^Hanetora_(Blade|Ceramic)_Lower/.test(n) ? lowMat : /^Hanetora_(Blade|Ceramic)_Upper/.test(n) ? upMat : focusMat;
   let focusNow = null;
   function setFocus(key) {
     if (key === focusNow || !ghosts) return;
     focusNow = key;
     const re = FOCUS[key];
     for (const g of ghosts) {
-      const own = re && re.test(g.o.name);
-      g.o.material = own ? (g.o.name.startsWith('Pusher_') ? pushMat : focusMat) : g.ghost;
+      const roll = TAKEUP.has(key) && /^(?:([1-5])GR_\w*Roll_D233|OFR_\w+_Roll_D65)$/.exec(g.o.name);
+      const own = roll || (re && re.test(g.o.name));
+      g.o.material = roll ? (roll[1] ? heatMats[ROLLS[roll[1] - 1].heat] : ofrMat) : own ? focusOf(g.o.name) : g.ghost;
       if (g.small) { if (own) g.o.layers.enable(0); else g.o.layers.disable(0); }
     }
   }
@@ -592,8 +730,54 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const capB = document.createElement('b'), capP = document.createElement('p');
   cap.append(capB, capP);
   bar.parentElement.append(cap);
+  // Godet panel: heat level and speed of every roll, the ratio of the stage, and a magnified filament at the Draw Point
+  const panel = document.createElement('div'); panel.id = 'flowPanel';
+  const panT = document.createElement('b'), panR = document.createElement('div'), panF = document.createElement('p'), panN = document.createElement('small'), neckCv = document.createElement('canvas');
+  panR.className = 'rolls'; panF.className = 'formula'; neckCv.width = 760; neckCv.height = 400;
+  const rows = ROLLS.map(r => {
+    const row = document.createElement('div'), nm = document.createElement('span'), sw = document.createElement('i'), wd = document.createElement('span'), tr = document.createElement('span'), bar = document.createElement('u');
+    nm.textContent = r.name; nm.className = 'nm'; wd.className = 'wd'; tr.className = 'tr'; bar.style.width = r.speed + '%';
+    sw.style.background = r.heat < 0 ? 'transparent' : hex(HEAT[r.heat]);
+    tr.append(bar); row.append(nm, sw, wd, tr); panR.append(row);
+    return { r, row, wd };
+  });
+  panel.append(panT, neckCv, panR, panF, panN);
+  bar.parentElement.append(panel);
+  function setPanel(key) {
+    const on = RATIO[key] || key === 'flowNeck', neck = key === 'flowNeck';
+    panel.hidden = !on; if (!on) return;
+    neckCv.hidden = !neck; panR.hidden = panF.hidden = neck;
+    panT.textContent = t(neck ? 'flowNeckZoom' : 'flowRolls');
+    panN.textContent = t(neck ? 'flowNeckNote' : 'flowRollsNote');
+    if (neck) return;
+    const [f, a, b] = RATIO[key]; panF.textContent = f;
+    for (const { r, row, wd } of rows) { row.classList.toggle('on', r.name === a || r.name === b); wd.textContent = r.heat < 0 ? '' : t('flowHeat' + r.heat); }
+  }
+  // one filament, magnified: thick and slow with tangled molecules, then thin and fast with molecules in line
+  function drawNeck() {
+    const g = neckCv.getContext('2d'), W = 760, H = 400, cx = 330, cy = 215, S = 3.5;
+    const e = x => { const u = clamp01((x - cx + 45) / 90); return u * u * (3 - 2 * u); };
+    const rad = x => 78 * (1 + (1 / Math.sqrt(S) - 1) * e(x));
+    g.clearRect(0, 0, W, H);
+    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#ff9a1f'); gr.addColorStop((cx - 45) / W, '#ff9a1f'); gr.addColorStop((cx + 45) / W, '#5cc8ff'); gr.addColorStop(1, '#5cc8ff');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, cy - rad(0));
+    for (let x = 0; x <= W; x += 6) g.lineTo(x, cy - rad(x)); for (let x = W; x >= 0; x -= 6) g.lineTo(x, cy + rad(x));
+    g.fill();
+    // molecules move with the material: speed = 1 before the neck and S after it (constant volume)
+    const v0 = 42, tL = (cx - 0) / v0, tR = (W - cx) / (v0 * S), T = tL + tR, N = 78;
+    g.lineWidth = 5; g.lineCap = 'round'; g.strokeStyle = 'rgba(20,35,58,.78)';
+    for (let i = 0; i < N; i++) {
+      const u = ((i / N * T + time) % T), x = u < tL ? u * v0 : cx + (u - tL) * v0 * S;
+      const k = e(x), y = cy + (((i * 37) % 17) / 16 - 0.5) * 1.65 * rad(x), a = (i * 2.4 % Math.PI) * (1 - k), L = 15 + 15 * k, bend = 9 * (1 - k);
+      g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(-L / 2, -bend * 1.6, 0, 0); g.quadraticCurveTo(L / 2, bend * 1.6, L, 0); g.stroke(); g.restore();
+    }
+    g.strokeStyle = '#ffd54a'; g.lineWidth = 6; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(cx, 62); g.lineTo(cx, H - 60); g.stroke(); g.setLineDash([]);
+    g.textAlign = 'center'; g.font = '700 30px Sarabun, sans-serif'; g.fillStyle = '#ffd54a'; g.fillText('Draw Point', cx, 44);
+    g.fillStyle = '#ffc27a'; g.textAlign = 'left'; g.fillText('← 2GR', 8, 44); g.fillText(t('flowNeckA'), 8, H - 22);
+    g.fillStyle = '#9adfff'; g.textAlign = 'right'; g.fillText('3GR →', W - 8, 44); g.fillText(t('flowNeckB'), W - 8, H - 22);
+  }
   let capKey = '';
-  const caption = key => { if (key === capKey) return; capKey = key; capB.textContent = t(key); capP.textContent = t(key + 'Text'); };
+  const caption = key => { if (key === capKey) return; capKey = key; capB.textContent = t(key); capP.textContent = t(key + 'Text'); setPanel(key); const i = STAGES.findIndex(s => s.key === key), b = chips[i]; list.scrollTop = b.offsetTop - list.offsetTop - list.clientHeight / 2; list.scrollLeft = b.offsetLeft - list.offsetLeft - 40; };
   const text = () => {
     const k = capKey; capKey = ''; if (k) caption(k);
     play.textContent = running ? t('flowStop') : t('flowPlay');
@@ -601,17 +785,20 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     note.textContent = t('flowNote');
   };
 
+  let tags = null;                                                     // machine names; left out in close-ups
   let running = false, time = 0, view = -1, follow = false, hold = false;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function start() {
-    running = true; time = 0; view = -1; follow = !calm; hold = false;
+    running = true; time = 0; traPhase = 0; view = -1; follow = !calm; hold = false;
     setGhost(true); group.visible = true;
+    if (!tags) { tags = []; scene.traverse(o => { if (o.isSprite && o.material.sizeAttenuation === false) tags.push([o, o.visible]); }); }
     bar.classList.add('on'); bar.parentElement.classList.add('flowing'); text();
   }
   function stop() {
     running = false; follow = false;
     group.visible = false; focusNow = null; setGhost(false);
-    setBox('L', 0); setBox('R', 0); setTurret(0, 0, 0);
+    tags?.forEach(([o, v]) => { o.visible = v; }); tags = null;
+    setBox('L', 0); setBox('R', 0); setTurret(0, 0, 0); setBlades(0, 0, 0);
     camera.clearViewOffset();
     bar.classList.remove('on'); bar.parentElement.classList.remove('flowing'); chips.forEach(b => b.removeAttribute('aria-current'));
     text();
@@ -652,7 +839,9 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const now = stageAt(time);
     chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === (hold ? view : now)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     const shown = STAGES[hold ? view : now].key;
-    caption(shown); setFocus(shown); drawGuides(shown);
+    caption(shown); setFocus(shown); drawGuides(shown); drawRolls(!!RATIO[shown]);
+    const near = follow && STAGES[hold ? view : now].dist < 2.4; tags?.forEach(([o, v]) => { o.visible = v && !near; });
+    neckGroup.visible = shown === 'flowNeck'; if (neckGroup.visible) { drawNeck(); neckGroup.userData.halo.scale.setScalar(0.085 * (1 + 0.06 * Math.sin(time * 4))); }
     moveCamera(dt);
 
     // chips fall through the feeders, are stirred in the hopper and drop into the Extruder
@@ -740,13 +929,17 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     // TR Box: goes down with the package, clears the turning Turret, then comes up to the new paper tube
     const home = D.winder[0].bail[1], full = D.winder[0].spin[1] - R1 - BAIL, low = home - 0.1236;
     const bailY = !changing ? D.winder[0].spin[1] - R - BAIL : c < 1.5 ? full + (low - full) * ease(c / 1.5) : c < 8 ? low : low + (D.winder[0].spin[1] - R2 - BAIL - low) * ease((c - 7.6) / 1.2);
+    const slow = shown === 'flowTraverse';                             // blades turn slowly here and the package is left out, so they can be seen
+    if (on && (!changing || caught)) traPhase += dt * (slow ? 0.16 : 0.45);
     for (const k of packs) {
+      k.holder.visible = k.bail.visible = !slow;
       const by = bailY, dx = k.w.spin[0] - k.piv[0], dy = k.w.spin[1] - k.piv[1], co = Math.cos(th), si = Math.sin(th);
       const fx = k.piv[0] + dx * co - dy * si, fy = k.piv[1] + dx * si + dy * co, nx = 2 * k.piv[0] - fx, ny = 2 * k.piv[1] - fy; // full package, new paper tube
       k.holder.position.set(fx, fy, k.w.z + out);
       k.next.position.set(nx, ny, k.w.z);
       k.next.visible = changing; k.cop2.visible = caught; k.cop2.scale.set(R2, R2, 1);
-      k.cop.visible = k.run.visible = on;
+      k.cop.visible = on; k.run.visible = on && !slow;
+      const hd = holds[k.i]; hd.line.visible = hd.dot.visible = on && slow;
       k.cop.scale.set(R, R, 1);
       if (on) {
         if (!cut) k.holder.rotation.z -= dt * 5 * R0 / R;                      // same surface speed
@@ -754,9 +947,13 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       }
       k.bail.position.y = by;
       if (!on) continue;
-      const tri = Math.abs(((w * 0.9 + k.i * 0.13) % 2) - 1) * 2 - 1, z = k.w.z + tri * (changing && !caught ? 0.02 : 0.115);
+      const z = changing && !caught ? k.w.z : yarnZ(k.i, traPhase), zp = k.w.z + (z - k.w.z) * 0.94; // zp: on the package
       const a = k.run.geometry.attributes.instanceStart.data.array, q = [];
       const e = yarns[k.i].end;
+      if (slow) {
+        const b = hd.line.geometry.attributes.instanceStart.data, m = [k.w.trav, by - 0.043, z];
+        b.array.set([e.x, e.y, e.z, ...m, ...m, k.w.trav, by + 0.1, zp]); b.needsUpdate = true; hd.dot.position.set(...m);
+      }
       q.push([e.x, e.y, e.z], [k.w.trav, by - 0.043, z]);
       if (changing && !cut) {
         // the yarn still runs to the full package; once the Turret has turned it lies against the new paper tube
@@ -764,7 +961,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
         if (half > 0.8) q.push([nx + R0 + 0.002, ny, z]);
         q.push([fx + R + 0.002, fy, z]);
         while (q.length <= RUN) q.push(q[q.length - 1]);
-      } else for (let j = 0; j < RUN - 1; j++) { const g = j / (RUN - 2) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), z]); }
+      } else for (let j = 0; j < RUN - 1; j++) { const g = j / (RUN - 2) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), zp]); }
       for (let j = 0; j < RUN; j++) { a.set(q[j], j * 6); a.set(q[j + 1], j * 6 + 3); }
       k.run.geometry.attributes.instanceStart.data.needsUpdate = true;
       const dd = k.run.geometry.attributes.instanceDistanceStart.data; // dashes run on from the yarn before the guide
@@ -774,10 +971,12 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
     setBox('L', bailY - home - D.trPose.L);
     setBox('R', bailY - home - D.trPose.R);
+    setBlades(traPhase, bailY - home - D.trPose.L, bailY - home - D.trPose.R);
     renderer.getSize(tmp);
     for (const m of lineMats) m.resolution.set(tmp.x, tmp.y);
     // keep the picture clear of the stage list on the right
-    if (tmp.x > 760) camera.setViewOffset(tmp.x, tmp.y, 125, 0, tmp.x, tmp.y); else camera.clearViewOffset();
+    // and of the Godet panel on the left and the text below
+    if (tmp.x > 760) camera.setViewOffset(tmp.x, tmp.y, panel.hidden ? 125 : -75, shown === 'flowTraverse' || !panel.hidden ? 70 : 0, tmp.x, tmp.y); else camera.clearViewOffset();
   }
 
   // review hook: ?flow=12 starts the simulation 12 s in and holds it there
@@ -787,9 +986,9 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     start();
     time = Number(q.get('flow')) || 0;
     frozen = q.has('hold');
-    const settle = () => { follow = !q.has('cam'); for (let i = 0; i < 60; i++) moveCamera(0.2); follow = false; };
+    const settle = () => { follow = !q.has('cam'); for (let i = 0; i < 60; i++) moveCamera(0.2); };
     window.flowGhosts = () => [ghosts.length, ghosts.filter(g => g.small).length];
-    if (frozen) { settle(); window.flowSeek = s => { time = s; settle(); }; }
+    if (frozen) { settle(); window.flowSeek = s => { time = s; traPhase = Math.max(0, s - WIND.start) * 0.16; settle(); }; }
   }
   return dt => frame(frozen ? 0 : dt);
 }
