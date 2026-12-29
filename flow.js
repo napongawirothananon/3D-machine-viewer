@@ -7,8 +7,9 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261229c';
+import { t } from './i18n.js?v=20261229d';
 
+const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
 // dur = seconds the front needs; at/dist/dir = camera for the stage
 const STAGES = [
@@ -20,20 +21,28 @@ const STAGES = [
   { key: 'flowC4', dur: 7, at: [-0.558, 6.75, -0.38], ...SCREW_VIEW },
   { key: 'flowMelt', dur: 5, at: [-0.05, 6.45, 0.15], dist: 2.6 },
   { key: 'flowPump', dur: 5, at: [0.587, 6.25, 0.35], dist: 2.4 },
-  { key: 'flowPack', dur: 9, at: [0.3, 6.1, 0.5], dist: 1.25, dir: [-0.86, 0.3, 0.42] },
+  // one Pack cut in half, layer by layer; melt = arrival times (packflow.py) the front covers in this stage
+  { key: 'flowPkInlet', dur: 10, at: [0.167, 6.18, 0.537], dist: 0.76, dir: PACK_DIR, melt: [12, 62] },
+  { key: 'flowPkDisp', dur: 11, at: [0.167, 6.12, 0.537], dist: 0.47, dir: PACK_DIR, melt: [62, 140] },
+  { key: 'flowPkFilter', dur: 12, at: [0.167, 6.107, 0.537], dist: 0.42, dir: PACK_DIR, melt: [140, 203] },
+  { key: 'flowPkBridge', dur: 11, at: [0.167, 6.09, 0.537], dist: 0.44, dir: PACK_DIR, melt: [203, 253] },
+  { key: 'flowPkSpin', dur: 12, at: [0.167, 6.07, 0.537], dist: 0.46, dir: PACK_DIR, melt: [253, 313] },
   // Chimney, drawing name "heat keeping and cooling set" (JQC-5100T): insulated box, side-blow air window, filaments set
   { key: 'flowCoolHeat', dur: 7, at: [0.3, 5.0, 0.35], dist: 2.9, dir: [-0.93, 0.12, 0.36] },
   { key: 'flowCoolAir', dur: 9, at: [0.3, 4.4, 0.15], dist: 3.0, dir: [-0.93, 0.12, 0.36] },
   { key: 'flowCoolSet', dur: 8, at: [0.3, 4.0, 0.45], dist: 2.8, dir: [-0.84, 0.1, 0.54] },
   { key: 'flowOil', dur: 10, at: [0.31, 2.2, 0.52], dist: 0.98, dir: [-0.3, 0.3, 0.9] },
-  { key: 'flowTakeUp', dur: 10, at: [0.42, 0.95, 0.72], dist: 2.2, dir: [-0.3, 0.16, 0.94], yarn: 0.253 },
+  { key: 'flowGather', dur: 10, at: [0.585, 1.93, 0.52], dist: 1.0, dir: [-0.25, 0.14, 0.95], yarn: 0.0118 },
+  { key: 'flowGGR', dur: 10, at: [0.585, 1.79, 0.53], dist: 1.0, dir: [-0.25, 0.14, 0.95], yarn: 0.0225 },
+  { key: 'flow1GR', dur: 17, at: [0.405, 1.3, 0.62], dist: 1.25, dir: [-0.3, 0.2, 0.92], yarn: 0.132, run: 0.85 },
+  { key: 'flow2GR', dur: 17, at: [0.3, 0.72, 0.8], dist: 1.4, dir: [-0.3, 0.2, 0.92], yarn: 0.253, run: 0.85 },
   { key: 'flowNeck', dur: 12, at: [0.58, 1.02, 0.85], dist: 0.5, dir: [-0.3, 0.2, 0.93], yarn: 0.305 },
   { key: 'flowAG1', dur: 8, at: [0.935, 1.79, 0.85], dist: 0.42, dir: [-0.5, 0.2, 0.84], yarn: 0.306 },
-  { key: 'flowDraw1', dur: 10, at: [1.3, 2.3, 0.95], dist: 1.9, dir: [-0.22, 0.1, 0.97], yarn: 0.49 },
+  { key: 'flowDraw1', dur: 17, at: [1.3, 2.3, 0.95], dist: 1.9, dir: [-0.22, 0.1, 0.97], yarn: 0.49, run: 0.85 },
   { key: 'flowAG2', dur: 9, at: [1.695, 2.735, 1.03], dist: 0.42, dir: [-0.25, 0.35, 0.9], yarn: 0.51 },
-  { key: 'flowDraw2', dur: 10, at: [1.95, 2.35, 1.15], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.724 },
+  { key: 'flowDraw2', dur: 20, at: [1.95, 2.35, 1.15], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.724, run: 0.85 },
   { key: 'flowAG3', dur: 9, at: [2.24, 1.875, 1.31], dist: 0.42, dir: [-0.55, 0.15, 0.82], yarn: 0.745 },
-  { key: 'flowRelax', dur: 10, at: [1.9, 1.85, 1.34], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.935 },
+  { key: 'flowRelax', dur: 17, at: [1.9, 1.85, 1.34], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.935, run: 0.85 },
   { key: 'flowInterlace', dur: 10, at: [0.795, 0.67, 1.27], dist: 0.75, dir: [-0.8, 0.15, 0.58], yarn: 0.985 },
   { key: 'flowOFR', dur: 10, at: [0.88, 0.22, 1.27], dist: 0.85, dir: [-0.35, 0.28, 0.9], yarn: 1 },
   { key: 'flowTraverse', dur: 18, at: [1.25, 0.83, 1.4476], dist: 0.72, dir: [0.6, 0.8, 0.04] },
@@ -58,11 +67,24 @@ const ROLLS = [
 ];
 // ratio shown at a stage and the two rolls it compares
 const RATIO = {
-  flowTakeUp: ['Prestretch = 2GR ÷ 1GR', '1GR', '2GR'], flowDraw1: ['First Draw Ratio = 3GR ÷ 1GR', '1GR', '3GR'],
+  flow1GR: ['', '1GR', '1GR'], flow2GR: ['Prestretch = 2GR ÷ 1GR', '1GR', '2GR'], flowDraw1: ['First Draw Ratio = 3GR ÷ 1GR', '1GR', '3GR'],
   flowDraw2: ['Total Draw Ratio = 4GR ÷ 1GR', '1GR', '4GR'], flowRelax: ['Relax Ratio (%) = (4GR − 5GR) ÷ 4GR × 100', '4GR', '5GR'],
   flowOFR: ['OFR Ratio (%) = (OFR − 5GR) ÷ 5GR × 100', '5GR', 'OFR'],
 };
-const TAKEUP = new Set(['flowTakeUp', 'flowNeck', 'flowAG1', 'flowDraw1', 'flowAG2', 'flowDraw2', 'flowAG3', 'flowRelax', 'flowInterlace', 'flowOFR']);
+// where on yarn 1 (share of its length) the wraps of each pair of rolls lie
+const WRAPS = { flow1GR: ['1GR', 0.02, 0.135], flow2GR: ['2GR', 0.135, 0.27], flowDraw1: ['3GR', 0.29, 0.46], flowDraw2: ['4GR', 0.46, 0.735], flowRelax: ['5GR', 0.746, 0.93] };
+// layers of the Pack from the top: part names of the Pack file, colour, stage
+const LAYERS = [
+  { name: 'T-Block', re: /^(CMP-003|CMP-018)/, color: 0x8fb0dc, stage: 'flowPkInlet', y: 0.22 },
+  { name: 'Locking Plate', re: /^CMP-004/, color: 0x6f86a8, stage: 'flowPkInlet', y: 0.165 },
+  { name: 'Dispersion Plate', re: /^CMP-006/, color: 0x35b8a6, stage: 'flowPkDisp', y: 0.115 },
+  { name: 'Lining Filter', re: /^CMP-012/, color: 0xe254b4, stage: 'flowPkFilter', y: 0.0985 },
+  { name: 'Wire Net', re: /^CMP-013/, color: 0xb4dc4a, stage: 'flowPkBridge', y: 0.0962 },
+  { name: 'Bridge Plate', re: /^CMP-005/, color: 0x4d8ff0, stage: 'flowPkBridge', y: 0.075 },
+  { name: 'Spinneret', re: /^CMP-019/, color: 0x9a7bf0, stage: 'flowPkSpin', y: 0.041 },
+];
+const PACK = new Set(LAYERS.map(l => l.stage));
+const TAKEUP = new Set(['flow1GR', 'flow2GR', 'flowNeck', 'flowAG1', 'flowDraw1', 'flowAG2', 'flowDraw2', 'flowAG3', 'flowRelax', 'flowInterlace', 'flowOFR']);
 const clamp01 = x => Math.min(1, Math.max(0, x));
 
 class Path extends THREE.Curve {
@@ -223,11 +245,11 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   // Every point carries the time the melt gets there. Only the far half is drawn, so the inside can be seen.
   const packMat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { now: { value: 0 }, beat: { value: 0 } },
-    vertexShader: 'attribute float arrival; varying float vA; varying vec3 vP; void main() { vA = arrival; vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * p; }',
-    fragmentShader: `uniform float now; uniform float beat; varying float vA; varying vec3 vP;
+    uniforms: { now: { value: 0 }, beat: { value: 0 }, slab: { value: 1 } }, // slab: how deep behind the cut the polymer is drawn
+    vertexShader: 'attribute float arrival; varying float vA; varying vec3 vP; varying float vD; void main() { vA = arrival; vD = abs(position.z); vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: `uniform float now; uniform float beat; uniform float slab; varying float vA; varying vec3 vP; varying float vD;
       void main() {
-        if (vA > now) discard;
+        if (vA > now || vD > slab) discard;
         float w = 0.5 + 0.5 * sin(vA * 0.35 - beat);
         vec3 c = mix(vec3(0.95, 0.36, 0.03), vec3(1.0, 0.78, 0.3), w);
         float l = abs(normalize(cross(dFdx(vP), dFdy(vP))).z);
@@ -249,6 +271,46 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       m.raycast = () => {};
       group.add(m);
     }
+  }
+  // cut Pack: the half towards the viewer is left out; inside faces seen through the cut are painted flat, like a section drawing
+  const CX = D.filament[0].from[0], CY = D.filament[0].from[1] - 0.028, CZ = D.filament[0].from[2];
+  const cutMat = c => new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    uniforms: { c: { value: new THREE.Color(c) }, lit: { value: 1 } },
+    vertexShader: 'varying vec3 vW; varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 p = viewMatrix * w; vP = p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: `uniform vec3 c; uniform float lit; varying vec3 vW; varying vec3 vP;
+      void main() {
+        if (vW.x < ${CX.toFixed(4)}) discard;
+        float l = abs(normalize(cross(dFdx(vP), dFdy(vP))).z);
+        vec3 k = mix(vec3(0.16, 0.21, 0.29), c, lit);
+        gl_FragColor = vec4(sRGBTransferOETF(vec4(gl_FrontFacing ? k * (0.25 + 0.3 * l) : k * 0.85, 1.0)).rgb, 1.0);
+      }`,
+  });
+  const cutMats = LAYERS.map(l => cutMat(l.color)), cutRest = cutMat(0x7d8898);
+  const cutOf = n => { const i = LAYERS.findIndex(l => l.re.test(n)); return i < 0 ? cutRest : cutMats[i]; };
+  const layerTags = LAYERS.map(l => {
+    const tex = canvasTexture(420, 72, (g, w, h) => {
+      g.fillStyle = hex(l.color); g.beginPath(); g.roundRect(0, 0, w, h, 12); g.fill();
+      g.font = '700 44px Sarabun, sans-serif'; g.fillStyle = '#0d1b30'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l.name, w / 2, h / 2 + 3);
+    });
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
+    sp.scale.set(0.05, 0.0086, 1); sp.renderOrder = 12; sp.raycast = () => {}; sp.position.set(CX - 0.01, CY + l.y + (l.name === 'Wire Net' ? 0.008 : 0), CZ + 0.095); group.add(sp);
+    return { sp, l };
+  });
+  // dirt held back by the Lining Filter (drawn for viewing, ASSUMED)
+  const dirt = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.0009, 0), new THREE.MeshBasicMaterial({ color: 0x2a1405 }), 90);
+  dirt.frustumCulled = false; dirt.raycast = () => {}; group.add(dirt);
+  const dirtAt = Array.from({ length: 90 }, (_, i) => ({ r: 0.072 * Math.sqrt(((i * 0.618) % 1)), a: i * 2.4, w: i / 90, k: 0.6 + (i * 7 % 10) / 10 }));
+  function drawDirt(shown, melt) {
+    dirt.visible = shown === 'flowPkFilter' || shown === 'flowPkBridge';
+    layerTags.forEach(({ sp, l }) => { sp.visible = l.stage === shown; });
+    if (!dirt.visible) return;
+    const s0 = STAGES[at('flowPkFilter')].start;
+    dirtAt.forEach((d, i) => {
+      const u = clamp01((time - s0 - 1.5 - d.w * 7) / 1.6), x = CX - 0.0006, z = CZ + ((i * 0.618) % 1 - 0.5) * 0.146;
+      dirt.setMatrixAt(i, mat4.compose(pos.set(x, CY + 0.1003 + (i % 3) * 0.0007 + (1 - u) * 0.006, z), quat.identity(), scl.setScalar(u > 0 ? d.k : 0)));
+    });
+    dirt.instanceMatrix.needsUpdate = true;
   }
   const gearShape = new THREE.Shape();
   for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = i % 4 < 2 ? 0.034 : 0.026; gearShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
@@ -460,11 +522,11 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   }
 
   // ---- Godet Rollers: name and a turning arrow ring (speed for viewing), turning the way the yarn goes ----
-  const rollMarks = ROLLS.map(r => {
+  const markOf = (r, path, stages) => {
     const o = scene.getObjectByName(r.main); if (!o) return null;
     const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), rad = (box.max.y - box.min.y) / 2;
     let turn = 0;
-    const p = yarns[0].path.p;
+    const p = path.p;
     for (let i = 1; i < p.length; i++) {
       const ax = p[i - 1].x - c.x, ay = p[i - 1].y - c.y, bx = p[i].x - c.x, by = p[i].y - c.y;
       if (Math.hypot(ax, ay) < rad * 1.25 && Math.hypot(bx, by) < rad * 1.25 && p[i].z > box.min.z - 0.05 && p[i].z < box.max.z + 0.05) turn += ax * by - ay * bx;
@@ -486,10 +548,12 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const k = Math.max(rad, 0.06);
     tag.position.set(c.x, c.y + (rad < 0.05 ? 0.085 : 0), box.max.z + 0.02); tag.scale.set(k * 1.05, k * 0.525, 1); tag.renderOrder = 10; tag.raycast = () => {};
     group.add(ring, tag);
-    return { ring, tag, rate: dir * r.speed * (rad < 0.05 ? 0.05 : 0.03) };
-  }).filter(Boolean);
-  function drawRolls(on) {
-    for (const m of rollMarks) { m.ring.visible = m.tag.visible = on; if (on) m.ring.rotation.z = time * m.rate; }
+    return { ring, tag, stages, rate: dir * r.speed * (rad < 0.05 ? 0.05 : 0.03) };
+  };
+  const rollMarks = [...ROLLS.map(r => markOf(r, yarns[0].path, null)), ...['a', 'b', 'c', 'd'].map((k, j) => markOf({ name: 'GGR', speed: 40, main: `GGR_${k}_Roll_D7767` }, yarns[j].path, 'flowGGR'))].filter(Boolean);
+  function drawRolls(shown) {
+    for (const m of rollMarks) {
+      const on = m.stages ? m.stages === shown : !!RATIO[shown]; m.ring.visible = m.tag.visible = on; if (on) m.ring.rotation.z = time * m.rate; }
   }
 
   // ---- Draw Point (Necking Point) between 2GR and 3GR: the filaments turn thin at once. Place and size are drawn for viewing (ASSUMED). ----
@@ -667,7 +731,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
         if (!o.isMesh) return;
         if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
         ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
-        out.push({ o, own: o.material, ghost: Array.isArray(o.material) ? o.material.map(ghostOf) : ghostOf(o.material), small: ball.radius < 0.08 });
+        out.push({ o, own: o.material, ghost: Array.isArray(o.material) ? o.material.map(ghostOf) : ghostOf(o.material), small: ball.radius < 0.08, pack1: key === 'pack1' });
       });
     }
     return out;
@@ -690,7 +754,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   }
 
   // parts of the stage on show stand out from the see-through machines
-  const FOCUS = { flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowTraverse: /^(Hanetora_(Blade|Ceramic|Disc)_(Upper|Lower)|Wave_Guide_Curve)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
+  const FOCUS = { flowGather: /^GatheringGuide_/, flowGGR: /^GGR_[a-d]_(Roll|Round|Motor_Front)/, flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowTraverse: /^(Hanetora_(Blade|Ceramic|Disc)_(Upper|Lower)|Wave_Guide_Curve)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
   const focusMat = new THREE.MeshLambertMaterial({ color: 0xb9c9e0, transparent: true, opacity: 0.32, depthWrite: false });
   const pushMat = new THREE.MeshLambertMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.95 });
   const solid = c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, toneMapped: false });
@@ -702,10 +766,12 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     if (key === focusNow || !ghosts) return;
     focusNow = key;
     const re = FOCUS[key];
+    cutMats.forEach((m, i) => { m.uniforms.lit.value = LAYERS[i].stage === key ? 1 : 0.3; }); cutRest.uniforms.lit.value = 0.3;
     for (const g of ghosts) {
       const roll = TAKEUP.has(key) && /^(?:([1-5])GR_\w*Roll_D233|OFR_\w+_Roll_D65)$/.exec(g.o.name);
       const own = roll || (re && re.test(g.o.name));
       g.o.material = roll ? (roll[1] ? heatMats[ROLLS[roll[1] - 1].heat] : ofrMat) : own ? focusOf(g.o.name) : g.ghost;
+      if (g.pack1 && PACK.has(key)) { g.o.material = cutOf(g.o.name); g.o.layers.enable(0); continue; }
       if (g.small) { if (own) g.o.layers.enable(0); else g.o.layers.disable(0); }
     }
   }
@@ -744,14 +810,21 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   panel.append(panT, neckCv, panR, panF, panN);
   bar.parentElement.append(panel);
   function setPanel(key) {
-    const on = RATIO[key] || key === 'flowNeck', neck = key === 'flowNeck';
+    const neck = key === 'flowNeck', pack = PACK.has(key), on = RATIO[key] || neck || pack;
     panel.hidden = !on; if (!on) return;
-    neckCv.hidden = !neck; panR.hidden = panF.hidden = neck;
-    panT.textContent = t(neck ? 'flowNeckZoom' : 'flowRolls');
-    panN.textContent = t(neck ? 'flowNeckNote' : 'flowRollsNote');
-    if (neck) return;
+    neckCv.hidden = !neck; panL.hidden = !pack; panR.hidden = neck || pack; panF.hidden = !RATIO[key]?.[0]; panC.hidden = !WRAPS[key]; panN.hidden = false;
+    panT.textContent = t(neck ? 'flowNeckZoom' : pack ? 'flowLayers' : 'flowRolls');
+    panN.textContent = t(neck ? 'flowNeckNote' : pack ? 'flowLayersNote' : 'flowRollsNote');
+    if (pack) for (const { l, row } of layerRows) row.classList.toggle('on', l.stage === key);
+    if (neck || pack) return;
     const [f, a, b] = RATIO[key]; panF.textContent = f;
-    for (const { r, row, wd } of rows) { row.classList.toggle('on', r.name === a || r.name === b); wd.textContent = r.heat < 0 ? '' : t('flowHeat' + r.heat); }
+    for (const { r, row, wd } of rows) { row.classList.toggle('on', r.name === a || r.name === b); wd.textContent = r.heat < 0 ? '' : t('flowHeat' + r.heat); row.querySelector('.wr').textContent = wrapsOf[r.name] ? fmtWrap(wrapsOf[r.name]) : ''; }
+  }
+  function countWraps(key, share) {
+    const w = WRAPS[key]; if (!w) return;
+    const all = wrapsOf[w[0]], n = Math.abs(turned(Math.min(share, w[2])) - turned(w[1])), done = n > all - 0.45;
+    const txt = done ? t('flowWrapDone').replace('{r}', w[0]).replace('{n}', fmtWrap(all)) : t('flowWrapNow').replace('{r}', w[0]).replace('{n}', Math.min(Math.floor(n) + 1, Math.ceil(all)));
+    if (panC.textContent !== txt) panC.textContent = txt;
   }
   // one filament, magnified: thick and slow with tangled molecules, then thin and fast with molecules in line
   function drawNeck() {
@@ -776,6 +849,14 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     g.fillStyle = '#ffc27a'; g.textAlign = 'left'; g.fillText('← 2GR', 8, 44); g.fillText(t('flowNeckA'), 8, H - 22);
     g.fillStyle = '#9adfff'; g.textAlign = 'right'; g.fillText('3GR →', W - 8, 44); g.fillText(t('flowNeckB'), W - 8, H - 22);
   }
+  // wraps on each pair of rolls: turning of yarn 1 in full circles, from the yarn curve of the Take Up file
+  const turned = (() => { const q = yarns[0].path, out = [0]; for (let i = 1; i < q.p.length - 1; i++) { const a = q.p[i - 1], b = q.p[i], c = q.p[i + 1], ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y; out.push(out[i - 1] + Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) / (2 * Math.PI)); } out.push(out[out.length - 1]); return u => { const d = clamp01(u) * q.len; let i = 0; while (i < q.s.length - 1 && q.s[i + 1] <= d) i++; return out[i]; }; })();
+  const wrapsOf = Object.fromEntries(Object.values(WRAPS).map(([n, a, b]) => [n, Math.round(Math.abs(turned(b) - turned(a)) * 2) / 2]));
+  const fmtWrap = n => t('flowWraps').replace('{n}', n % 1 ? t('flowHalf').replace('{n}', Math.floor(n)) : n);
+  rows.forEach(({ r, row }) => { const w = document.createElement('span'); w.className = 'wr'; row.append(w); });
+  const panC = document.createElement('p'); panC.className = 'count'; panel.insertBefore(panC, panF);
+  const layerRows = LAYERS.map(l => { const row = document.createElement('div'), sw = document.createElement('i'), nm = document.createElement('span'); sw.style.background = hex(l.color); nm.textContent = l.name; row.append(sw, nm); return { l, row }; });
+  const panL = document.createElement('div'); panL.className = 'layers'; panL.append(...layerRows.map(x => x.row)); panel.insertBefore(panL, panR);
   let capKey = '';
   const caption = key => { if (key === capKey) return; capKey = key; capB.textContent = t(key); capP.textContent = t(key + 'Text'); setPanel(key); const i = STAGES.findIndex(s => s.key === key), b = chips[i]; list.scrollTop = b.offsetTop - list.offsetTop - list.clientHeight / 2; list.scrollLeft = b.offsetLeft - list.offsetLeft - 40; };
   const text = () => {
@@ -839,7 +920,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const now = stageAt(time);
     chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === (hold ? view : now)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     const shown = STAGES[hold ? view : now].key;
-    caption(shown); setFocus(shown); drawGuides(shown); drawRolls(!!RATIO[shown]);
+    caption(shown); setFocus(shown); drawGuides(shown); drawRolls(shown);
     const near = follow && STAGES[hold ? view : now].dist < 2.4; tags?.forEach(([o, v]) => { o.visible = v && !near; });
     neckGroup.visible = shown === 'flowNeck'; if (neckGroup.visible) { drawNeck(); neckGroup.userData.halo.scale.setScalar(0.085 * (1 + 0.06 * Math.sin(time * 4))); }
     moveCamera(dt);
@@ -882,7 +963,10 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
     if (f(at('flowPump')) > 0) for (const { g, s } of gears) g.rotation.z = s * time * 2;
 
-    packMat.uniforms.now.value = f(at('flowPack')) > 0 ? 12 + f(at('flowPack')) * 301 : -1;
+    let melt = -1;
+    for (const s of STAGES) if (s.melt && time > s.start) melt = s.melt[0] + (s.melt[1] - s.melt[0]) * clamp01((time - s.start) / (s.dur * 0.8));
+    packMat.uniforms.now.value = melt; packMat.uniforms.slab.value = PACK.has(shown) ? 0.0035 : 1;
+    drawDirt(shown, melt);
     packMat.uniforms.beat.value = time * 5;
 
     const c0 = at('flowCoolHeat'), coolNow = (hold ? view : now) - c0;
@@ -911,8 +995,8 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
 
     let yk = 0;
-    for (const s of STAGES) if (s.yarn && time > s.start) yk += (s.yarn - yk) * clamp01((time - s.start) / (s.dur * 0.45)); // reaches the guide early, then the camera stays
-    yarnMat.dashOffset = -time * 1.6;
+    for (const s of STAGES) if (s.yarn && time > s.start) yk += (s.yarn - yk) * clamp01((time - s.start) / (s.dur * (s.run || 0.45))); // reaches the guide early, then the camera stays
+    yarnMat.dashOffset = -time * 1.6; countWraps(shown, yk);
     for (const y of yarns) { y.line.geometry.instanceCount = Math.floor(yk * y.line.userData.count); y.line.visible = yk > 0; }
 
     // winding: the package grows, the yarn is traversed over its width

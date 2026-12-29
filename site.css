@@ -262,10 +262,14 @@ footer.site { border-top: 1px solid var(--blue-line); padding: 16px 24px; color:
 #flowPanel > b { font-size: 18px; } #flowPanel canvas { width: 100%; display: block; margin: 8px 0 4px; }
 #flowPanel small { display: block; font-size: 13.5px; line-height: 1.5; color: #b9c8de; margin-top: 8px; }
 #flowPanel .rolls { margin-top: 8px; }
-#flowPanel .rolls div { display: grid; grid-template-columns: 44px 16px 104px 1fr; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 4px; font-size: 16px; opacity: .6; }
+#flowPanel .rolls div { display: grid; grid-template-columns: 38px 16px 92px 1fr 74px; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 4px; font-size: 16px; opacity: .6; }
 #flowPanel .rolls div.on { opacity: 1; background: rgba(255,255,255,.14); }
 #flowPanel .nm { font-weight: 700; } #flowPanel i { width: 16px; height: 16px; border-radius: 50%; } #flowPanel .wd { font-size: 15px; }
 #flowPanel .tr { height: 10px; background: rgba(255,255,255,.14); border-radius: 5px; } #flowPanel u { display: block; height: 100%; background: #fff; border-radius: 5px; }
+#flowPanel .wr { font-size: 14px; text-align: right; }
+#flowPanel .count { margin: 10px 0 0; font-size: 19px; font-weight: 700; color: #ffd54a; }
+#flowPanel .layers { margin-top: 8px; } #flowPanel .layers div { display: flex; gap: 12px; align-items: center; padding: 6px 8px; font-size: 17px; border-radius: 4px; opacity: .55; }
+#flowPanel .layers div.on { opacity: 1; font-weight: 700; background: rgba(255,255,255,.16); } #flowPanel .layers i { border-radius: 3px; width: 26px; }
 #flowPanel .on u { background: #ff9a1f; }
 #flowPanel .formula { margin: 10px 0 0; padding: 9px 12px; background: #ffd54a; color: #14233a; font-weight: 700; font-size: 16px; line-height: 1.4; border-radius: 4px; }
-@media (max-width: 760px) { #flowPanel { width: auto; right: 12px; top: 8px; padding: 8px 10px; } #flowPanel .rolls { display: none; } #flowPanel small { display: none; } #flowPanel canvas { max-height: 130px; width: auto; margin: 4px auto; } #flowPanel .formula { font-size: 15px; margin-top: 6px; } }
+@media (max-width: 760px) { #flowPanel { width: auto; right: 12px; top: 8px; padding: 8px 10px; } #flowPanel .rolls, #flowPanel .layers { display: none; } #flowPanel small { display: none; } #flowPanel canvas { max-height: 130px; width: auto; margin: 4px auto; } #flowPanel .formula { font-size: 15px; margin-top: 6px; } }
