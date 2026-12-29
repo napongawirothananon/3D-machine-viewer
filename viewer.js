@@ -300,7 +300,8 @@ async function loadModel(m) {
   const parts = [];
   for (let i = 0; i < urls.length; i++) {
     parts.push(await loader.loadAsync(urls[i], xhr => {
-      if (xhr.lengthComputable) statusEl.textContent = `${t('loading')} ${m.label}: ${Math.round((i + xhr.loaded / xhr.total) / urls.length * 100)}%`;
+      // Hosts that gzip report the compressed total, so loaded can pass it: show MB instead of a wrong percent.
+      statusEl.textContent = `${t('loading')} ${m.label}${urls.length > 1 ? ` (${i + 1}/${urls.length})` : ''}: ${(xhr.loaded / 1048576).toFixed(1)} MB`;
     }));
   }
   const root = parts[0].scene;
