@@ -61,8 +61,8 @@ const FORE = `<g class="pm-fore">
   <path d="M142 280C141 270 147 256 156 255Q160 255 160 259V300Q150 303 143 297C140 293 142 286 142 280Z" fill="${CREAM}" ${O}/>
 </g>`;
 const EAR = `<g transform="rotate(-24 70 98)"><ellipse cx="70" cy="92" rx="25" ry="31" fill="${FUR}" ${O}/><ellipse cx="70" cy="94" rx="14" ry="20" fill="#ffc9bf"/></g>`;
-const EYE = `<ellipse cx="102" cy="184" rx="24" ry="25.500" fill="#33201c"/><ellipse cx="102" cy="197" rx="15" ry="8" fill="#7a4a38"/><path d="M80 170Q76 168 72 163M86 162Q83 159 81 154" fill="none" stroke="#33201c" stroke-width="4.500" stroke-linecap="round"/>`;
-const SHINE = x => `<ellipse cx="${x - 3}" cy="174" rx="13.500" ry="10.500" fill="#fff"/><path d="M${x - 12} 197Q${x} 206 ${x + 12} 197Q${x} 201 ${x - 12} 197Z" fill="#fff" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/><circle cx="${x + 15}" cy="186" r="2.800" fill="#fff"/>`;
+const EYE = `<circle cx="100" cy="182" r="27" fill="#33201c"/>`;
+const SHINE = x => `<ellipse cx="${x}" cy="172" rx="17.500" ry="12.500" fill="#fff"/><path d="M${x - 15} 194Q${x} 200 ${x + 15} 194Q${x + 9} 203.500 ${x} 203.500T${x - 15} 194Z" fill="#fff"/>`;
 const FOOT = `<path d="M118 322V340Q116 350 122 353Q127 356 130 350Q133 357 138 356Q143 356 145 350Q149 355 153 351Q157 347 154 338V322Z" fill="${CREAM}" ${O}/>`;
 const TAIL = `<g class="pm-tail"><path d="M196 336C224 356 262 352 284 328C304 304 308 268 292 246Q288 236 278 238Q270 226 258 234Q244 232 240 246Q230 254 236 268C246 282 244 292 232 298C222 303 210 302 200 300Z" fill="${FUR}" ${O}/><path d="M232 332C254 332 272 318 280 298C286 282 286 268 280 256" fill="none" stroke="${SHADE}" stroke-width="13" stroke-linecap="round"/><path d="M252 254Q250 262 254 269M268 252Q265 259 268 266" fill="none" stroke="#75503f" stroke-width="3" stroke-linecap="round"/></g>`;
 const STAR = (x, y, k, c) => `<path class="pm-star" transform="translate(${x} ${y}) scale(${k})" d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z" fill="${c}"/>`;
@@ -82,7 +82,7 @@ const FIG = `<svg class="pm-fig" viewBox="4 6 312 370" aria-hidden="true">
   <path d="M66 118Q160 88 254 112Q246 102 236 95Q160 82 84 98Q74 106 66 118Z" fill="${SHADE}"/><path d="M70 238Q160 262 250 238Q214 253 160 253T70 238Z" fill="${SHADE}"/>
   ${flip(`<path d="M47 178Q32 178 22 190M48 197Q34 198 26 210M57 213Q45 216 39 228" fill="none" stroke="#75503f" stroke-width="5" stroke-linecap="round"/>`)}
   ${flip(`<ellipse cx="78" cy="217" rx="20" ry="12.500" fill="#ffaaa6" opacity=".75"/><path d="M70 221l4-7M79 222l4-7" stroke="#f0817f" stroke-width="2.400" stroke-linecap="round"/><path d="M96 139Q103 134 111 137" fill="none" stroke="#b08f78" stroke-width="4.500" stroke-linecap="round"/>`)}
-  <g class="pm-open">${flip(EYE)}${SHINE(102)}${SHINE(218)}</g>
+  <g class="pm-open">${flip(EYE)}${SHINE(100)}${SHINE(220)}</g>
   <path class="pm-shut" d="M80 190Q101 166 122 190M198 190Q219 166 240 190" fill="none" stroke="#3a211b" stroke-width="6" stroke-linecap="round"/>
   <path d="M149 209Q160 214 171 209Q171 229 160 229T149 209Z" fill="#e8696d" stroke="#75503f" stroke-width="3" stroke-linejoin="round"/><path d="M153 222Q160 217 167 222Q164 228 160 228T153 222Z" fill="#ffb1ad"/>
   <path d="M142 205Q151 215 160 206Q169 215 178 205" fill="none" ${O}/>
