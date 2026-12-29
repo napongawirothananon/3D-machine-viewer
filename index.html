@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องดูเครื่องจักร 3D</title>
+<meta name="claude:search" content="ห้องดูเครื่องจักร 3D: โมเดล 3 มิติของไลน์ผลิตเส้นใย เรียงตามทางเดินของเส้นด้าย ได้แก่ Extruder, Pack, Chimney, Take Up และ Winder ดูภาพรวมและชิ้นส่วนรายชิ้นได้ ค่าบางส่วนเป็นค่าประมาณ (ASSUMED) รอแบบ EFD ยืนยัน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  /* Home: zone flow (production line order, follows the yarn path) */
+  .zone-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch; max-width: 1200px; margin: 0 auto; }
+  .zone { min-height: 44px; display: flex; flex-direction: column; gap: 8px; background: #fff; color: #0B3D7A; border: 2px solid #0B3D7A; border-radius: 12px; padding: 18px; text-decoration: none; box-sizing: border-box; }
+  .zone:hover, .zone:focus-visible { background: #E6EEF8; outline: none; box-shadow: 0 0 0 3px #9bb8dc; }
+  .zone .zone-no { font-size: 13px; font-weight: 700; color: #4a6a94; }
+  .zone .zone-name { font-size: 20px; font-weight: 700; }
+  .zone .zone-desc { font-size: 14px; line-height: 1.5; color: #334155; }
+  .zone-arrow { display: none; }
+  @media (max-width: 760px) {
+    .zone-flow { grid-template-columns: minmax(0, 1fr); }
+    .zone-arrow { display: block; text-align: center; font-size: 22px; line-height: 1; color: #0B3D7A; }
+  }
+  .home-second { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0 8px; }
+  .home-soon { text-align: center; color: #64748b; font-size: 14px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html" data-i18n="siteTitle"></a>
+  <span class="spacer"></span>
+  <span data-lang-slot></span>
+</header>
+
+<div class="hero">
+  <h1 data-i18n="siteTitle"></h1>
+  <p data-i18n="homeIntro"></p>
+</div>
+
+<main class="home">
+  <section id="zones" aria-labelledby="zones-title">
+    <h2 id="zones-title" data-i18n="zoneFlowLabel"></h2>
+    <nav class="zone-flow" aria-labelledby="zones-title">
+      <a class="zone" href="extruder.html">
+        <span class="zone-no">1</span>
+        <span class="zone-name">Extruder</span>
+        <span class="zone-desc" data-i18n="zoneExtruderDesc"></span>
+      </a>
+      <span class="zone-arrow" aria-hidden="true">→</span>
+      <a class="zone" href="pack.html">
+        <span class="zone-no">2</span>
+        <span class="zone-name">Pack</span>
+        <span class="zone-desc" data-i18n="zonePackDesc"></span>
+      </a>
+      <span class="zone-arrow" aria-hidden="true">→</span>
+      <a class="zone" href="chimney.html">
+        <span class="zone-no">3</span>
+        <span class="zone-name">Chimney</span>
+        <span class="zone-desc" data-i18n="zoneChimneyDesc"></span>
+      </a>
+      <span class="zone-arrow" aria-hidden="true">→</span>
+      <a class="zone" href="takeup.html">
+        <span class="zone-no">4</span>
+        <span class="zone-name">Take Up</span>
+        <span class="zone-desc" data-i18n="zoneTakeUpDesc"></span>
+      </a>
+      <span class="zone-arrow" aria-hidden="true">→</span>
+      <a class="zone" href="winder.html">
+        <span class="zone-no">5</span>
+        <span class="zone-name">Winder</span>
+        <span class="zone-desc" data-i18n="zoneWinderDesc"></span>
+      </a>
+    </nav>
+  </section>
+
+  <div class="home-second">
+    <a class="btn" href="overview.html" data-i18n="goOverview"></a>
+  </div>
+  <p class="home-soon">Micro Super · <span data-i18n="soonLabel"></span></p>
+
+  
+</main>
+
+<footer class="site">ห้องดูเครื่องจักร 3D · โมเดลตามไฟล์ Blender ล่าสุด (ค่าที่ยังไม่ยืนยันมีป้าย ASSUMED)</footer>
+
+<script type="module">
+import { mountLangPicker } from './i18n.js';
+mountLangPicker();
+</script>
+</body>
+</html>

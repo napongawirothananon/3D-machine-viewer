@@ -1,0 +1,53 @@
+﻿<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ภาพรวมไลน์ผลิต · 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-view="front" data-refs='[{"size":[1.45,1.03,1.05],"center":[0.587,5.883,0.3]},{"size":[0.2,0.2,0.2],"center":[0.307,5.95,0.3]},{"size":[0.2,0.2,0.2],"center":[0.867,5.95,0.3]},{"size":[0.14,0.14,0.8],"center":[0.307,5.95,-0.4]},{"size":[0.14,0.14,0.8],"center":[0.867,5.95,-0.4]}]' data-floors='[{"y":0,"w":3.2,"d":3.0,"cx":0.7,"cz":0.4},{"y":3.439,"w":3.2,"d":3.0,"cx":0.7,"cz":0.4},{"y":6.0,"w":3.2,"d":3.0,"cx":0.7,"cz":0.4}]' data-models='[{"key":"extruder","url":"models/extruder_p75-25.glb","label":"Extruder P75-25","offset":[2.098,6.044,-2.603],"rotY":-1.5708},{"key":"chimney","url":"models/chimney.glb","label":"Chimney JQC-5100T","offset":[0.587,3.439,0.448]},{"key":"pack1","url":"models/pack.glb","label":"Pack 1 (2X1184)","offset":[0.167,5.366,0.518]},{"key":"pack2","url":"models/pack.glb","label":"Pack 2 (2X1184)","offset":[0.447,5.366,0.518]},{"key":"pack3","url":"models/pack.glb","label":"Pack 3 (2X1184)","offset":[0.727,5.366,0.518]},{"key":"pack4","url":"models/pack.glb","label":"Pack 4 (2X1184)","offset":[1.007,5.366,0.518]},{"key":"takeup","url":"models/takeup.glb","label":"Take Up","offset":[0,0,0]},{"key":"winder","url":"models/winder_part_common.glb|models/winder_part_L.glb|models/winder_part_R.glb","label":"Winder HW-19C","offset":[2.0303,-0.5184,0.9011]}]'>
+<header class="topbar">
+  <a class="brand" href="index.html" data-i18n="siteTitle"></a>
+  <span class="page" data-i18n="overviewTitle"></span>
+  <span class="spacer"></span>
+  <nav class="zone-nav" aria-label="Zones"><a href="extruder.html">Extruder</a><a href="pack.html">Pack</a><a href="chimney.html">Chimney</a><a href="takeup.html">Take Up</a><a href="winder.html">Winder</a></nav>
+  <a class="nav" href="index.html" data-i18n="navHome"></a>
+  <span data-lang-slot></span>
+</header>
+
+<div class="machine-page">
+  <div id="view">
+    <div id="status">...</div>
+    <div id="hint" data-i18n="hintMouse"></div>
+  </div>
+  <aside id="side">
+    <div class="row">
+      <button class="btn" id="btnShowAll" data-i18n="showAll"></button>
+      <button class="btn" id="btnResetView" data-i18n="resetView"></button>
+    </div>
+    <h2 data-i18n="partsTitle"></h2>
+    <div id="tree"></div>
+    <h2 data-i18n="selectedHeading"></h2>
+    <div class="note" id="info" data-i18n="selectHint"></div>
+    <div class="note" data-i18n="overviewNote"></div>
+    <div class="note" data-i18n="overviewLayout"></div>
+    <div class="note" data-i18n="overviewRef"></div>
+  </aside>
+</div>
+<div id="menu"></div>
+
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
