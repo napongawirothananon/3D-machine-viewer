@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261229n';
+import { t } from './i18n.js?v=20261229s';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -42,9 +42,13 @@ const STAGES = [
   { key: 'flowAG2', dur: 9, at: [1.695, 2.735, 1.03], dist: 0.42, dir: [-0.25, 0.35, 0.9], yarn: 0.51 },
   { key: 'flowDraw2', dur: 20, at: [1.95, 2.35, 1.15], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.724, run: 0.85 },
   { key: 'flowAG3', dur: 9, at: [2.24, 1.875, 1.31], dist: 0.42, dir: [-0.55, 0.15, 0.82], yarn: 0.745 },
-  { key: 'flowRelax', dur: 17, at: [1.9, 1.85, 1.34], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.935, run: 0.85 },
+  { key: 'flowRelax', dur: 17, at: [1.9, 1.85, 1.34], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.924, run: 0.85 },
+  { key: 'flowSlit', dur: 11, at: [1.225, 1.59, 1.315], dist: 0.46, dir: [0.66, 0.3, 0.69], yarn: 0.9465 },
+  { key: 'flowSep', dur: 9, at: [0.905, 1.55, 1.284], dist: 0.36, dir: [0.4, 0.42, 0.81], yarn: 0.9527 },
+  { key: 'flowIGR', dur: 10, at: [0.84, 1.5, 1.27], dist: 0.62, dir: [-0.35, 0.22, 0.91], yarn: 0.962 },
   { key: 'flowInterlace', dur: 10, at: [0.795, 0.67, 1.27], dist: 0.75, dir: [-0.8, 0.15, 0.58], yarn: 0.985 },
   { key: 'flowOFR', dur: 10, at: [0.88, 0.22, 1.27], dist: 0.85, dir: [-0.35, 0.28, 0.9], yarn: 1 },
+  { key: 'flowTension', dur: 13, at: [1.29, 0.285, 1.447], dist: 0.46, dir: [0.6, 0.3, 0.74] },
   { key: 'flowTraverse', dur: 18, at: [1.25, 0.83, 1.4476], dist: 0.72, dir: [0.6, 0.8, 0.04] },
   { key: 'flowWinder', dur: 24, at: [1.65, 0.75, 1.17], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
   { key: 'flowDoff', dur: 17, at: [1.65, 1.0, 1.55], dist: 2.6, dir: [0.42, 0.3, 0.86] },
@@ -452,12 +456,13 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   // ---- Air Guides 1 to 3 and the Interlace Air Guide: air jets tangle the filaments of each yarn ----
   // Nozzle places are from the Take Up file; filaments, tangles and jets are drawn for viewing (ASSUMED).
   const GUIDES = [
-    { key: 'flowAG1', at: [[0.935, 1.815, 0.848]], pitch: 0.05, tight: 0.5, name: 'Air Guide 1', tag: [0.87, 1.925, 0.85] },
-    { key: 'flowAG2', at: [[1.696, 2.762, 1.03]], pitch: 0.05, tight: 0.5, name: 'Air Guide 2', tag: [1.62, 2.83, 1.03] },
+    { key: 'flowAG1', at: [[0.935, 1.815, 0.848]], pitch: 0.05, tight: 0.5, oil: true, name: 'Air Guide 1', tag: [0.87, 1.925, 0.85] },
+    { key: 'flowAG2', at: [[1.696, 2.762, 1.03]], pitch: 0.05, tight: 0.5, oil: true, name: 'Air Guide 2', tag: [1.62, 2.83, 1.03] },
     { key: 'flowAG3', at: [[2.24, 1.9, 1.31]], pitch: 0.05, tight: 0.5, name: 'Air Guide 3', tag: [2.17, 1.99, 1.31] },
     { key: 'flowInterlace', at: [[0.795, 0.76, 1.216], [0.795, 0.76, 1.329], [0.794, 0.64, 1.176], [0.794, 0.64, 1.369]], pitch: 0.028, tight: 0.12, name: 'Interlace Air Guide', tag: [0.72, 0.88, 1.27] },
   ];
   const NB = 9, SB = 56, HALF = 0.1, JET = 10;
+  const RIDE = 14, FLY = 34, dropGeo = new THREE.SphereGeometry(1, 10, 8), dropMat = new THREE.MeshStandardMaterial({ color: 0xffb81c, emissive: 0xb87400, emissiveIntensity: 0.55, roughness: 0.12, metalness: 0 });
   const tangleMat = lineMat({ linewidth: 1.6, vertexColors: true });
   const jetMat = lineMat({ linewidth: 2.4, color: 0x38b6ff, transparent: true, opacity: 0.9 });
   for (const g of GUIDES) {
@@ -479,7 +484,10 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
         const n1 = new THREE.Vector3(0, 0, 1).addScaledVector(T, -T.z).normalize();
         return { c, n1, n2: new THREE.Vector3().crossVectors(T, n1), d: (l / SB * 2 - 1) * HALF };
       });
-      return { line, jet, pts, s0 };
+      // Air Guides 1 and 2 also shake excess oil off: beads ride in on the yarn, fly off at the nozzle and fall (drawn for viewing)
+      let oil = null;
+      if (g.oil) { oil = new THREE.InstancedMesh(dropGeo, dropMat, RIDE + FLY); oil.frustumCulled = false; oil.raycast = () => {}; group.add(oil); }
+      return { line, jet, pts, s0, oil };
     });
     const tex = canvasTexture(480, 72, (c, w, h) => {
       c.fillStyle = '#0b6fae'; c.beginPath(); c.roundRect(0, 0, w, h, 14); c.fill();
@@ -490,12 +498,27 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     g.sprite.scale.set(0.1 * k, 0.015 * k, 1); g.sprite.position.set(...g.tag); g.sprite.renderOrder = 11; g.sprite.raycast = () => {};
     group.add(g.sprite);
   }
-  const tA = new THREE.Vector3(), tB = new THREE.Vector3();
+  const tA = new THREE.Vector3(), tB = new THREE.Vector3(), dropM = new THREE.Matrix4(), rnd = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
+  function drawOil(y) {
+    const half = SB / 2;
+    for (let i = 0; i < RIDE; i++) { // on the yarn, up to the nozzle
+      const u = (time * 0.35 + i / RIDE) % 1, p = y.pts[Math.min(half, Math.floor(u * half))], r = 0.0007 + rnd(i) * 0.0004;
+      tA.copy(p.c).addScaledVector(p.n1, (rnd(i + 20) - 0.5) * 0.0085).addScaledVector(p.n2, (rnd(i + 40) - 0.5) * 0.002);
+      y.oil.setMatrixAt(i, dropM.makeScale(r, r, r).setPosition(tA));
+    }
+    const mid = y.pts[half];
+    for (let i = 0; i < FLY; i++) { // thrown off, slowing down in the air and falling
+      const c = time * 0.8 + i / FLY, u = c % 1, n = i + Math.floor(c) * 7, a = rnd(n) * Math.PI * 2, far = (0.012 + rnd(n + 60) * 0.03) * (1 - (1 - u) ** 2), r = (0.0006 + rnd(n + 90) * 0.0008) * Math.min(1, (1 - u) * 4);
+      tA.copy(mid.c).addScaledVector(mid.n1, Math.cos(a) * far).addScaledVector(mid.n2, Math.sin(a) * far); tA.y -= 0.03 * u * u;
+      y.oil.setMatrixAt(RIDE + i, dropM.makeScale(r, r, r).setPosition(tA));
+    }
+    y.oil.instanceMatrix.needsUpdate = true;
+  }
   function drawGuides(active) {
     for (const g of GUIDES) {
       const own = g.key === active;
       g.sprite.visible = own;
-      for (const y of g.yarn) { y.line.visible = y.jet.visible = own; }
+      for (const y of g.yarn) { y.line.visible = y.jet.visible = own; if (y.oil) y.oil.visible = own; }
       if (!own) continue;
       for (const y of g.yarn) {
         const strand = (i, p, out) => {
@@ -515,7 +538,60 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
           tA.toArray(jb.array, i * 6); tB.toArray(jb.array, i * 6 + 3);
         }
         jb.needsUpdate = true;
+        if (y.oil) drawOil(y);
       }
+    }
+  }
+
+  // ---- Slit Guide (stops Keba, loose fluff), Separate Bar and Tension Detector: names, fluff and tension trace are drawn for viewing (ASSUMED) ----
+  const label = (name, p, h, color) => {
+    const tex = canvasTexture(560, 80, (g, w, ht) => {
+      g.font = '700 46px Helvetica, Arial, "Noto Sans Thai", sans-serif'; const tw = g.measureText(name).width + 48;
+      g.fillStyle = color; g.beginPath(); g.roundRect((w - tw) / 2, 0, tw, ht, 14); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, ht / 2 + 3);
+    });
+    const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
+    o.scale.set(h * 7, h, 1); o.position.set(...p); o.renderOrder = 11; o.raycast = () => {}; group.add(o); return o;
+  };
+  const partTags = { flowSlit: [label('Slit Guide', [1.225, 1.68, 1.33], 0.017, '#0b6fae'), label('Keba', [1.262, 1.555, 1.36], 0.014, '#b4501e')], flowSep: [label('Separate Bar', [0.905, 1.625, 1.285], 0.013, '#0b6fae')], flowTension: [label('Tension Detector', [1.25, 0.345, 1.447], 0.016, '#0b6fae'), label('Guide Roller', [1.26, 0.125, 1.447], 0.014, '#5d6b7d')] };
+  const HAIR = 15, HSEG = 5, fluffMat = lineMat({ linewidth: 2, color: 0xffd9a8 });
+  const fluff = fatLine(new Array(4 * HAIR * HSEG * 6).fill(0), Array.from({ length: 4 * HAIR * HSEG * 2 }, () => 0), fluffMat); group.add(fluff);
+  const slitZ = yarns.map(y => y.path.p.reduce((a, p) => (Math.abs(p.x - 1.218) < 0.002 && Math.abs(p.y - 1.581) < 0.002 ? p.z : a), 1.31));
+  const upLines = yarns.map((y, i) => { const w = D.winder[i], l = fatLine([y.end.x, y.end.y, y.end.z, w.trav, 0.7, w.z], [y.len, y.len + 0.5], yarnMat); group.add(l); return l; });
+  const trace = document.createElement('canvas'); trace.width = 420; trace.height = 190;
+  const traceTex = new THREE.CanvasTexture(trace), traceTag = new THREE.Sprite(new THREE.SpriteMaterial({ map: traceTex, depthTest: false, toneMapped: false }));
+  traceTag.scale.set(0.11, 0.0498, 1); traceTag.position.set(1.402, 0.325, 1.447); traceTag.renderOrder = 11; traceTag.raycast = () => {}; group.add(traceTag);
+  function drawParts(shown) {
+    for (const k in partTags) for (const o of partTags[k]) o.visible = k === shown;
+    fluff.visible = shown === 'flowSlit'; traceTag.visible = shown === 'flowTension';
+    const from = STAGES[at('flowTension')].start + 1, up = clamp01((time - from) / 1.5);
+    upLines.forEach((l, i) => { // the yarn leaves the Guide Roller and runs up through the detector
+      const e = yarns[i].end, w = D.winder[i], b = l.geometry.attributes.instanceStart.data;
+      l.visible = up > 0 && time < WIND.start; if (!l.visible) return;
+      b.array.set([e.x, e.y, e.z, e.x + (w.trav - e.x) * up, e.y + (0.7 - e.y) * up, e.z + (w.z - e.z) * up]); b.needsUpdate = true;
+    });
+    if (fluff.visible) {
+      const b = fluff.geometry.attributes.instanceStart.data;
+      for (let j = 0, o = 0; j < 4; j++) for (let i = 0; i < HAIR; i++) {
+        const c = time * 0.16 + i / HAIR + j * 0.21, u = c % 1, n = i + j * 31, ride = clamp01(u / 0.35), fall = clamp01((u - 0.88) / 0.12), sp = 0.4 + 0.6 * ride;
+        const x = 1.2235 + 0.16 * (1 - ride) + rnd(n) * 0.004 + fall * 0.01, y = 1.581 + (x - 1.218) * 0.047 + (rnd(n + 9) - 0.5) * 0.02 * sp - fall * fall * 0.06, z = slitZ[j] + (rnd(n + 17) - 0.5) * 0.007 * sp;
+        let q = null;
+        for (let h = 0; h <= HSEG; h++) {
+          const a = rnd(n + 23) * 6.28 + h * (0.7 + rnd(n + 31) * 0.5) + Math.sin(time * 5 + n) * 0.15, r = 0.0026 + rnd(n + 41) * 0.0022;
+          const p = [x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r, z + Math.cos(a) * r * 0.7];
+          if (q) { b.array.set([...q, ...p], o); o += 6; } q = p;
+        }
+      }
+      b.needsUpdate = true;
+    }
+    if (traceTag.visible) {
+      const g = trace.getContext('2d'), W = trace.width, H = trace.height, f = x => H * 0.62 + Math.sin(x * 0.05) * 7 + Math.sin(x * 0.131 + 1) * 5 + Math.sin(x * 0.37) * 3;
+      g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(9,20,38,.82)'; g.beginPath(); g.roundRect(0, 0, W, H, 14); g.fill();
+      g.fillStyle = '#fff'; g.font = '700 34px Helvetica, Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('Tension', 22, 32);
+      g.fillStyle = 'rgba(70,200,130,.28)'; g.fillRect(18, H * 0.62 - 32, W - 36, 64);
+      const n = (W - 60) * up; g.strokeStyle = '#ffd54a'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
+      for (let x = 0; x <= n; x += 4) g[x ? 'lineTo' : 'moveTo'](24 + x, f(x + time * 60)); g.stroke();
+      if (up > 0) { g.fillStyle = '#ff8a5c'; g.beginPath(); g.arc(24 + n, f(n + time * 60), 9, 0, 7); g.fill(); }
+      traceTex.needsUpdate = true;
     }
   }
 
@@ -525,9 +601,14 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), rad = (box.max.y - box.min.y) / 2;
     let turn = 0;
     const p = path.p;
+    // in small steps: a long straight piece may touch the roller between two points of the path
     for (let i = 1; i < p.length; i++) {
-      const ax = p[i - 1].x - c.x, ay = p[i - 1].y - c.y, bx = p[i].x - c.x, by = p[i].y - c.y;
-      if (Math.hypot(ax, ay) < rad * 1.25 && Math.hypot(bx, by) < rad * 1.25 && p[i].z > box.min.z - 0.05 && p[i].z < box.max.z + 0.05) turn += ax * by - ay * bx;
+      const n = Math.max(1, Math.ceil(p[i - 1].distanceTo(p[i]) / 0.004)), dx = (p[i].x - p[i - 1].x) / n, dy = (p[i].y - p[i - 1].y) / n;
+      if (p[i].z < box.min.z - 0.05 || p[i].z > box.max.z + 0.05) continue;
+      for (let j = 0; j < n; j++) {
+        const x = p[i - 1].x + dx * (j + 0.5) - c.x, y = p[i - 1].y + dy * (j + 0.5) - c.y;
+        if (Math.hypot(x, y) < rad * 1.25) turn += x * dy - y * dx;
+      }
     }
     const ring = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false, side: THREE.DoubleSide, map: canvasTexture(256, 256, (g, w) => {
       g.translate(w / 2, w / 2); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 13;
@@ -548,7 +629,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     group.add(ring, tag);
     return { ring, tag, stages, rate: dir * r.speed * (rad < 0.05 ? 0.05 : 0.03) };
   };
-  const rollMarks = [...ROLLS.map(r => markOf(r, yarns[0].path, null)), ...['a', 'b', 'c', 'd'].map((k, j) => markOf({ name: 'GGR', speed: 40, main: `GGR_${k}_Roll_D7767` }, yarns[j].path, 'flowGGR'))].filter(Boolean);
+  const rollMarks = [...ROLLS.map(r => markOf(r, yarns[0].path, null)), ...['a', 'b', 'c', 'd'].map((k, j) => markOf({ name: 'GGR', speed: 40, main: `GGR_${k}_Roll_D7767` }, yarns[j].path, 'flowGGR')), markOf({ name: 'IGR', speed: 40, main: 'IGR_Roll_D65' }, yarns[0].path, 'flowIGR')].filter(Boolean);
   function drawRolls(shown) {
     for (const m of rollMarks) {
       const on = m.stages ? m.stages === shown : !!RATIO[shown]; m.ring.visible = m.tag.visible = on; if (on) m.ring.rotation.z = time * m.rate; }
@@ -752,13 +833,14 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   }
 
   // parts of the stage on show stand out from the see-through machines
-  const FOCUS = { flowGather: /^GatheringGuide_/, flowGGR: /^GGR_[a-d]_(Roll|Round|Motor_Front)/, flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowTraverse: /^(Hanetora_(Blade|Ceramic|Disc)_(Upper|Lower)|Wave_Guide_Curve)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
+  const FOCUS = { flowSlit: /^SlitGuide_/, flowSep: /^SeparateBar_/, flowIGR: /^IGR_(Roll|Front_Flared|Rear_Guard|Shaft|Motor$)/, flowTension: /^(Tension_Detector_|Guide_Roller_(Front|Rear)_)/, flowGather: /^GatheringGuide_/, flowGGR: /^GGR_[a-d]_(Roll|Round|Motor_Front)/, flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowTraverse: /^(Hanetora_(Blade|Ceramic|Disc)_(Upper|Lower)|Wave_Guide_Curve)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
   const focusMat = new THREE.MeshLambertMaterial({ color: 0xb9c9e0, transparent: true, opacity: 0.32, depthWrite: false });
   const pushMat = new THREE.MeshLambertMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.95 });
   const solid = c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, toneMapped: false });
   const heatMats = HEAT.map(solid), lowMat = solid(0xff8a1f), upMat = solid(0x38a8f0);
   const ofrMat = solid(0xdfe8f5);
-  const focusOf = n => n.startsWith('Pusher_') ? pushMat : /^Hanetora_(Blade|Ceramic)_Lower/.test(n) ? lowMat : /^Hanetora_(Blade|Ceramic)_Upper/.test(n) ? upMat : focusMat;
+  const partMat = solid(0x6f9fd8), touchMat = solid(0xf6f1e4); partMat.transparent = true; partMat.opacity = 0.62; partMat.depthWrite = false; // touchMat: the pieces the yarn touches
+  const focusOf = n => /^(SlitGuide_Slit_Blades|SeparateBar_Pins_x5|IGR_Roll|Tension_Detector_(Ceramic|Slit)|Guide_Roller_(Front|Rear)_)/.test(n) ? touchMat : /^(SlitGuide|SeparateBar|IGR|Tension_Detector|Guide_Roller)_/.test(n) ? partMat : n.startsWith('Pusher_') ? pushMat : /^Hanetora_(Blade|Ceramic)_Lower/.test(n) ? lowMat : /^Hanetora_(Blade|Ceramic)_Upper/.test(n) ? upMat : focusMat;
   let focusNow = null;
   function setFocus(key) {
     if (key === focusNow || !ghosts) return;
@@ -906,7 +988,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const now = stageAt(time);
     chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === (hold ? view : now)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     const shown = STAGES[hold ? view : now].key;
-    caption(shown); setFocus(shown); drawGuides(shown); drawRolls(shown);
+    caption(shown); setFocus(shown); drawGuides(shown); drawRolls(shown); drawParts(shown);
     const near = follow && STAGES[hold ? view : now].dist < 2.4; tags?.forEach(([o, v]) => { o.visible = v && !near; });
     neckGroup.visible = shown === 'flowNeck'; if (neckGroup.visible) { drawNeck(); neckGroup.userData.halo.scale.setScalar(0.085 * (1 + 0.06 * Math.sin(time * 4))); }
     moveCamera(dt);

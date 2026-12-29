@@ -50,34 +50,34 @@ const CSS = `
 const O = 'stroke="#1d2a44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 // one side of the figure; the other side is this mirrored
 const FORE = `<g class="pm-fore">
-  <path d="M100 312Q104 300 118 300L143 290L150 312L122 330Q106 336 100 326Z" fill="#2f6fc0" ${O}/>
+  <path d="M100 312Q104 300 118 300L143 290L150 312L122 330Q106 336 100 326Z" fill="#5fb2e6" ${O}/>
   <path d="M141 288L149 285L157 308L149 314Z" fill="#fff" ${O}/>
   <path d="M148 290C150 280 149 270 152 260Q156 253 160 259V306Q152 310 149 303Z" fill="#fbd9b8" ${O}/>
 </g>`;
-const EYE = `<ellipse cx="112" cy="186" rx="20" ry="27" fill="#fff"/>
-  <ellipse cx="114" cy="188" rx="16.500" ry="24" fill="#123a63"/><ellipse cx="114" cy="197" rx="12" ry="13" fill="#4aa8e0"/><ellipse cx="114" cy="189" rx="7" ry="10" fill="#0a1d33"/>
-  <path d="M90 178Q94 157 114 157Q131 158 135 174" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/><path d="M91 178L81 175M93 169L84 163" stroke="#1d1410" stroke-width="4.500" stroke-linecap="round"/>`;
+const EYE = `<ellipse cx="110" cy="192" rx="24" ry="30" fill="#fff"/>
+  <ellipse cx="112" cy="194" rx="20.500" ry="27.500" fill="#143f6e"/><ellipse cx="112" cy="203" rx="16" ry="17" fill="#3f9fe0"/><ellipse cx="112" cy="211" rx="10.500" ry="8.500" fill="#a5dcff"/><ellipse cx="112" cy="194" rx="8" ry="11" fill="#0a1d33"/>
+  <path d="M85 184Q90 160 112 160Q131 161 136 178" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/><path d="M86 184L76 180M89 174L80 167" stroke="#1d1410" stroke-width="4.500" stroke-linecap="round"/>`;
 const HAIR = `<path d="M160 96H58C44 140 34 190 34 226C34 252 50 270 76 268C92 267 100 258 98 248L160 252Z" fill="#a8622f" ${O}/>`;
 const LOCK = `<path d="M60 122C52 160 46 196 50 226C53 244 68 250 80 240C74 226 76 200 84 178C88 164 92 150 92 128Z" fill="#c67c3f" ${O}/><path d="M66 146C61 172 58 196 60 218" fill="none" stroke="#e6a869" stroke-width="5" stroke-linecap="round"/>`;
 const LEG = `<path d="M118 366H158V398H120Z" fill="#26364f" ${O}/><path d="M106 412Q104 394 124 393H158V412Z" fill="#3a3f47" ${O}/><path d="M106 412H158" stroke="#f0b429" stroke-width="5" stroke-linecap="round"/>`;
 const flip = g => `${g}<g transform="matrix(-1 0 0 1 320 0)">${g}</g>`;
 const FIG = `<svg class="pm-fig" viewBox="24 8 272 412" aria-hidden="true">
- ${flip(LEG)}
- <g class="pm-body">
-  <path d="M112 372C108 340 106 306 122 282Q134 266 160 266T198 282C214 306 212 340 208 372Q160 382 112 372Z" fill="#3b82d6" ${O}/>
+ <g transform="translate(16 41) scale(.9)">${flip(LEG)}</g>
+ <g transform="translate(16 27) scale(.9)"><g class="pm-body">
+  <path d="M112 372C108 340 106 306 122 282Q134 266 160 266T198 282C214 306 212 340 208 372Q160 382 112 372Z" fill="#7cc6f2" ${O}/>
   <path d="M116 330Q160 340 204 330L205 344Q160 354 115 344Z" fill="#e9eff6"/>
   <path d="M160 270V376" fill="none" ${O}/><path d="M111 356Q160 366 209 356L208 373Q160 383 112 373Z" fill="#8a5a2f" ${O}/><path d="M151 359h18v18h-18z" fill="#f3cf5b" ${O}/>
   <path d="M132 270L160 296L188 270L178 258H142Z" fill="#fff" ${O}/>
- </g>
+ </g></g>
  <g class="pm-head">
   ${flip(HAIR)}
-  <path d="M68 140C60 208 92 258 160 260C228 258 260 208 252 140Z" fill="#fbd9b8" ${O}/>
+  <path d="M66 140C54 216 94 260 160 261C226 260 266 216 254 140Z" fill="#fbd9b8" ${O}/>
   ${flip(`<path d="M92 158Q104 146 124 150" fill="none" stroke="#8a4d22" stroke-width="5" stroke-linecap="round"/>`)}
-  <g class="pm-open">${EYE}<g transform="matrix(-1 0 0 1 320 0)">${EYE}</g><ellipse cx="107" cy="177" rx="6.500" ry="8.500" fill="#fff"/><ellipse cx="199" cy="177" rx="6.500" ry="8.500" fill="#fff"/><circle cx="121" cy="201" r="3.500" fill="#fff"/><circle cx="213" cy="201" r="3.500" fill="#fff"/></g>
-  <path class="pm-shut" d="M92 194Q112 172 132 194M188 194Q208 172 228 194" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/>
-  ${flip(`<ellipse cx="88" cy="222" rx="13" ry="8" fill="#f58f80" opacity=".6"/><path d="M82 225l4-7M90 226l4-7" stroke="#e46f62" stroke-width="2.500" stroke-linecap="round"/>`)}
-  <path d="M157 210Q160 213 163 210" fill="none" stroke="#c98d62" stroke-width="3.500" stroke-linecap="round"/>
-  <path d="M140 222Q160 229 180 222Q178 245 160 245T140 222Z" fill="#a3303a" ${O}/><path d="M144 225Q160 231 176 225L174 231Q160 236 146 231Z" fill="#fff"/><path d="M150 241Q160 234 170 241Q160 247 150 241Z" fill="#f08a86"/>
+  <g class="pm-open">${EYE}<g transform="matrix(-1 0 0 1 320 0)">${EYE}</g><ellipse cx="104" cy="182" rx="7.500" ry="9.500" fill="#fff"/><ellipse cx="202" cy="182" rx="7.500" ry="9.500" fill="#fff"/><circle cx="121" cy="208" r="4.500" fill="#fff"/><circle cx="219" cy="208" r="4.500" fill="#fff"/><circle cx="122" cy="180" r="2.500" fill="#fff"/><circle cx="220" cy="180" r="2.500" fill="#fff"/></g>
+  <path class="pm-shut" d="M88 200Q110 176 132 200M188 200Q210 176 232 200" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/>
+  ${flip(`<ellipse cx="92" cy="230" rx="16" ry="9.500" fill="#ff9d94" opacity=".7"/><path d="M85 233l4-7M94 234l4-7" stroke="#ea7a70" stroke-width="2.500" stroke-linecap="round"/>`)}
+  <path d="M157.500 217Q160 219 162.500 217" fill="none" stroke="#c98d62" stroke-width="3.500" stroke-linecap="round"/>
+  <path d="M146 227Q160 233 174 227Q172 247 160 247T146 227Z" fill="#b23a47" stroke="#1d2a44" stroke-width="3.500" stroke-linejoin="round"/><path d="M152 242Q160 236 168 242Q160 247.500 152 242Z" fill="#ff9d9a"/>
   ${flip(LOCK)}
   <path d="M78 122C78 144 84 158 96 164C102 158 105 152 107 146C112 158 122 164 134 164C141 158 145 150 147 142C152 156 162 163 176 162C182 156 185 150 186 143C192 156 202 163 220 164C234 156 242 142 242 122Z" fill="#c67c3f" ${O}/>
   <path d="M98 138Q100 146 98 152M136 136Q139 146 136 153M178 136Q181 146 178 152M218 138Q221 146 218 153" fill="none" stroke="#e6a869" stroke-width="4.500" stroke-linecap="round"/>
@@ -89,7 +89,7 @@ const FIG = `<svg class="pm-fig" viewBox="24 8 272 412" aria-hidden="true">
   <g transform="translate(199 72) rotate(6)"><path d="M0 0H33V22H0Z" fill="#fff" stroke="#b9c6d6" stroke-width="1.500"/><circle cx="16.500" cy="11" r="6.500" fill="#d22f3c"/></g>
   <path d="M36 128C34 114 46 109 60 110H260C274 109 286 114 284 128C283 139 270 141 256 138Q160 122 64 138C50 141 37 139 36 128Z" fill="#fff" ${O}/>
  </g>
- ${flip(FORE)}
+ <g transform="translate(16 27) scale(.9)">${flip(FORE)}</g>
 </svg>`;
 
 function show() {
