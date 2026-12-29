@@ -578,17 +578,31 @@ const FLAG = {
   ja: '<path fill="#fff" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="6.4" fill="#bc002d"/><circle cx="12" cy="12" r="11.5" fill="none" stroke="#c9ced6"/>',
 };
 // Builds the language switch into every [data-lang-slot] and the machine buttons into [data-zone-nav].
-const ZONES = [['microsuper.html', 'Micro Super'], ['extruder.html', 'Extruder'], ['heatbox.html', 'Heat Box'], ['pack.html', 'Pack'], ['chimney.html', 'Chimney'], ['takeup.html', 'Take Up'], ['winder.html', 'Winder']];
+// Machines in the order the material passes them, each with a line icon (24 x 24).
+const ZONES = [
+  ['microsuper.html', 'Micro Super', '<path d="M3 4h7v4L8 11v3H5v-3L3 8zM14 4h7v4l-2 3v3h-3v-3l-2-3zM6.500 14l5.500 5 5.500-5M12 19v2.500"/>'],
+  ['extruder.html', 'Extruder', '<path d="M4 8h14v8H4zM18 10.500h4v3h-4M6.500 8l3 8M10.500 8l3 8M14.500 8l3 8M5 8V4h4v4M6 16v4M16 16v4"/>'],
+  ['heatbox.html', 'Heat Box', '<path d="M3 5h18v14H3zM8 8.500c-1.500 2 1.500 5 0 7M12 8.500c-1.500 2 1.500 5 0 7M16 8.500c-1.500 2 1.500 5 0 7"/>'],
+  ['pack.html', 'Pack', '<path d="M5 5.500v6.500c0 3.300 14 3.300 14 0V5.500M8.500 17v4M12 17.500V22M15.500 17v4"/><ellipse cx="12" cy="5.500" rx="7" ry="2.700"/>'],
+  ['chimney.html', 'Chimney', '<path d="M9 2.500v19M19 2.500v19M12.500 2.500v19M15.500 2.500v19M2 7h4.500M2 12h4.500M2 17h4.500M5 5.500L6.500 7 5 8.500M5 10.500L6.500 12 5 13.500M5 15.500L6.500 17 5 18.500"/>'],
+  ['takeup.html', 'Take Up', '<circle cx="8" cy="8" r="4.200"/><circle cx="16" cy="16.500" r="4.200"/><path d="M3.800 2v6M12.200 8c0 4-.4 5-.4 8.500M20.200 16.500V22"/>'],
+  ['winder.html', 'Winder', '<path d="M5 5.500h14v13H5zM2 9.500h3v5H2zM19 9.500h3v5h-3zM5 9l14-3.500M5 13.500L19 9M5 18l14-4.500M12 18.500l7-1"/>'],
+];
+const SPAN = { 'overview.html': [0, 6], 'spinning.html': [0, 4], 'winding.html': [5, 6] }; // stations shown on pages with several machines
 export function mountLangPicker() {
-  const here = location.pathname.split('/').pop();
+  const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here), [from, to] = SPAN[here] || [0, at];
   document.querySelectorAll('[data-zone-nav]').forEach(nav => {
-    for (const [href, name] of ZONES) {
-      const a = document.createElement('a');
-      a.href = href;
-      a.textContent = name;
-      if (href === here) a.setAttribute('aria-current', 'page');
-      nav.appendChild(a);
-    }
+    nav.closest('header').after(nav); // its own bar under the header
+    ZONES.forEach(([href, name, icon], i) => {
+      const on = i >= from && i <= to ? ' class="on"' : '';
+      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
+    });
+    const cur = nav.querySelector('[aria-current]');
+    if (cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+  });
+  document.querySelectorAll('.machine-top a.nav').forEach(a => {
+    const text = document.createElement('span'); text.dataset.i18n = a.dataset.i18n; delete a.dataset.i18n;
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>'; a.append(text);
   });
   document.querySelectorAll('[data-lang-slot]').forEach(slot => {
     const box = document.createElement('div');

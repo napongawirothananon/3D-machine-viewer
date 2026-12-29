@@ -1,5 +1,5 @@
 // Welcome mascot: pops up, smiles, puts palms together (wai), bows, then shrinks away.
-// Original chibi flying squirrel (milk-tea fur, cream face, soft brown outlines) with a white safety helmet.
+// Original chibi flying squirrel (white fur, soft brown outlines) with a white safety helmet.
 // Not based on an existing character; no logo.
 // Self-contained (SVG, CSS, th/en/ja text). Use: <script type="module" src="mascot.js"></script>
 // Shows once per page load. Close: the X button or Esc.. Clicks pass through to the page beside the figure.
@@ -27,7 +27,7 @@ const CSS = `
 .pm-say button:hover { background: var(--blue-soft, #eaeef4); }
 .pm-say button:focus-visible { outline: 3px solid var(--select, #ffd54a); outline-offset: -5px; }
 .pm-say button svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.pm-fore { transform-box: view-box; transform-origin: 120px 280px; animation: pm-wai .55s 1s cubic-bezier(.3,1.3,.5,1) both; }
+.pm-fore { transform-box: view-box; transform-origin: 118px 288px; animation: pm-wai .55s 1s cubic-bezier(.3,1.3,.5,1) both; }
 .pm-head { transform-box: view-box; transform-origin: 160px 250px; animation: pm-bow 1.6s 1.75s ease-in-out both; }
 .pm-body { transform-box: view-box; transform-origin: 160px 340px; animation: pm-lean 1.6s 1.75s ease-in-out both; }
 .pm-open { transform-box: fill-box; transform-origin: 50% 50%; animation: pm-open 1.6s 1.75s linear both, pm-blink 2.6s 3.7s linear infinite; }
@@ -53,34 +53,36 @@ const CSS = `
 @media print { #pfy-mascot { display: none; } }`;
 
 const O = 'stroke="#75503f" stroke-width="3.600" stroke-linejoin="round" stroke-linecap="round"';
-const FUR = '#cdb39d', CREAM = '#fffaf1';
+const FUR = '#ffffff', CREAM = '#ffffff', SHADE = '#e6e1ea';
 const flip = g => `${g}<g transform="matrix(-1 0 0 1 320 0)">${g}</g>`;
 // one side of the figure; the other side is this mirrored
 const FORE = `<g class="pm-fore">
-  <path d="M112 280C114 268 126 264 136 267L150 272C154 280 150 290 143 292L124 296C114 296 110 290 112 280Z" fill="#8fd0f5" ${O}/>
-  <path d="M143 270C142 260 148 247 156 246Q160 246 160 250V290Q150 293 144 287C141 283 143 276 143 270Z" fill="${CREAM}" ${O}/>
+  <path d="M108 288C110 276 122 272 132 275L148 281C152 289 148 299 141 301L121 306C111 306 106 300 108 288Z" fill="#8fcff5" ${O}/>
+  <path d="M142 280C141 270 147 256 156 255Q160 255 160 259V300Q150 303 143 297C140 293 142 286 142 280Z" fill="${CREAM}" ${O}/>
 </g>`;
 const EAR = `<g transform="rotate(-24 70 98)"><ellipse cx="70" cy="92" rx="25" ry="31" fill="${FUR}" ${O}/><ellipse cx="70" cy="94" rx="14" ry="20" fill="#ffc9bf"/></g>`;
-const EYE = `<ellipse cx="101" cy="184" rx="22" ry="27" fill="url(#pm-eye)"/><path d="M78 176Q82 156 102 155Q120 156 125 172" fill="none" stroke="#3a211b" stroke-width="5.500" stroke-linecap="round"/><path d="M80 170L71 165" stroke="#3a211b" stroke-width="4.500" stroke-linecap="round"/>`;
-const SHINE = x => `<ellipse cx="${x - 7}" cy="173" rx="8.500" ry="10" fill="#fff"/><circle cx="${x + 9}" cy="194" r="4.500" fill="#fff"/><circle cx="${x + 9}" cy="177" r="2.200" fill="#fff"/><ellipse cx="${x - 3}" cy="203" rx="9" ry="4" fill="#ffd9b0" opacity=".75"/>`;
-const SKIN = `<path d="M116 280C98 288 84 304 82 322C92 320 98 324 102 332C108 328 114 328 120 332Z" fill="${FUR}" ${O}/>`;
-const FOOT = `<ellipse cx="135" cy="345" rx="19" ry="12" fill="${CREAM}" ${O}/><path d="M129 351v-5M138 352v-5" stroke="#75503f" stroke-width="2.600" stroke-linecap="round"/>`;
-const TAIL = `<g class="pm-tail"><path d="M196 336C226 352 262 346 280 322C300 296 302 262 284 246C268 232 246 240 244 258C243 270 250 276 246 288C240 304 218 306 200 302Z" fill="${FUR}" ${O}/><path d="M226 330C250 332 268 316 276 296C282 280 282 266 274 258" fill="none" stroke="#e8d6c5" stroke-width="12" stroke-linecap="round"/></g>`;
+const EYE = `<ellipse cx="102" cy="184" rx="24" ry="25.500" fill="#33201c"/><ellipse cx="102" cy="197" rx="15" ry="8" fill="#7a4a38"/><path d="M80 170Q76 168 72 163M86 162Q83 159 81 154" fill="none" stroke="#33201c" stroke-width="4.500" stroke-linecap="round"/>`;
+const SHINE = x => `<ellipse cx="${x - 3}" cy="174" rx="13.500" ry="10.500" fill="#fff"/><path d="M${x - 12} 197Q${x} 206 ${x + 12} 197Q${x} 201 ${x - 12} 197Z" fill="#fff" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/><circle cx="${x + 15}" cy="186" r="2.800" fill="#fff"/>`;
+const FOOT = `<path d="M118 322V340Q116 350 122 353Q127 356 130 350Q133 357 138 356Q143 356 145 350Q149 355 153 351Q157 347 154 338V322Z" fill="${CREAM}" ${O}/>`;
+const TAIL = `<g class="pm-tail"><path d="M196 336C224 356 262 352 284 328C304 304 308 268 292 246Q288 236 278 238Q270 226 258 234Q244 232 240 246Q230 254 236 268C246 282 244 292 232 298C222 303 210 302 200 300Z" fill="${FUR}" ${O}/><path d="M232 332C254 332 272 318 280 298C286 282 286 268 280 256" fill="none" stroke="${SHADE}" stroke-width="13" stroke-linecap="round"/><path d="M252 254Q250 262 254 269M268 252Q265 259 268 266" fill="none" stroke="#75503f" stroke-width="3" stroke-linecap="round"/></g>`;
 const STAR = (x, y, k, c) => `<path class="pm-star" transform="translate(${x} ${y}) scale(${k})" d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z" fill="${c}"/>`;
-const FIG = `<svg class="pm-fig" viewBox="8 6 304 356" aria-hidden="true">
+const FIG = `<svg class="pm-fig" viewBox="4 6 312 370" aria-hidden="true">
  <defs><linearGradient id="pm-eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a211b"/><stop offset=".5" stop-color="#5d3527"/><stop offset="1" stop-color="#c0794b"/></linearGradient>
  <linearGradient id="pm-hat" x1="0" y1="0" x2="1" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#d5e4f3"/></linearGradient></defs>
- ${TAIL}${flip(FOOT)}
- <g class="pm-body">${flip(SKIN)}
-  <path d="M116 336C106 312 110 284 124 262Q160 246 196 262C210 284 214 312 204 336Q160 350 116 336Z" fill="#a9dcf8" ${O}/>
-  <path d="M109.500 309Q160 322 210.500 309L209 321Q160 334 111 321Z" fill="#fff" opacity=".9"/><path d="M160 290V342" fill="none" stroke="#75503f" stroke-width="2.600"/>
- </g>
+ <g transform="translate(0 14)">${TAIL}${flip(FOOT)}
+ <g class="pm-body">
+  <path d="M114 336C104 312 108 278 124 256H196C212 278 216 312 206 336Q160 351 114 336Z" fill="#a5daf8" ${O}/>
+  <path d="M160 284V342" fill="none" stroke="#75503f" stroke-width="2.600"/><circle cx="168" cy="306" r="3.200" fill="#fff" stroke="#75503f" stroke-width="2"/><circle cx="168" cy="325" r="3.200" fill="#fff" stroke="#75503f" stroke-width="2"/>
+  <path d="M184 302H200V313Q192 319 184 313Z" fill="#a5daf8" stroke="#75503f" stroke-width="2.600" stroke-linejoin="round"/>
+ </g></g>
+ ${flip('<path d="M136 250L118 258L122 280L144 268L150 252Z" fill="#d3edfc" '+O+'/>')}
  <g class="pm-head">
   ${flip(EAR)}
   <path d="M160 74C232 74 278 116 288 172C298 230 240 256 160 256S22 230 32 172C42 116 88 74 160 74Z" fill="${FUR}" ${O}/>
-  <path d="M160 142C146 112 64 112 48 174C38 226 94 249 160 249S282 226 272 174C256 112 174 112 160 142Z" fill="${CREAM}"/>
-  ${flip(`<ellipse cx="66" cy="213" rx="21" ry="12.500" fill="#ffaaa6" opacity=".75"/><path d="M58 217l4-7M67 218l4-7" stroke="#f0817f" stroke-width="2.400" stroke-linecap="round"/><path d="M96 139Q103 134 111 137" fill="none" stroke="#b08f78" stroke-width="4.500" stroke-linecap="round"/>`)}
-  <g class="pm-open">${flip(EYE)}${SHINE(101)}${SHINE(219)}</g>
+  <path d="M66 118Q160 88 254 112Q246 102 236 95Q160 82 84 98Q74 106 66 118Z" fill="${SHADE}"/><path d="M70 238Q160 262 250 238Q214 253 160 253T70 238Z" fill="${SHADE}"/>
+  ${flip(`<path d="M47 178Q32 178 22 190M48 197Q34 198 26 210M57 213Q45 216 39 228" fill="none" stroke="#75503f" stroke-width="5" stroke-linecap="round"/>`)}
+  ${flip(`<ellipse cx="78" cy="217" rx="20" ry="12.500" fill="#ffaaa6" opacity=".75"/><path d="M70 221l4-7M79 222l4-7" stroke="#f0817f" stroke-width="2.400" stroke-linecap="round"/><path d="M96 139Q103 134 111 137" fill="none" stroke="#b08f78" stroke-width="4.500" stroke-linecap="round"/>`)}
+  <g class="pm-open">${flip(EYE)}${SHINE(102)}${SHINE(218)}</g>
   <path class="pm-shut" d="M80 190Q101 166 122 190M198 190Q219 166 240 190" fill="none" stroke="#3a211b" stroke-width="6" stroke-linecap="round"/>
   <path d="M149 209Q160 214 171 209Q171 229 160 229T149 209Z" fill="#e8696d" stroke="#75503f" stroke-width="3" stroke-linejoin="round"/><path d="M153 222Q160 217 167 222Q164 228 160 228T153 222Z" fill="#ffb1ad"/>
   <path d="M142 205Q151 215 160 206Q169 215 178 205" fill="none" ${O}/>
