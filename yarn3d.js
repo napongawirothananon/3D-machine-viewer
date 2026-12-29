@@ -1,5 +1,5 @@
 // "Application" section: yarn packages in 3D, grouped by material, with their end uses.
-// Self-contained: text (th/en/ja), CSS and 3D live in this file.
+// Text (th/en/ja), CSS and the packages live here; the product models are in uses3d.js.
 // Use: <div data-yarn-apps></div> + <script type="module" src="yarn3d.js"></script>
 // Needs the "three" import map (0.160) in the page. Follows <html lang> and the 'langchange' event.
 //
@@ -45,7 +45,9 @@ const USES = {
   bicycle:    ['Bicycle tire', 'ผ้าใบเสริมแรงในยางจักรยาน', 'Fabric reinforcement in bicycle tyres', '自転車タイヤの補強布'],
 };
 
-// 48 x 48 line icons
+// yarn colour of the products in the PET Dope dye group
+const DYED = { fishingnet: 0x15803c, shorenet: 0x17191d, safetyrope: 0xee5a0c, sling: 0xf5b90a, roundsling: 0x0d4fb0 };
+// 48 x 48 line icons, used when 3D is not available
 const ICONS = {
   seatbelt: '<circle cx="24" cy="10" r="6"/><path d="M8 43V31a10 10 0 0 1 10-10h12a10 10 0 0 1 10 10v12"/><path class="k" d="M15 22l17 20"/><path d="M29 36h7v7h-7z"/>',
   sling: '<path d="M24 3v5a4 4 0 1 1-4 4"/><path class="k" d="M24 17L11 31M24 17l13 14"/><path d="M7 31h34v13H7zM18 31v13M30 31v13"/>',
@@ -65,9 +67,9 @@ const ICONS = {
 };
 
 const UI = {
-  th: { hint: 'ลากที่ลูกด้ายเพื่อหมุนดู ดับเบิลคลิกเพื่อกลับมุมเดิม', pkg: 'ลูกด้าย', keys: 'ใช้ปุ่มลูกศรเพื่อหมุน', note: 'หลอดกระดาษตามขนาดในโมเดล Winder ส่วนขนาดของด้ายที่พันเป็นค่าประมาณเพื่อให้เห็นภาพ' },
-  en: { hint: 'Drag a package to turn it. Double-click to reset the view.', pkg: 'yarn package', keys: 'use the arrow keys to turn it', note: 'The paper tube follows the Winder model. The size of the wound yarn is an estimate for illustration.' },
-  ja: { hint: 'パッケージをドラッグすると回転します。ダブルクリックで元の向きに戻ります。', pkg: '糸のパッケージ', keys: '矢印キーで回転', note: '紙管は Winder モデルの寸法です。巻かれた糸の大きさは説明用の推定値です。' },
+  th: { hint: 'ลากที่ลูกด้ายหรือสินค้าเพื่อหมุนดู ดับเบิลคลิกเพื่อกลับมุมเดิม', pkg: 'ลูกด้าย', keys: 'ใช้ปุ่มลูกศรเพื่อหมุน', note: 'หลอดกระดาษตามขนาดในโมเดล Winder ส่วนขนาดของด้ายที่พันเป็นค่าประมาณเพื่อให้เห็นภาพ โมเดลสินค้าเป็นแบบอย่างง่าย ไม่ใช่แบบจริงของสินค้า' },
+  en: { hint: 'Drag a package or a product to turn it. Double-click to reset the view.', pkg: 'yarn package', keys: 'use the arrow keys to turn it', note: 'The paper tube follows the Winder model. The size of the wound yarn is an estimate for illustration. The product models are simplified, not real product designs.' },
+  ja: { hint: 'パッケージや製品をドラッグすると回転します。ダブルクリックで元の向きに戻ります。', pkg: '糸のパッケージ', keys: '矢印キーで回転', note: '紙管は Winder モデルの寸法です。巻かれた糸の大きさは説明用の推定値です。製品モデルは簡略化したもので、実際の製品設計ではありません。' },
 };
 const LANG_COL = { th: 1, en: 2, ja: 3 };
 const lang = () => { const l = document.documentElement.lang; return UI[l] ? l : 'th'; };
@@ -87,8 +89,10 @@ const CSS = `
 .ya-body { padding: 20px 22px 24px; }
 .ya-body h3 { margin: 0 0 14px; font-size: 22px; line-height: 1.3; color: var(--blue, #004098); }
 .ya-uses { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px 24px; }
-.ya-uses li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; }
-.ya-uses svg { width: 44px; height: 44px; fill: none; stroke: var(--blue, #004098); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ya-uses li { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center; }
+.ya-uses canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; background: radial-gradient(closest-side, var(--blue-soft, #eaeef4), transparent); }
+.ya-uses canvas:active { cursor: grabbing; } .ya-uses canvas:focus-visible { outline: 3px solid var(--select, #ffd54a); outline-offset: -2px; }
+.ya-uses svg { width: 60px; height: 60px; justify-self: center; fill: none; stroke: var(--blue, #004098); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .ya-uses svg .k { stroke: var(--flow, #ed6942); stroke-width: 3; }
 .ya-uses b { display: block; font-size: 18px; line-height: 1.35; }
 .ya-uses span { display: block; font-size: 16px; line-height: 1.55; color: var(--steel, #5d5d5d); }
@@ -100,6 +104,8 @@ const CSS = `
 .ya-group.full .ya-stage { padding: 10px 20px 0; }
 .ya-group.full .ya-body { padding: 26px 36px 30px; }
 .ya-group.full .ya-uses { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ya-group.full .ya-uses li { grid-template-columns: minmax(0, 1fr); gap: 8px; text-align: center; align-items: start; }
+.ya-group.full .ya-uses canvas { width: min(100%, 210px); margin: 0 auto; }
 .ya-note { margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--steel, #5d5d5d); }
 .ya-flat .ya-pkg canvas { cursor: default; }
 @media (max-width: 1280px) { .ya-group.full .ya-uses { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -109,6 +115,7 @@ const CSS = `
   .ya-group.wide { flex-direction: column; } .ya-group.wide .ya-stage { flex: none; }
   .ya-group.wide .ya-body, .ya-group.full .ya-body, .ya-body { padding: 18px 16px 20px; align-self: stretch; }
   .ya-group.wide .ya-uses, .ya-group.full .ya-uses { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ya-group.full .ya-uses li { grid-template-columns: 124px minmax(0, 1fr); gap: 16px; text-align: left; align-items: center; }
   .ya-pkg, .ya-group.wide .ya-pkg { flex: 0 1 250px; }
   .ya-group.full .ya-stage { flex-wrap: wrap; padding: 6px 4px 0; } .ya-group.full .ya-pkg { flex: 0 0 33.33%; }
 }`;
@@ -142,9 +149,10 @@ function build(root) {
     body.append(Object.assign(el('h3'), { textContent: g.name }));
     const ul = el('ul', 'ya-uses');
     for (const u of g.uses) {
-      const li = el('li', '', `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[u]}</svg><div><b lang="en">${USES[u][0]}</b><span></span></div>`);
-      const d = li.querySelector('span');
-      texts.push(L => { d.textContent = USES[u][LANG_COL[L]]; });
+      const li = el('li', '', `<canvas tabindex="0" role="img"></canvas><div><b lang="en">${USES[u][0]}</b><span></span></div>`);
+      const d = li.querySelector('span'), cv = li.querySelector('canvas');
+      items.push({ cv, use: u, hex: g.colors[0] === 'white' ? 0xf1f0ea : g.name.startsWith('Nylon6 ') ? 0x17191d : DYED[u] });
+      texts.push(L => { d.textContent = USES[u][LANG_COL[L]]; cv.setAttribute('aria-label', `${USES[u][0]}, ${UI[L].keys}`); });
       ul.append(li);
     }
     body.append(ul); box.append(stage, body); grid.append(box);
@@ -203,7 +211,7 @@ function tubeCanvas() {
 }
 
 async function start3d(root, items) {
-  const THREE = await import('three');
+  const [THREE, { makeUses }] = await Promise.all([import('three'), import('./uses3d.js?v=20261229t')]);
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.toneMapping = THREE.LinearToneMapping; // keeps the dyed colours true
@@ -247,6 +255,7 @@ async function start3d(root, items) {
   for (const s of [1, -1]) { const f = new THREE.Mesh(face, faceMat); f.position.y = s * L; f.rotation.x = -s * Math.PI / 2; pkg.add(f); }
   strands.forEach(g => pkg.add(new THREE.Mesh(g, strandMat)));
   tilt.add(pkg); spin.add(tilt); scene.add(spin);
+  const getUse = makeUses(THREE); let shownUse = null;
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const HOME = { pitch: .38, lean: .3 };
@@ -258,13 +267,21 @@ async function start3d(root, items) {
     if (!w) return;
     if (it.cv.width !== w || it.cv.height !== w) it.cv.width = it.cv.height = w;
     if (w !== W) { renderer.setPixelRatio(1); renderer.setSize(w, w, false); W = w; }
+    const g = it.cv.getContext('2d'), model = it.use ? getUse(it.use, it.hex) : null;
+    if (shownUse) shownUse.visible = false;
+    shownUse = model; spin.visible = !model;
+    if (model) {
+      if (!model.parent) scene.add(model);
+      model.visible = true; model.rotation.set(it.pitch, it.yaw, 0, 'XYZ');
+      renderer.render(scene, cam); g.clearRect(0, 0, w, w); g.drawImage(renderer.domElement, 0, 0); it.dirty = false; return;
+    }
     col.setHex(it.hex);
     yarnMat.color.copy(col); faceMat.color.copy(col); strandMat.color.copy(col).multiplyScalar(.92);
     yarnMat.sheenColor.copy(col).lerp(white, .15);
     spin.rotation.set(it.pitch, it.yaw, 0, 'XYZ'); tilt.rotation.z = HOME.lean;
     pkg.rotation.y = it.roll;
     renderer.render(scene, cam);
-    const g = it.cv.getContext('2d'); g.clearRect(0, 0, w, w); g.drawImage(renderer.domElement, 0, 0);
+    g.clearRect(0, 0, w, w); g.drawImage(renderer.domElement, 0, 0);
     it.dirty = false;
   }
 
@@ -273,7 +290,8 @@ async function start3d(root, items) {
 
   items.forEach((it, i) => {
     const home = -.55 + (i % 5) * .22;
-    Object.assign(it, { yaw: home, pitch: HOME.pitch, roll: i, vy: 0, drag: false, held: 0, visible: false, dirty: true });
+    const pitch = it.use ? .3 : HOME.pitch;
+    Object.assign(it, { yaw: home, pitch, roll: i, vy: 0, drag: false, held: 0, visible: false, dirty: true });
     const cv = it.cv;
     cv.addEventListener('pointerdown', e => { if (e.button) return; it.drag = true; it.px = e.clientX; it.py = e.clientY; it.vy = 0; cv.setPointerCapture(e.pointerId); wake(); });
     cv.addEventListener('pointermove', e => {
@@ -284,7 +302,7 @@ async function start3d(root, items) {
     });
     const end = () => { if (it.drag) { it.drag = false; it.held = performance.now() + 2500; wake(); } };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-    cv.addEventListener('dblclick', () => { it.yaw = home; it.pitch = HOME.pitch; it.vy = 0; it.dirty = true; wake(); });
+    cv.addEventListener('dblclick', () => { it.yaw = home; it.pitch = pitch; it.vy = 0; it.dirty = true; wake(); });
     cv.addEventListener('keydown', e => {
       const d = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15] }[e.key];
       if (!d) return;
@@ -294,19 +312,20 @@ async function start3d(root, items) {
     seen.observe(cv); resized.observe(cv);
   });
 
-  let raf = 0, last = 0;
+  let raf = 0, last = 0, frame = 0;
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function tick(now) {
     raf = 0;
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    let busy = false;
-    for (const it of items) {
+    let busy = false; frame++;
+    for (const [i, it] of items.entries()) {
       if (!it.visible) continue;
       if (!it.drag) {
         if (Math.abs(it.vy) > .0005) { it.yaw += it.vy; it.vy *= .93; it.dirty = true; busy = true; }
-        else if (!still.matches) { if (now > it.held) { it.yaw += dt * .35; it.dirty = true; } busy = true; }
+        else if (!still.matches) { if (now > it.held) { it.sway = (it.sway || 0) + dt * .5; it.yaw += dt * .35 * (it.use ? Math.cos(it.sway) : 1); it.dirty = true; } busy = true; } // products sway, so flat ones never stand edge-on
       }
-      if (it.dirty) draw(it);
+      if (it.dirty && (!it.use || it.drag || (frame + i) % 2)) draw(it); // products turn at half the frame rate, to stay light
+      else if (it.dirty) busy = true;
     }
     if (busy) raf = requestAnimationFrame(tick);
   }
@@ -318,7 +337,8 @@ async function start3d(root, items) {
 // No WebGL or no network for three.js: draw a plain package so the section still makes sense.
 function flat(root, items) {
   root.classList.add('ya-flat');
-  for (const { cv, hex } of items) {
+  for (const { cv, hex, use } of items) {
+    if (use) { cv.outerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[use]}</svg>`; continue; }
     cv.width = cv.height = 300;
     const g = cv.getContext('2d');
     g.fillStyle = '#c69a63'; g.fillRect(122, 34, 56, 232);
