@@ -206,20 +206,39 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const setBox = (k, dy) => { for (const n of trBox[k]) n.o.position.copy(n.home).addScaledVector(n.up, dy); };
 
   // ---- see-through machines and dark room while the flow runs ----
-  let saved = null;
+  // One light material per colour instead of the full metal shader, and parts under 5 cm are left out, so it stays smooth.
+  let saved = null, ghosts = null;
   const ground = () => scene.getObjectByName('SceneGround');
   const grid = () => scene.children.find(o => o.type === 'GridHelper');
+  function listGhosts() {
+    const byColor = new Map(), out = [], ball = new THREE.Sphere();
+    const ghostOf = m => {
+      const k = m.color ? m.color.getHex() : 0xffffff;
+      if (!byColor.has(k)) byColor.set(k, new THREE.MeshLambertMaterial({ color: k, transparent: true, opacity: 0.1, depthWrite: false }));
+      return byColor.get(k);
+    };
+    for (const key of new Set([...components.values()].map(c => c.machine))) {
+      const root = scene.getObjectByName(key);
+      root?.updateWorldMatrix(true, true);
+      root?.traverse(o => {
+        if (!o.isMesh) return;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+        out.push({ o, own: o.material, ghost: Array.isArray(o.material) ? o.material.map(ghostOf) : ghostOf(o.material), small: ball.radius < 0.05 });
+      });
+    }
+    return out;
+  }
   function setGhost(on) {
     if (on && !saved) {
-      const mats = new Set();
-      for (const key of new Set([...components.values()].map(c => c.machine))) scene.getObjectByName(key)?.traverse(o => { if (o.material) for (const m of [].concat(o.material)) mats.add(m); });
-      saved = { mats: [...mats].map(m => ({ m, t: m.transparent, o: m.opacity, d: m.depthWrite })), bg: scene.background, gc: ground().material.color.getHex() };
-      for (const { m } of saved.mats) { m.transparent = true; m.opacity = Math.min(m.opacity, 0.085); m.depthWrite = false; m.needsUpdate = true; }
+      ghosts ||= listGhosts();
+      saved = { bg: scene.background, gc: ground().material.color.getHex() };
+      for (const g of ghosts) { g.o.material = g.ghost; if (g.small) g.o.layers.disable(0); }
       scene.background = new THREE.Color(0x14243c);
       ground().material.color.set(0x1a2d49);
       if (grid()) grid().visible = false;
     } else if (!on && saved) {
-      for (const s of saved.mats) { s.m.transparent = s.t; s.m.opacity = s.o; s.m.depthWrite = s.d; s.m.needsUpdate = true; }
+      for (const g of ghosts) { g.o.material = g.own; g.o.layers.enable(0); }
       scene.background = saved.bg;
       ground().material.color.setHex(saved.gc);
       if (grid()) grid().visible = true;
@@ -377,6 +396,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     time = Number(q.get('flow')) || 0;
     frozen = q.has('hold');
     const settle = () => { follow = !q.has('cam'); for (let i = 0; i < 60; i++) moveCamera(0.2); follow = false; };
+    window.flowGhosts = () => [ghosts.length, ghosts.filter(g => g.small).length];
     if (frozen) { settle(); window.flowSeek = s => { time = s; settle(); }; }
   }
   return dt => frame(frozen ? 0 : dt);
