@@ -27,7 +27,7 @@ const STAGES = [
   { key: 'flowCoolSet', dur: 8, at: [0.3, 4.0, 0.45], dist: 2.8, dir: [-0.84, 0.1, 0.54] },
   { key: 'flowOil', dur: 10, at: [0.31, 2.2, 0.52], dist: 0.98, dir: [-0.3, 0.3, 0.9] },
   { key: 'flowTakeUp', dur: 12, at: [1.15, 1.45, 0.9], dist: 4.6, dir: [-0.3, 0.22, 0.93] },
-  { key: 'flowWinder', dur: 26, at: [1.65, 0.75, 1.4], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
+  { key: 'flowWinder', dur: 26, at: [1.65, 0.75, 1.17], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
 ];
 let sum = 0;
 for (const s of STAGES) { s.start = sum; sum += s.dur; }
