@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261229b">
+<link rel="stylesheet" href="site.css?v=20261229c">
 <style>
   .pfy-head h1 { margin: 0 0 14px; font-size: clamp(32px, 3.6vw, 58px); line-height: 1.3; }
   .pfy-head p { font-size: clamp(17px, 1.15vw, 20px); margin: 0; }
@@ -23,12 +23,13 @@
   .fibre svg { display: block; width: 100%; height: 76px; fill: none; stroke: var(--blue); stroke-width: 1.8; }
   .fibre path { vector-effect: non-scaling-stroke; }
   .fibre figcaption { font-size: 17px; line-height: 1.65; margin-top: 12px; }
-  .fibre b, .uses h3 { color: var(--blue); }
-  .uses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 72px; margin: 20px 0 18px; }
-  .uses h3 { font-size: 22px; margin: 0 0 6px; } .uses p { font-size: 18px; margin: 0 0 10px; }
-  .uses ul { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.85; }
-  .uses li::marker { color: var(--blue); }
-  main.home .general { font-size: 16px; color: #475a73; margin: 0; }
+  .fibre b { color: var(--blue); }
+  .apps { margin-top: 20px; border-top: 3px solid var(--blue); }
+  .app { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; padding: 20px 0; border-bottom: 1px solid var(--blue-line); align-items: center; }
+  .mat b { display: block; font-size: 21px; color: var(--blue); margin-bottom: 8px; }
+  .cops { display: flex; gap: 8px; } .cop { width: 34px; height: 44px; }
+  .app ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 28px; }
+  .app li b { display: block; font-size: 18px; } .app li span { font-size: 16px; line-height: 1.6; color: #475a73; }
   .steps { list-style: none; margin: 0 0 44px; padding: 0; }
   .steps li { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(260px, 24%); gap: 36px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--blue-line); }
   .steps li:first-child { padding-top: 0; }
@@ -46,7 +47,7 @@
     .steps li { grid-template-columns: 220px minmax(0, 1fr); gap: 16px 24px; } .steps dl { grid-column: 2; }
   }
   @media (max-width: 760px) {
-    .what, .uses { grid-template-columns: minmax(0, 1fr); }
+    .what, .app { grid-template-columns: minmax(0, 1fr); }
     .what dl > div { grid-template-columns: 1fr; gap: 2px; }
     .pfy-head .wrap { padding-block: 36px 20px; }
     .steps li { grid-template-columns: minmax(0, 1fr); padding: 22px 0; } .steps dl { grid-column: auto; display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; } .steps dd { margin: 0; }
@@ -89,11 +90,15 @@
 
   <section>
     <h2 data-a="useT"></h2>
-    <div class="uses">
-      <div><h3 data-a="u1T"></h3><p data-a="u1P"></p><ul data-list="u1L"></ul></div>
-      <div><h3 data-a="u2T"></h3><p data-a="u2P"></p><ul data-list="u2L"></ul></div>
+    <p class="sub" data-a="useP"></p>
+    <div class="apps">
+      <div class="app"><div class="mat"><b data-a="g1"></b><span class="cops"><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#d5dbe3"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg></span></div><ul data-apps="g1L"></ul></div>
+      <div class="app"><div class="mat"><b data-a="g2"></b><span class="cops"><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#23272e"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#f2c230"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#f0701f"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#1565c8"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#2f9e44"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg></span></div><ul data-apps="g2L"></ul></div>
+      <div class="app"><div class="mat"><b data-a="g3"></b><span class="cops"><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#d5dbe3"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg></span></div><ul data-apps="g3L"></ul></div>
+      <div class="app"><div class="mat"><b data-a="g4"></b><span class="cops"><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#23272e"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg></span></div><ul data-apps="g4L"></ul></div>
+      <div class="app"><div class="mat"><b data-a="g5"></b><span class="cops"><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#d5dbe3"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg></span></div><ul data-apps="g5L"></ul></div>
+      <div class="app"><div class="mat"><b data-a="g6"></b><span class="cops"><svg class="cop" viewBox="0 0 40 52" aria-hidden="true"><rect x="13" y="1" width="14" height="50" rx="2" fill="#c89b62"/><rect x="3" y="7" width="34" height="38" rx="4" fill="#d5dbe3"/><path d="M3 15L37 11M3 23L37 19M3 31L37 27M3 39L37 35" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/></svg></span></div><ul data-apps="g6L"></ul></div>
     </div>
-    <p class="general" data-a="general"></p>
   </section>
 
   <section>
@@ -152,6 +157,6 @@
 </section>
 
 <footer class="site" data-i18n="homeFoot"></footer>
-<script type="module" src="pfy.js?v=20261229b"></script>
+<script type="module" src="pfy.js?v=20261229c"></script>
 </body>
 </html>

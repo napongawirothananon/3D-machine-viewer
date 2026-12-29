@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261229b';
+import { t } from './i18n.js?v=20261229c';
 
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
 // dur = seconds the front needs; at/dist/dir = camera for the stage
