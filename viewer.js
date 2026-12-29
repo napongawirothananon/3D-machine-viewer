@@ -422,7 +422,7 @@ async function loadModel(m) {
       const fov = THREE.MathUtils.degToRad(camera.fov);
       const need = Math.max(size.y, Math.hypot(size.x, size.z) * 0.9 / Math.min(camera.aspect, 1.6));
       const dist = need / 2 / Math.tan(fov / 2) * 1.15 + Math.hypot(size.x, size.z) * 0.25;
-      camera.position.copy(center).add(new THREE.Vector3(-0.85, 0.25, 0.45).normalize().multiplyScalar(dist));
+      camera.position.copy(center).add(new THREE.Vector3(-0.72, 0.28, 0.64).normalize().multiplyScalar(dist));
     } else {
       camera.position.copy(center).add(new THREE.Vector3(radius, radius * 0.6, radius * 1.2));
     }
