@@ -1,25 +1,34 @@
 // Material flow simulation for the overview page: chip -> polymer -> filament -> yarn -> yarn package.
 // Paths come from models/flow.json (centrelines, rollers and yarn curves of the Blender files).
-// Speeds are for viewing only, not process values. Flow inside the hopper, pump, distribution block and Pack is ASSUMED.
+// Speeds are for viewing only, not process values. Flow inside the hopper, pump and distribution block is ASSUMED;
+// inside the Screw it uses the turning screw and melt of Extruder_P75-25_Chip_Flow.blend, and
+// inside the Pack it uses the polymer body and arrival times drawn in Pack.blend (a teaching picture, not a flow calculation).
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { t } from './i18n.js';
 
+const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
 // dur = seconds the front needs; at/dist/dir = camera for the stage
 const STAGES = [
   { key: 'flowChip', dur: 8, at: [-0.558, 8.0, -1.95], dist: 3.6 },
-  { key: 'flowExtruder', dur: 6, at: [-0.4, 6.8, -0.95], dist: 3.6 },
+  // Screw zones as named by the plant, at the four heaters of the Extruder model
+  { key: 'flowC1', dur: 7, at: [-0.558, 6.75, -1.70], ...SCREW_VIEW },
+  { key: 'flowC2', dur: 7, at: [-0.558, 6.75, -1.22], ...SCREW_VIEW },
+  { key: 'flowC3', dur: 7, at: [-0.558, 6.75, -0.82], ...SCREW_VIEW },
+  { key: 'flowC4', dur: 7, at: [-0.558, 6.75, -0.38], ...SCREW_VIEW },
   { key: 'flowMelt', dur: 5, at: [-0.05, 6.45, 0.15], dist: 2.6 },
   { key: 'flowPump', dur: 5, at: [0.587, 6.25, 0.35], dist: 2.4 },
+  { key: 'flowPack', dur: 9, at: [0.3, 6.1, 0.5], dist: 1.25, dir: [-0.86, 0.3, 0.42] },
   { key: 'flowChimney', dur: 5, at: [0.587, 4.5, 0.5], dist: 5.6 },
   { key: 'flowTakeUp', dur: 12, at: [1.15, 1.45, 0.9], dist: 4.6, dir: [-0.3, 0.22, 0.93] },
   { key: 'flowWinder', dur: 26, at: [1.65, 0.75, 1.4], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
 ];
 let sum = 0;
 for (const s of STAGES) { s.start = sum; sum += s.dur; }
-const WIND = STAGES[6], HOLD = 4;                       // seconds a full package is shown before the next one starts
+const at = key => STAGES.findIndex(s => s.key === key);
+const WIND = STAGES[at('flowWinder')], HOLD = 4;                       // seconds a full package is shown before the next one starts
 const R0 = 0.0455, R1 = 0.111, BAIL = 0.0305;           // new and full package radius, Roller Bail radius (Winder file)
 const CHIP = new THREE.Color(0xffffff), MELT = new THREE.Color(0xff9a1f), YARN = new THREE.Color(0xf4f8ff);
 const v3 = a => new THREE.Vector3(...a);
@@ -72,6 +81,9 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   if (!bar) return null;
   const D = await fetch('models/flow.json').then(r => { if (!r.ok) throw new Error('flow.json ' + r.status); return r.json(); });
 
+  const SF = await fetch('models/screw_flow.bin').then(r => { if (!r.ok) throw new Error('screw_flow.bin ' + r.status); return r.arrayBuffer(); });
+  const PF = await fetch('models/pack_flow.bin').then(r => { if (!r.ok) throw new Error('pack_flow.bin ' + r.status); return r.arrayBuffer(); });
+
   const group = new THREE.Group();
   group.visible = false;
   group.userData.noPick = true;
@@ -90,11 +102,73 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     group.add(m);
     return { path, m, seed };
   });
-  const sA = v3(D.screw.a), sB = v3(D.screw.b), nS = 260;
-  const screwMesh = new THREE.InstancedMesh(chipGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }), nS);
+  // Screw: x of the Extruder file in metres; zone limits are the middle of the gaps between the heaters
+  const AXIS = v3(D.screw.a), X0 = 0.745, LIM = [0.70, 1.2735, 1.6785, 2.0835, 2.613];
+  const PITCH = 0.075, PHASE = -1.117, SPIN = 9, SLIP = 0.62; // flight of the model; turning speed for viewing only
+  const screwPos = x => AXIS.z + (x - X0);
+  const melted = x => clamp01((x - 1.30) / (LIM[2] - 1.30)); // share of melt along C2
+  const nS = 2600, V = SPIN * PITCH / (2 * Math.PI) * SLIP, SPAN = LIM[2] + 0.02 - LIM[0];
+  const screwMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0075, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }), nS);
   screwMesh.frustumCulled = false; screwMesh.raycast = () => {};
   group.add(screwMesh);
-  const screwSeed = Array.from({ length: nS }, (_, i) => ({ u: i / nS, r: 0.8 + Math.random() * 0.4, q: new THREE.Quaternion().random() }));
+  const screwSeed = Array.from({ length: nS }, () => ({ u: Math.random(), d: (Math.random() - 0.5) * 5.0, r: Math.random(), k: Math.random(), q: new THREE.Quaternion().random() }));
+  const screwTurn = new THREE.Group();
+  screwTurn.position.set(AXIS.x, AXIS.y, AXIS.z - X0);
+  group.add(screwTurn);
+  const meltMat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: { front: { value: 0 }, now: { value: 0 } },
+    vertexShader: 'varying vec3 vO; varying vec3 vP; void main() { vO = position; vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: `uniform float front; uniform float now; varying vec3 vO; varying vec3 vP;
+      float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      void main() {
+        if (vO.z > front) discard;
+        float turn = atan(vO.y, vO.x) / 6.2831853;
+        float across = fract(vO.z / 0.075 - turn);                 // position between two flights
+        float along = vO.z / 0.075 * 1.6;
+        float share = clamp((vO.z - 1.30) / 0.3785, 0.0, 1.0);     // melt pool widens along C2
+        if (across * 0.8 + 0.2 * n(vec2(along * 5.0, across * 9.0 - now)) > share * 1.05) discard;
+        float mix4 = 1.0 - smoothstep(2.02, 2.35, vO.z);           // streaks fade in C4
+        float s = n(vec2(across * 16.0, along * 1.5 - now * 1.4)) * mix4;
+        vec3 c = mix(vec3(0.98, 0.52, 0.10), vec3(1.0, 0.88, 0.62), smoothstep(0.35, 0.8, s));
+        float l = abs(normalize(cross(dFdx(vP), dFdy(vP))).z);
+        gl_FragColor = vec4(c * (0.6 + 0.4 * l), 1.0);
+      }`,
+  });
+  {
+    const n = new Uint32Array(SF, 0, 4);
+    let off = 16;
+    const read = (nV, nI) => {
+      const raw = new Int16Array(SF, off, nV * 3), p = new Float32Array(nV * 3);
+      for (let i = 0; i < p.length; i++) p[i] = raw[i] / 1e4;
+      off += Math.ceil(nV * 6 / 4) * 4;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(SF, off, nI), 1));
+      off += Math.ceil(nI * 2 / 4) * 4;
+      return g;
+    };
+    const steel = new THREE.Mesh(read(n[0], n[1]), new THREE.MeshStandardMaterial({ color: 0x8fa3bd, metalness: 0.35, roughness: 0.45, flatShading: true }));
+    const melt = new THREE.Mesh(read(n[2], n[3]), meltMat);
+    steel.raycast = melt.raycast = () => {};
+    screwTurn.add(steel, melt);
+  }
+  // heater rings with the zone names
+  const zoneMarks = ['C1 Feeding', 'C2 Melting', 'C3 Metering', 'C4 Homogenizing'].map((name, i) => {
+    const x = 1.071 + i * 0.405;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.132, 0.38, 40, 1, true).rotateX(Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    ring.position.set(AXIS.x, AXIS.y, screwPos(x)); ring.raycast = () => {};
+    const tex = canvasTexture(420, 72, (g, w, h) => {
+      g.fillStyle = '#c9560a'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
+      g.font = '700 40px Sarabun, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
+    });
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
+    tag.scale.set(0.21, 0.036, 1); tag.position.set(AXIS.x, AXIS.y + 0.165, screwPos(x)); tag.renderOrder = 11; tag.raycast = () => {};
+    group.add(ring, tag);
+    return { ring, tag };
+  });
 
   // ---- polymer ----
   const meltTex = canvasTexture(128, 8, (g, w, h) => {
@@ -111,9 +185,40 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     group.add(m);
     tubes.push({ m, tex, stage, from, to, total: m.geometry.index.count, seg });
   };
-  tube(D.meltMain, 0.014, 2, 0, 0.8);
-  D.meltBranch.forEach(p => tube(p, 0.012, 2, 0.8, 1));
-  D.meltPack.forEach(p => tube(p, 0.01, 3, 0, 0.95));
+  tube(D.meltMain, 0.014, at('flowMelt'), 0, 0.8);
+  D.meltBranch.forEach(p => tube(p, 0.012, at('flowMelt'), 0.8, 1));
+  D.meltPack.forEach(p => tube(p, 0.011, at('flowPump'), 0, 1));
+  // Inside each Pack: T-Block, over the dispersion plate, above the filter, bridge plate holes, above and through the Spinneret.
+  // Every point carries the time the melt gets there. Only the far half is drawn, so the inside can be seen.
+  const packMat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: { now: { value: 0 }, beat: { value: 0 } },
+    vertexShader: 'attribute float arrival; varying float vA; varying vec3 vP; void main() { vA = arrival; vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: `uniform float now; uniform float beat; varying float vA; varying vec3 vP;
+      void main() {
+        if (vA > now) discard;
+        float w = 0.5 + 0.5 * sin(vA * 0.35 - beat);
+        vec3 c = mix(vec3(0.95, 0.36, 0.03), vec3(1.0, 0.78, 0.3), w);
+        float l = abs(normalize(cross(dFdx(vP), dFdy(vP))).z);
+        gl_FragColor = vec4(c * (0.62 + 0.38 * l), 1.0);
+      }`,
+  });
+  {
+    const [nV, nI] = new Uint32Array(PF, 0, 2), raw = new Int16Array(PF, 8, nV * 4);
+    const p = new Float32Array(nV * 3), a = new Float32Array(nV);
+    for (let i = 0; i < nV; i++) { p[i * 3] = raw[i * 4] / 1e4; p[i * 3 + 1] = raw[i * 4 + 2] / 1e4; p[i * 3 + 2] = raw[i * 4 + 1] / 1e4; a[i] = raw[i * 4 + 3] / 100; }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    g.setAttribute('arrival', new THREE.BufferAttribute(a, 1));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(PF, 8 + nV * 8, nI), 1));
+    for (const f of D.filament) {
+      const m = new THREE.Mesh(g, packMat);
+      m.position.set(f.from[0], f.from[1] - 0.028, f.from[2]); // Pack origin: 28 mm under the Spinneret face
+      m.rotation.y = Math.PI / 2;
+      m.raycast = () => {};
+      group.add(m);
+    }
+  }
   const gearShape = new THREE.Shape();
   for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = i % 4 < 2 ? 0.034 : 0.026; gearShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
   const gearGeo = new THREE.ExtrudeGeometry(gearShape, { depth: 0.024, bevelEnabled: false }).translate(0, 0, -0.012);
@@ -128,15 +233,15 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const LV = 40, NF = 18, filMat = lineMat({ linewidth: 1.3, vertexColors: true, dashed: true, dashSize: 0.16, gapSize: 0.035 });
   const fils = D.filament.map(f => {
     const a = v3(f.from), b = v3(f.to), seg = [], dist = [], colr = [], p = new THREE.Vector3();
-    const at = (i, l) => {
+    const point = (i, l) => {
       const k = l / LV, ang = i / NF * Math.PI * 2 + (i % 3), r = f.r * (0.35 + 0.65 * ((i % 3) / 2)) * (1 - k);
       p.lerpVectors(a, b, k); p.x += Math.cos(ang) * r; p.z += Math.sin(ang) * r;
       col.copy(MELT).lerp(YARN, clamp01(k * 3)); // cools in the quench air
     };
     const L = a.distanceTo(b) / LV;
     for (let l = 0; l < LV; l++) for (let i = 0; i < NF; i++) {
-      at(i, l); seg.push(p.x, p.y, p.z); colr.push(col.r, col.g, col.b);
-      at(i, l + 1); seg.push(p.x, p.y, p.z); colr.push(col.r, col.g, col.b);
+      point(i, l); seg.push(p.x, p.y, p.z); colr.push(col.r, col.g, col.b);
+      point(i, l + 1); seg.push(p.x, p.y, p.z); colr.push(col.r, col.g, col.b);
       dist.push(l * L + i * 0.07, (l + 1) * L + i * 0.07);
     }
     const line = fatLine(seg, dist, filMat, colr);
@@ -206,7 +311,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const setBox = (k, dy) => { for (const n of trBox[k]) n.o.position.copy(n.home).addScaledVector(n.up, dy); };
 
   // ---- see-through machines and dark room while the flow runs ----
-  // One light material per colour instead of the full metal shader, and parts under 5 cm are left out, so it stays smooth.
+  // One light material per colour instead of the full metal shader, and parts under 8 cm are left out, so it stays smooth.
   let saved = null, ghosts = null;
   const ground = () => scene.getObjectByName('SceneGround');
   const grid = () => scene.children.find(o => o.type === 'GridHelper');
@@ -224,7 +329,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
         if (!o.isMesh) return;
         if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
         ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
-        out.push({ o, own: o.material, ghost: Array.isArray(o.material) ? o.material.map(ghostOf) : ghostOf(o.material), small: ball.radius < 0.05 });
+        out.push({ o, own: o.material, ghost: Array.isArray(o.material) ? o.material.map(ghostOf) : ghostOf(o.material), small: ball.radius < 0.08 });
       });
     }
     return out;
@@ -261,7 +366,15 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const note = document.createElement('div');
   note.className = 'flow-note';
   bar.append(play, list, note);
+  const cap = document.createElement('div');
+  cap.id = 'flowCap';
+  const capB = document.createElement('b'), capP = document.createElement('p');
+  cap.append(capB, capP);
+  bar.parentElement.append(cap);
+  let capKey = '';
+  const caption = key => { if (key === capKey) return; capKey = key; capB.textContent = t(key); capP.textContent = t(key + 'Text'); };
   const text = () => {
+    const k = capKey; capKey = ''; if (k) caption(k);
     play.textContent = running ? t('flowStop') : t('flowPlay');
     chips.forEach((b, i) => { b.textContent = t(STAGES[i].key); });
     note.textContent = t('flowNote');
@@ -272,14 +385,14 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   function start() {
     running = true; time = 0; view = -1; follow = !calm; hold = false;
     setGhost(true); group.visible = true;
-    bar.classList.add('on'); text();
+    bar.classList.add('on'); bar.parentElement.classList.add('flowing'); text();
   }
   function stop() {
     running = false; follow = false;
     group.visible = false; setGhost(false);
     setBox('L', 0); setBox('R', 0);
     camera.clearViewOffset();
-    bar.classList.remove('on'); chips.forEach(b => b.removeAttribute('aria-current'));
+    bar.classList.remove('on'); bar.parentElement.classList.remove('flowing'); chips.forEach(b => b.removeAttribute('aria-current'));
     text();
   }
   play.addEventListener('click', () => {
@@ -317,6 +430,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const f = i => clamp01((time - STAGES[i].start) / STAGES[i].dur);
     const now = stageAt(time);
     chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === (hold ? view : now)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    caption(STAGES[hold ? view : now].key);
     moveCamera(dt);
 
     // chips fall through the feeders, are stirred in the hopper and drop into the Extruder
@@ -329,30 +443,42 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       });
       c.m.instanceMatrix.needsUpdate = true;
     }
-    // along the screw: solid white chip turns into amber melt
-    const sf = Math.max(0, (time - STAGES[1].start) / STAGES[1].dur);
-    const turns = sA.distanceTo(sB) / D.screw.pitch;
+    // along the Screw: solid in C1, melting in C2, melt in C3 and C4. Front = how far the material has come.
+    let xf = LIM[0];
+    for (let i = 0; i < 4; i++) xf += f(at('flowC1') + i) * (LIM[i + 1] - LIM[i]);
+    const started = f(at('flowC1')) > 0, turn = started ? -SPIN * (time - STAGES[at('flowC1')].start) : 0;
+    screwTurn.rotation.z = turn;
+    meltMat.uniforms.front.value = started ? xf : 0;
+    meltMat.uniforms.now.value = time;
     screwSeed.forEach((s, i) => {
-      const u = (s.u + sf) % 1, a = u * turns * Math.PI * 2 + (i % 2) * Math.PI - time * 3;
-      pos.lerpVectors(sA, sB, u); pos.x += Math.cos(a) * D.screw.r * s.r; pos.y += Math.sin(a) * D.screw.r * s.r;
-      screwMesh.setMatrixAt(i, mat4.compose(pos, s.q, scl.setScalar(u <= sf ? 1 + u * 0.7 : 0)));
-      screwMesh.setColorAt(i, col.copy(CHIP).lerp(MELT, clamp01((u - 0.25) / 0.45)));
+      const x = LIM[0] + (s.u * SPAN + time * V) % SPAN, m = melted(x);
+      const core = 0.023 + 0.008 * clamp01((x - 1.30) / 0.37), r = core + 0.004 + (0.0335 - core - 0.004) * s.r;
+      // chips stay between the flights: opposite the flight of the turning screw
+      const a = 2 * Math.PI * x / PITCH + PHASE + turn + Math.PI + s.d * (1 - m * 0.6);
+      pos.set(AXIS.x + Math.cos(a) * r, AXIS.y + Math.sin(a) * r, screwPos(x));
+      screwMesh.setMatrixAt(i, mat4.compose(pos, s.q, scl.setScalar(started && x <= xf && s.k > m ? 1 : 0)));
+      screwMesh.setColorAt(i, col.copy(CHIP).lerp(MELT, m * 0.5));
     });
     screwMesh.instanceMatrix.needsUpdate = true;
     screwMesh.instanceColor.needsUpdate = true;
+    const zoneNow = (hold ? view : now) - at('flowC1');
+    zoneMarks.forEach((z, i) => { z.ring.material.opacity = zoneNow === i ? 0.13 : 0.03; z.tag.visible = zoneNow >= 0 && zoneNow < 4; z.tag.material.opacity = zoneNow === i ? 1 : 0.55; });
 
     for (const p of tubes) {
       const k = clamp01((f(p.stage) - p.from) / (p.to - p.from));
       p.m.geometry.setDrawRange(0, Math.floor(k * p.seg) * (p.total / p.seg));
       p.tex.offset.x = -time * 0.9;
     }
-    if (f(3) > 0) for (const { g, s } of gears) g.rotation.z = s * time * 2;
+    if (f(at('flowPump')) > 0) for (const { g, s } of gears) g.rotation.z = s * time * 2;
 
-    const fk = f(4);
+    packMat.uniforms.now.value = f(at('flowPack')) > 0 ? 12 + f(at('flowPack')) * 301 : -1;
+    packMat.uniforms.beat.value = time * 5;
+
+    const fk = f(at('flowChimney'));
     filMat.dashOffset = -time * 1.1;
     for (const l of fils) { l.geometry.instanceCount = Math.floor(fk * LV) * NF; l.visible = fk > 0; }
 
-    const yk = f(5);
+    const yk = f(at('flowTakeUp'));
     yarnMat.dashOffset = -time * 1.6;
     for (const y of yarns) { y.line.geometry.instanceCount = Math.floor(yk * y.line.userData.count); y.line.visible = yk > 0; }
 
