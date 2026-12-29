@@ -1,7 +1,7 @@
 // Welcome mascot: pops up, smiles, puts palms together (wai), bows, then shrinks away.
-// Original generic cartoon character with a white safety helmet. Not based on a real person; no logo.
+// Original chibi (big head, small body) Thai-Japanese engineer with a white safety helmet. Not based on a real person; no logo.
 // Self-contained (SVG, CSS, th/en/ja text). Use: <script type="module" src="mascot.js"></script>
-// Shows once per page load. Close: the X button or Esc. Hovering or focusing it keeps it on screen.
+// Shows once per page load. Close: the X button or Esc. Hovering or focusing it keeps it on screen. Clicks pass through to the page beside the figure.
 
 const TEXT = {
   th: { hi: 'สวัสดีครับ', msg: 'ยินดีต้อนรับสู่แผนก PFY', close: 'ปิด' },
@@ -11,82 +11,91 @@ const TEXT = {
 const STAY = 6500; // ms on screen before leaving
 
 const CSS = `
-#pfy-mascot { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: 0; z-index: 60; width: 270px; pointer-events: none; font-family: inherit;
-  transform-origin: 50% 100%; animation: pm-in .7s cubic-bezier(.2,1.5,.4,1) both; }
-#pfy-mascot.out { animation: pm-out .5s cubic-bezier(.6,-.3,.8,.4) both; }
+#pfy-mascot { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; pointer-events: none; font-family: inherit; }
+#pfy-mascot::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, rgba(255,255,255,.94) 0, rgba(255,255,255,.72) 300px, rgba(255,255,255,.35) 100%); animation: pm-fade .35s both; }
+.pm-pop { position: relative; width: min(330px, 74vw, 46vh); transform-origin: 50% 62%; animation: pm-in .75s .1s cubic-bezier(.2,1.6,.4,1) both; }
+#pfy-mascot.out .pm-pop { animation: pm-out .5s cubic-bezier(.6,-.4,.8,.4) both; }
+#pfy-mascot.out::before { animation: pm-fade .45s reverse both; }
 #pfy-mascot svg.pm-fig { display: block; width: 100%; height: auto; pointer-events: auto; }
-.pm-say { position: relative; margin: 0 0 14px; padding: 12px 44px 13px 18px; background: #fff; color: var(--ink, #333); border: 2px solid var(--blue, #004098); pointer-events: auto;
-  animation: pm-say .35s .75s cubic-bezier(.2,1.4,.4,1) both; transform-origin: 50% 100%; }
-.pm-say::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 16px; height: 16px; margin-left: -8px; background: #fff; border: solid var(--blue, #004098); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.pm-say b { display: block; font-size: 21px; line-height: 1.35; color: var(--blue, #004098); }
-.pm-say span { display: block; font-size: 16px; line-height: 1.45; }
-.pm-say button { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; color: var(--steel, #5d5d5d); padding: 0; }
-.pm-say button:hover { color: var(--ink, #333); }
+.pm-say { position: relative; margin: 0 -14px 16px; padding: 12px 44px 14px; text-align: center; background: var(--blue, #004098); color: #fff; pointer-events: auto;
+  animation: pm-say .35s .8s cubic-bezier(.2,1.4,.4,1) both; transform-origin: 50% 100%; }
+.pm-say::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; background: inherit; transform: rotate(45deg); }
+.pm-say b { display: block; font-size: 25px; line-height: 1.35; }
+.pm-say span { display: block; font-size: 17px; line-height: 1.45; }
+.pm-say button { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; color: #fff; padding: 0; }
+.pm-say button:hover { background: rgba(255,255,255,.18); }
 .pm-say button:focus-visible { outline: 3px solid var(--select, #ffd54a); outline-offset: -5px; }
 .pm-say button svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.pm-fore { transform-box: view-box; animation: pm-wai .65s .95s cubic-bezier(.3,1.2,.5,1) both; }
-.pm-l { transform-origin: 78px 322px; }
-.pm-head { transform-box: view-box; transform-origin: 160px 232px; animation: pm-bow 1.5s 1.75s ease-in-out both; }
-.pm-body { transform-box: view-box; transform-origin: 160px 380px; animation: pm-lean 1.5s 1.75s ease-in-out both; }
-.pm-open { animation: pm-open 1.5s 1.75s linear both, pm-blink 2.6s 3.6s linear infinite; }
-.pm-shut { animation: pm-shut 1.5s 1.75s linear both; }
-@keyframes pm-in { from { transform: translateY(105%) scale(.6); } to { transform: none; } }
-@keyframes pm-out { to { transform: translateY(105%) scale(.4); } }
+.pm-fore { transform-box: view-box; transform-origin: 112px 322px; animation: pm-wai .55s 1s cubic-bezier(.3,1.3,.5,1) both; }
+.pm-head { transform-box: view-box; transform-origin: 160px 262px; animation: pm-bow 1.6s 1.75s ease-in-out both; }
+.pm-body { transform-box: view-box; transform-origin: 160px 410px; animation: pm-lean 1.6s 1.75s ease-in-out both; }
+.pm-open { transform-box: fill-box; transform-origin: 50% 50%; animation: pm-open 1.6s 1.75s linear both, pm-blink 2.6s 3.7s linear infinite; }
+.pm-shut { animation: pm-shut 1.6s 1.75s linear both; }
+@keyframes pm-in { from { opacity: 0; transform: scale(.1); } 40% { opacity: 1; } to { transform: none; } }
+@keyframes pm-out { 70% { opacity: 1; } to { opacity: 0; transform: scale(.05); } }
 @keyframes pm-say { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
-@keyframes pm-wai { from { transform: rotate(112deg); } to { transform: rotate(0); } }
-@keyframes pm-bow { 0%, 100% { transform: none; } 35%, 65% { transform: translateY(17px) scaleY(.95); } }
-@keyframes pm-lean { 0%, 100% { transform: none; } 35%, 65% { transform: translateY(5px) scaleY(.985); } }
+@keyframes pm-wai { from { transform: rotate(118deg); } to { transform: none; } }
+@keyframes pm-bow { 0%, 100% { transform: none; } 35%, 65% { transform: translateY(12px) scaleY(.95); } }
+@keyframes pm-lean { 0%, 100% { transform: none; } 35%, 65% { transform: scaleY(.97); } }
 @keyframes pm-open { 0%, 22%, 82%, 100% { opacity: 1; } 28%, 76% { opacity: 0; } }
 @keyframes pm-shut { 0%, 22%, 82%, 100% { opacity: 0; } 28%, 76% { opacity: 1; } }
 @keyframes pm-blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
-.pm-open { transform-box: fill-box; transform-origin: 50% 50%; }
-@media (max-width: 760px) { #pfy-mascot { width: 160px; right: 10px; } .pm-say { padding: 9px 40px 10px 13px; } .pm-say b { font-size: 18px; } }
-@media (max-height: 560px) { #pfy-mascot { width: 170px; } }
+@keyframes pm-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  #pfy-mascot { animation: pm-fade .3s both; } #pfy-mascot.out { animation: pm-fade .3s reverse both; }
-  #pfy-mascot * { animation: none !important; } .pm-shut { opacity: 0; }
-  @keyframes pm-fade { from { opacity: 0; } to { opacity: 1; } }
+  #pfy-mascot { animation: pm-fade .3s both; } #pfy-mascot.out { display: none; }
+  #pfy-mascot *, #pfy-mascot::before { animation: none !important; } .pm-shut { opacity: 0; }
 }
 @media print { #pfy-mascot { display: none; } }`;
 
-const O = 'stroke="#22304a" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"';
-// forearm from the elbow (78,322) up to the palm at the centre line; the right one is this mirrored
-const FORE = `<g class="pm-fore pm-l">
-  <path d="M66 312L128 272L143 295L88 336Q72 342 64 330Q59 320 66 312Z" fill="#a9cdee" ${O}/>
-  <path d="M124 269L137 261L153 285L139 296Z" fill="#8fb9e0" ${O}/>
-  <path d="M137 266C142 256 144 238 148 222C150 214 159 214 159.500 222L160 288C152 292 144 289 141 283Z" fill="#f6cda6" ${O}/>
+const O = 'stroke="#1d2a44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+// one side of the figure; the other side is this mirrored
+const FORE = `<g class="pm-fore">
+  <path d="M100 312Q104 300 118 300L143 290L150 312L122 330Q106 336 100 326Z" fill="#2f6fc0" ${O}/>
+  <path d="M141 288L149 285L157 308L149 314Z" fill="#fff" ${O}/>
+  <path d="M148 290C150 280 149 270 152 260Q156 253 160 259V306Q152 310 149 303Z" fill="#fbd9b8" ${O}/>
 </g>`;
-const FIG = `<svg class="pm-fig" viewBox="20 20 280 360" aria-hidden="true">
+const EYE = `<ellipse cx="112" cy="186" rx="20" ry="27" fill="#fff"/>
+  <ellipse cx="114" cy="188" rx="16.500" ry="24" fill="#3a2313"/><ellipse cx="114" cy="197" rx="12" ry="13" fill="#9a5b2b"/><ellipse cx="114" cy="189" rx="7" ry="10" fill="#1c100a"/>
+  <path d="M90 178Q94 157 114 157Q131 158 135 174" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/><path d="M90 177L82 172" stroke="#1d1410" stroke-width="5" stroke-linecap="round"/>`;
+const HAIR = `<path d="M62 132L50 176L64 168L56 206L76 188L80 214C86 196 88 170 94 146Z" fill="#3b2417" ${O}/>`;
+const LEG = `<path d="M118 366H158V398H120Z" fill="#26364f" ${O}/><path d="M106 412Q104 394 124 393H158V412Z" fill="#3a3f47" ${O}/><path d="M106 412H158" stroke="#f0b429" stroke-width="5" stroke-linecap="round"/>`;
+const flip = g => `${g}<g transform="matrix(-1 0 0 1 320 0)">${g}</g>`;
+const FIG = `<svg class="pm-fig" viewBox="24 8 272 412" aria-hidden="true">
+ ${flip(LEG)}
  <g class="pm-body">
-  <path d="M136 214h48v34h-48z" fill="#eebd92" ${O}/>
-  <path d="M62 384C58 340 62 290 78 268C92 252 116 246 136 240Q160 262 184 240C204 246 228 252 242 268C258 290 262 340 258 384Z" fill="#b9d8f3" ${O}/>
-  <path d="M136 238L160 264L142 280L122 246Z" fill="#d8eafa" ${O}/><path d="M184 238L160 264L178 280L198 246Z" fill="#d8eafa" ${O}/>
-  <path d="M160 266V384" ${O} fill="none"/>
+  <path d="M112 372C108 340 106 306 122 282Q134 266 160 266T198 282C214 306 212 340 208 372Q160 382 112 372Z" fill="#3b82d6" ${O}/>
+  <path d="M116 330Q160 340 204 330L205 344Q160 354 115 344Z" fill="#e9eff6"/>
+  <path d="M160 270V376" fill="none" ${O}/><path d="M111 356Q160 366 209 356L208 373Q160 383 112 373Z" fill="#8a5a2f" ${O}/><path d="M151 359h18v18h-18z" fill="#f3cf5b" ${O}/>
+  <path d="M132 270L160 296L188 270L178 258H142Z" fill="#fff" ${O}/>
  </g>
  <g class="pm-head">
-  <ellipse cx="88" cy="160" rx="13" ry="18" fill="#eebd92" ${O}/><ellipse cx="232" cy="160" rx="13" ry="18" fill="#eebd92" ${O}/>
-  <path d="M90 128C84 190 112 230 160 230S236 190 230 128Z" fill="#f6cda6" ${O}/>
-  <path d="M89 150C88 132 90 122 94 114H226C230 122 232 132 231 150C224 142 220 134 218 126H102C100 134 96 142 89 150Z" fill="#33291f"/>
-  <path d="M113 143Q124 135 135 142M185 142Q196 135 207 143" fill="none" stroke="#33291f" stroke-width="5" stroke-linecap="round"/>
-  <g class="pm-open"><ellipse cx="125" cy="164" rx="8.500" ry="11" fill="#22304a"/><ellipse cx="195" cy="164" rx="8.500" ry="11" fill="#22304a"/><circle cx="128" cy="160" r="3" fill="#fff"/><circle cx="198" cy="160" r="3" fill="#fff"/></g>
-  <path class="pm-shut" d="M113 167Q125 154 137 167M183 167Q195 154 207 167" fill="none" stroke="#22304a" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="108" cy="187" rx="11" ry="7" fill="#f29c8a" opacity=".6"/><ellipse cx="212" cy="187" rx="11" ry="7" fill="#f29c8a" opacity=".6"/>
-  <path d="M155 178Q160 183 165 178" fill="none" stroke="#c98d62" stroke-width="3.500" stroke-linecap="round"/>
-  <path d="M136 192Q160 199 184 192Q180 215 160 215T136 192Z" fill="#9c2f35" ${O}/><path d="M140 195Q160 201 180 195L178 201Q160 206 142 201Z" fill="#fff"/>
-  <path d="M84 118C80 66 112 34 160 34S240 66 236 118Z" fill="#fff" ${O}/>
-  <path d="M206 44C226 58 238 84 236 118H216C218 88 214 62 206 44Z" fill="#dce5ef"/>
-  <path d="M146 35C142 58 141 88 142 116H178C179 88 178 58 174 35Q160 28 146 35Z" fill="#f3f6fa" ${O}/>
-  <path d="M112 62Q100 78 99 100" fill="none" stroke="#dce5ef" stroke-width="6" stroke-linecap="round"/>
-  <path d="M72 122C72 112 82 108 92 108H228C238 108 248 112 248 122C248 130 238 132 228 130Q160 118 92 130C82 132 72 130 72 122Z" fill="#fff" ${O}/>
+  ${flip(HAIR)}
+  ${flip(`<ellipse cx="66" cy="196" rx="12" ry="16" fill="#f3c59c" ${O}/>`)}
+  <path d="M68 140C60 208 92 258 160 260C228 258 260 208 252 140Z" fill="#fbd9b8" ${O}/>
+  ${flip(`<path d="M92 158Q104 146 124 150" fill="none" stroke="#3b2417" stroke-width="6" stroke-linecap="round"/>`)}
+  <g class="pm-open">${EYE}<g transform="matrix(-1 0 0 1 320 0)">${EYE}</g><ellipse cx="107" cy="177" rx="6.500" ry="8.500" fill="#fff"/><ellipse cx="199" cy="177" rx="6.500" ry="8.500" fill="#fff"/><circle cx="121" cy="201" r="3.500" fill="#fff"/><circle cx="213" cy="201" r="3.500" fill="#fff"/></g>
+  <path class="pm-shut" d="M92 194Q112 172 132 194M188 194Q208 172 228 194" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/>
+  ${flip(`<ellipse cx="88" cy="222" rx="13" ry="8" fill="#f58f80" opacity=".6"/><path d="M82 225l4-7M90 226l4-7" stroke="#e46f62" stroke-width="2.500" stroke-linecap="round"/>`)}
+  <path d="M157 210Q160 213 163 210" fill="none" stroke="#c98d62" stroke-width="3.500" stroke-linecap="round"/>
+  <path d="M140 222Q160 229 180 222Q178 245 160 245T140 222Z" fill="#a3303a" ${O}/><path d="M144 225Q160 231 176 225L174 231Q160 236 146 231Z" fill="#fff"/><path d="M150 241Q160 234 170 241Q160 247 150 241Z" fill="#f08a86"/>
+  <path d="M86 126L92 162L108 138L122 160L136 136L156 158L166 136L186 160L196 138L214 162L220 138L230 158L236 126Z" fill="#3b2417" ${O}/>
+  <path d="M100 134L108 130M196 131L206 135M150 134L160 130" stroke="#7a4d33" stroke-width="4" stroke-linecap="round"/>
+  <path d="M52 122C46 56 92 16 160 16S274 56 268 122Z" fill="#fff" ${O}/>
+  <path d="M218 30C246 48 262 78 262 118H236C240 84 234 54 218 30Z" fill="#d9e3ef"/>
+  <path d="M142 18C136 48 135 84 136 120H184C185 84 184 48 178 18Q160 12 142 18Z" fill="#f4f7fb" ${O}/>
+  <path d="M88 52Q72 72 70 98" fill="none" stroke="#e3ebf4" stroke-width="8" stroke-linecap="round"/>
+  <g transform="translate(88 76) rotate(-6)"><path d="M0 0H33V22H0Z" fill="#fff"/><path d="M0 0H33V3.700H0ZM0 18.300H33V22H0Z" fill="#d22f3c"/><path d="M0 7.300H33V14.700H0Z" fill="#26346f"/><path d="M0 0H33V22H0Z" fill="none" stroke="#b9c6d6" stroke-width="1.500"/></g>
+  <g transform="translate(199 72) rotate(6)"><path d="M0 0H33V22H0Z" fill="#fff" stroke="#b9c6d6" stroke-width="1.500"/><circle cx="16.500" cy="11" r="6.500" fill="#d22f3c"/></g>
+  <path d="M36 128C34 114 46 109 60 110H260C274 109 286 114 284 128C283 139 270 141 256 138Q160 122 64 138C50 141 37 139 36 128Z" fill="#fff" ${O}/>
  </g>
- ${FORE}<g transform="matrix(-1 0 0 1 320 0)">${FORE}</g>
+ ${flip(FORE)}
 </svg>`;
 
 function show() {
   if (document.getElementById('pfy-mascot')) return;
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
   const box = document.createElement('div'); box.id = 'pfy-mascot';
-  box.innerHTML = `<div class="pm-say"><div role="status"><b></b><span></span></div><button type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>${FIG}`;
+  box.innerHTML = `<div class="pm-pop"><div class="pm-say"><div role="status"><b></b><span></span></div><button type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>${FIG}</div>`;
   const btn = box.querySelector('button');
   const setText = () => {
     const s = TEXT[document.documentElement.lang] || TEXT.th;
