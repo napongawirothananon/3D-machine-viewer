@@ -21,7 +21,11 @@ const STAGES = [
   { key: 'flowMelt', dur: 5, at: [-0.05, 6.45, 0.15], dist: 2.6 },
   { key: 'flowPump', dur: 5, at: [0.587, 6.25, 0.35], dist: 2.4 },
   { key: 'flowPack', dur: 9, at: [0.3, 6.1, 0.5], dist: 1.25, dir: [-0.86, 0.3, 0.42] },
-  { key: 'flowChimney', dur: 5, at: [0.587, 4.5, 0.5], dist: 5.6 },
+  // Chimney, drawing name "heat keeping and cooling set" (JQC-5100T): insulated box, side-blow air window, filaments set
+  { key: 'flowCoolHeat', dur: 7, at: [0.3, 5.0, 0.35], dist: 2.9, dir: [-0.93, 0.12, 0.36] },
+  { key: 'flowCoolAir', dur: 9, at: [0.3, 4.4, 0.15], dist: 3.0, dir: [-0.93, 0.12, 0.36] },
+  { key: 'flowCoolSet', dur: 8, at: [0.3, 4.0, 0.45], dist: 2.8, dir: [-0.84, 0.1, 0.54] },
+  { key: 'flowOil', dur: 10, at: [0.31, 2.2, 0.52], dist: 0.98, dir: [-0.3, 0.3, 0.9] },
   { key: 'flowTakeUp', dur: 12, at: [1.15, 1.45, 0.9], dist: 4.6, dir: [-0.3, 0.22, 0.93] },
   { key: 'flowWinder', dur: 26, at: [1.65, 0.75, 1.4], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
 ];
@@ -230,13 +234,16 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   }
 
   // ---- filaments: Pack to the oiling roller ----
+  // share of the way down at the top and bottom of the air window (Chimney file: 193 to 1433 mm above its floor)
+  const BAND = 0.034;
+  const CH = [0.587, 3.539, 0.448], K_AIR = (6.04 - CH[1] - 1.433) / 3.672, K_SET = (6.04 - CH[1] - 0.193) / 3.672;
   const LV = 40, NF = 18, filMat = lineMat({ linewidth: 1.3, vertexColors: true, dashed: true, dashSize: 0.16, gapSize: 0.035 });
   const fils = D.filament.map(f => {
     const a = v3(f.from), b = v3(f.to), seg = [], dist = [], colr = [], p = new THREE.Vector3();
     const point = (i, l) => {
-      const k = l / LV, ang = i / NF * Math.PI * 2 + (i % 3), r = f.r * (0.35 + 0.65 * ((i % 3) / 2)) * (1 - k);
-      p.lerpVectors(a, b, k); p.x += Math.cos(ang) * r; p.z += Math.sin(ang) * r;
-      col.copy(MELT).lerp(YARN, clamp01(k * 3)); // cools in the quench air
+      const k = l / LV, ang = i / NF * Math.PI * 2 + (i % 3), band = (i / (NF - 1) - 0.5) * BAND * k, r = f.r * (0.35 + 0.65 * ((i % 3) / 2)) * (1 - k);
+      p.lerpVectors(a, b, k); p.x += Math.cos(ang) * r; p.z += Math.sin(ang) * r + band; // a flat band when it reaches the Oiling Roller
+      col.copy(MELT).lerp(YARN, clamp01((k - K_AIR) / (K_SET - K_AIR))); // hot in the insulated box, cools in front of the air window
     };
     const L = a.distanceTo(b) / LV;
     for (let l = 0; l < LV; l++) for (let i = 0; i < NF; i++) {
@@ -247,6 +254,94 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const line = fatLine(seg, dist, filMat, colr);
     group.add(line);
     return line;
+  });
+
+  // ---- cooling air: hose and damper, Air Box, perforated plate and filter meshes, across the filaments ----
+  // Hose, box, plate and lane positions are from the Chimney file; the spread inside the Air Box is ASSUMED.
+  const airMat = lineMat({ linewidth: 2.2, vertexColors: true, dashed: true, dashSize: 0.07, gapSize: 0.06, transparent: true, opacity: 0.9 });
+  const COLD = new THREE.Color(0x38b6ff), WARM = new THREE.Color(0xffc79a);
+  const airSeg = [];
+  for (const lane of [-0.42, -0.14, 0.14, 0.42]) for (let j = 0; j < 12; j++) for (const side of [-1, 1]) {
+    const h = 0.25 + j * 0.103, a = (j + (side > 0 ? 0.5 : 0)) / 12 * Math.PI * 2, x = lane + side * (0.03 + (j % 3) * 0.022);
+    const path = new Path([[lane + Math.cos(a) * 0.07, 0.31 + Math.sin(a) * 0.07, -1.27], [lane + Math.cos(a) * 0.07, 0.31 + Math.sin(a) * 0.07, -0.33],
+      [x, 0.31 + (h - 0.31) * 0.25, -0.26], [x, 0.31 + (h - 0.31) * 0.85, -0.21], [x, h, -0.14], [x, h, 0.0], [x, h, 0.16], [x, h, 0.48]]
+      .map(p => [p[0] + CH[0], p[1] + CH[1], p[2] + CH[2]]));
+    for (let i = 1; i < path.p.length; i++) airSeg.push({ a: path.p[i - 1], b: path.p[i], s0: path.s[i - 1] + j * 0.037, s1: path.s[i] + j * 0.037, o: path.s[i], z: [path.p[i - 1].z - CH[2], path.p[i].z - CH[2]] });
+  }
+  airSeg.sort((p, q) => p.o - q.o); // the air front moves on by drawing more of the list
+  const airCol = [];
+  for (const g of airSeg) for (const z of g.z) { col.copy(COLD).lerp(WARM, clamp01(z / 0.3)); airCol.push(col.r, col.g, col.b); }
+  const air = fatLine(airSeg.flatMap(g => [...g.a.toArray(), ...g.b.toArray()]), airSeg.flatMap(g => [g.s0, g.s1]), airMat, airCol);
+  group.add(air);
+  // coloured areas and names of the Cooling Set
+  const coolMark = (size, c, color, stage, name, tagAt) => {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    box.position.set(c[0] + CH[0], c[1] + CH[1], c[2] + CH[2]); box.raycast = () => {};
+    const tex = canvasTexture(640, 72, (g, w, h) => {
+      g.fillStyle = stage === 0 ? '#c9560a' : '#0b6fae'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
+      g.font = '700 38px Sarabun, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
+    });
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
+    tag.scale.set(0.64, 0.072, 1); tag.position.set(tagAt[0] + CH[0], tagAt[1] + CH[1], tagAt[2] + CH[2]); tag.renderOrder = 11; tag.raycast = () => {};
+    group.add(box, tag);
+    return { box, tag, stage };
+  };
+  const coolMarks = [
+    coolMark([1.11, 0.45, 0.4], [0, 1.669, 0.07], 0xff7a1a, 0, 'Heat-keeping Box', [-0.56, 1.98, 0.07]),
+    coolMark([1.15, 1.24, 0.03], [0, 0.813, -0.122], 0x38b6ff, 1, 'Perforated Plate + Filter Mesh', [-0.56, 1.5, -0.42]),
+    coolMark([1.084, 1.203, 0.19], [0, 0.812, -0.235], 0x38b6ff, 1, 'Air Box', [-0.56, 0.95, -0.62]),
+    coolMark([1.0, 0.2, 0.9], [0, 0.31, -0.8], 0x38b6ff, 1, 'Cooling Air', [-0.56, 0.53, -0.95]),
+    coolMark([1.08, 0.49, 0.29], [0, -0.055, 0.125], 0x38b6ff, 2, 'Yarn Tube', [-0.56, -0.05, 0.6]),
+  ];
+
+  // ---- oiling: the Ceramic Roller dips into the Oil Tray and carries an oil film to the filaments ----
+  // Roller and tray sizes are from the Take Up file; oil level, film and drops are drawn for viewing (ASSUMED).
+  const OIL = new THREE.Color(0xffd83d), OIL_Y = 2.263, OR = 0.055;
+  const oilGroup = new THREE.Group(); group.add(oilGroup);
+  const OROLL = [[0.2165, 0.525, -1], [0.3965, 0.510, 1], [0.7765, 0.525, -1], [0.9565, 0.510, 1]]; // x, z, side the filaments touch
+  const rollTex = canvasTexture(256, 64, (g, w, h) => {
+    g.fillStyle = '#f3efe4'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9c2b0';
+    for (let i = 0; i < 8; i++) g.fillRect(i * 32, 0, 3, h);
+  });
+  const rollGeo = new THREE.CylinderGeometry(OR, OR, 0.1, 48).rotateX(Math.PI / 2), filmGeo = new THREE.CylinderGeometry(OR + 0.0012, OR + 0.0012, 0.088, 48, 1, true).rotateX(Math.PI / 2);
+  const rollMat = new THREE.MeshStandardMaterial({ map: rollTex, roughness: 0.4 });
+  const oilMat = new THREE.MeshBasicMaterial({ color: OIL, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const oilRolls = OROLL.map(([x, z, side]) => {
+    const g = new THREE.Group(); g.position.set(x, 2.307, z);
+    g.add(new THREE.Mesh(rollGeo, rollMat), new THREE.Mesh(filmGeo, oilMat));
+    oilGroup.add(g);
+    return { g, side };
+  });
+  for (const x of [0.3065, 0.8665]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.268, OIL_Y - 2.236, 0.172), oilMat);
+    m.position.set(x, (OIL_Y + 2.236) / 2, 0.53); oilGroup.add(m);
+  }
+  // filaments past the roller: they pick up oil and gather at the Gathering Guide
+  const oilLineMat = lineMat({ linewidth: 2, vertexColors: true });
+  const OV = 16, oilFils = D.yarn.map(y => {
+    const a = y[0], b = y[1], seg = [], dist = [], colr = [], touch = (a[1] - 2.307) / (a[1] - b[1]);
+    const put = (i, l) => {
+      const k = l / OV, w = (i / (NF - 1) - 0.5) * BAND * Math.min(1, (1 - k) / (1 - touch));
+      seg.push(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k + w);
+      col.copy(YARN).lerp(OIL, k < touch ? 0 : 1 - 0.55 * (k - touch) / (1 - touch)); colr.push(col.r, col.g, col.b);
+    };
+    for (let l = 0; l < OV; l++) for (let i = 0; i < NF; i++) { put(i, l); put(i, l + 1); dist.push(l, l + 1); }
+    const line = fatLine(seg, dist, oilLineMat, colr);
+    oilGroup.add(line);
+    return { line, a, b, touch };
+  });
+  const nDrop = 14, dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0026, 10, 8), new THREE.MeshBasicMaterial({ color: OIL, toneMapped: false }), nDrop * 4);
+  dropMesh.frustumCulled = false; oilGroup.add(dropMesh);
+  oilGroup.traverse(o => { o.raycast = () => {}; });
+  const oilTags = [['Ceramic Roller', [0.3065, 2.415, 0.52]], ['Oil Tray', [0.3065, 2.205, 0.64]], ['Gathering Guide', [0.285, 2.0, 0.55]]].map(([name, p]) => {
+    const tex = canvasTexture(420, 72, (g, w, h) => {
+      g.fillStyle = '#8a6a00'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
+      g.font = '700 40px Sarabun, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
+    });
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
+    tag.scale.set(0.15, 0.0257, 1); tag.position.set(...p); tag.renderOrder = 11; tag.raycast = () => {};
+    group.add(tag);
+    return tag;
   });
 
   // ---- yarn through the Take Up to the guide roller of the Winder ----
@@ -474,9 +569,30 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     packMat.uniforms.now.value = f(at('flowPack')) > 0 ? 12 + f(at('flowPack')) * 301 : -1;
     packMat.uniforms.beat.value = time * 5;
 
-    const fk = f(at('flowChimney'));
+    const c0 = at('flowCoolHeat'), coolNow = (hold ? view : now) - c0;
+    const fk = f(c0) * K_AIR + f(c0 + 1) * (K_SET - K_AIR) + f(c0 + 2) * (1 - K_SET);
+    const ak = clamp01((time - STAGES[c0].start - 3) / 4); // the air is already blowing when the filaments reach it
+    airMat.dashOffset = -time * 0.55;
+    air.geometry.instanceCount = Math.floor(ak * airSeg.length); air.visible = ak > 0;
+    coolMarks.forEach(m => { const own = coolNow === m.stage; m.box.material.opacity = own ? 0.12 : 0; m.tag.visible = own; });
     filMat.dashOffset = -time * 1.1;
     for (const l of fils) { l.geometry.instanceCount = Math.floor(fk * LV) * NF; l.visible = fk > 0; }
+
+    const ok = f(at('flowOil')), oilOn = ak > 0, nowOil = STAGES[hold ? view : now].key === 'flowOil';
+    oilGroup.visible = oilOn; oilTags.forEach(tag => { tag.visible = nowOil; });
+    if (oilOn) {
+      const touchNow = clamp01(ok * 3); // the front runs from the roller to the Gathering Guide in the first third
+      for (const r of oilRolls) r.g.rotation.z = -r.side * time * 2.2;
+      oilFils.forEach((o, j) => {
+        o.line.geometry.instanceCount = Math.floor(touchNow * OV) * NF; o.line.visible = ok > 0;
+        for (let i = 0; i < nDrop; i++) {
+          const u = (i / nDrop + time * 0.22) % 1, k = o.touch + u * (1 - o.touch), w = ((i * 7 % nDrop) / (nDrop - 1) - 0.5) * BAND * (1 - u);
+          pos.set(o.a[0] + (o.b[0] - o.a[0]) * k, o.a[1] + (o.b[1] - o.a[1]) * k, o.a[2] + (o.b[2] - o.a[2]) * k + w);
+          dropMesh.setMatrixAt(j * nDrop + i, mat4.compose(pos, quat.identity(), scl.setScalar(k <= touchNow ? 1 - 0.75 * u : 0))); // drops shrink: the yarn absorbs the oil
+        }
+      });
+      dropMesh.instanceMatrix.needsUpdate = true;
+    }
 
     const yk = f(at('flowTakeUp'));
     yarnMat.dashOffset = -time * 1.6;
