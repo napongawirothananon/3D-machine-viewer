@@ -162,7 +162,7 @@ export const STRINGS = {
     flowTension: 'Tension Detector: ตรวจจับแรงตึง',
     flowTensionText: 'เส้นด้ายออกจาก OFR ผ่าน Guide Roller แล้วขึ้นไปแตะ Ceramic Guide ของ Tension Detector เพื่อตรวจจับแรงตึงของเส้นด้ายทุกเส้นตลอดเวลาก่อนพันเข้าลูก (กราฟเป็นภาพจำลอง ไม่ใช่ค่าจริง)',
     flowInterlace: 'Interlace Air Guide',
-    flowInterlaceText: 'หัวเป่า 1 หัวต่อเส้นด้าย 1 เส้น ลมแรงทำให้เส้นใยพันกันเป็นปมถี่ๆ ตลอดเส้น ด้ายจึงไม่แตกเส้นตอนพันเข้าลูกและตอนนำไปใช้ต่อ',
+    flowInterlaceText: 'หัวเป่า 1 หัวต่อเส้นด้าย 1 เส้น ลมแรง 2 เส้นพุ่งใส่เส้นด้าย ทำให้เส้นใยพันกันเป็นปมถี่ๆ ตลอดเส้น ด้ายจึงไม่แตกเส้นตอนพันเข้าลูกและตอนนำไปใช้ต่อ',
     flowDoff: 'กลับ Cop และดันออก',
     flowDoffText: 'ลูกด้ายเต็มแล้ว Turret หมุนครึ่งรอบ หลอดเปล่าลงมารับเส้นด้ายแทน จากนั้นด้ายถูกตัด และ Pusher (สีส้ม) ดันลูกด้ายเต็มออกจาก Spindle',
     flowWinderText: 'เส้นด้ายถูกส่ายซ้ายขวาแล้วพันบนหลอดกระดาษ จนได้ลูกด้ายเต็มลูก',
@@ -321,7 +321,7 @@ export const STRINGS = {
     flowTension: 'Tension Detector: senses the tension',
     flowTensionText: 'After the OFR the yarn goes round the Guide Roller and up across the ceramic guide of the Tension Detector, which senses the tension of every yarn all the time before winding. (The graph is an illustration, not real values.)',
     flowInterlace: 'Interlace Air Guide',
-    flowInterlaceText: 'One nozzle for each yarn. Strong air tangles the filaments into close knots along the whole yarn, so it does not split when it is wound and later used.',
+    flowInterlaceText: 'One nozzle for each yarn. Two strong air streams hit the yarn and tangle its filaments into closely spaced knots along the whole length, so it does not split when it is wound and later used.',
     flowDoff: 'Cop change and push out',
     flowDoffText: 'The package is full. The Turret turns half a round and an empty paper tube takes over the yarn. The yarn is cut and the Pusher (orange) pushes the full packages off the Spindle.',
     flowWinderText: 'The yarn moves from side to side and is wound on paper tubes until the packages are full.',
@@ -495,7 +495,7 @@ export const STRINGS = {
     flowTension: 'Tension Detector: 張力の検出',
     flowTensionText: 'OFR を出た糸は Guide Roller を回り、Tension Detector のセラミックガイドに触れながら上がります。巻き取る前に、すべての糸の張力を常に検出します。(グラフはイメージで、実際の値ではありません。)',
     flowInterlace: 'Interlace Air Guide',
-    flowInterlaceText: '糸 1 本にノズル 1 個です。強い空気で繊維を細かく絡ませ、巻取り時や使用時に糸が割れないようにします。',
+    flowInterlaceText: '糸 1 本にノズル 1 個です。2 本の強い空気流が糸に当たり、繊維が絡んで細かい間隔の結び目ができます。これにより、巻取り時や使用時に糸が割れません。',
     flowDoff: 'Cop 切替と押し出し',
     flowDoffText: '満巻になると Turret が半回転し、空の紙管が糸を受け取ります。糸を切り、Pusher (オレンジ) が満巻のパッケージを Spindle から押し出します。',
     flowWinderText: '糸は左右に振られながら紙管に巻かれ、パッケージになります。',
@@ -595,7 +595,7 @@ export function mountLangPicker() {
     nav.closest('header').after(nav); // its own bar under the header
     ZONES.forEach(([href, name, icon], i) => {
       const on = i >= from && i <= to ? ' class="on"' : '';
-      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261229zd"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
+      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261229ze"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
     });
     const cur = nav.querySelector('[aria-current]');
     if (cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;

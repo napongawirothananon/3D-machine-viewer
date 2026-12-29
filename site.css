@@ -377,3 +377,4 @@ footer.site { background: var(--blue-soft); border-top: 0; }
 .home-page .btn { padding: 12px 26px 12px 20px; }
 @media (max-width: 760px) { .machine-top a.nav { width: 40px; padding: 0; font-size: 0; gap: 0; } .machine-top a.nav::before { width: 18px; height: 18px; } .home-page .topbar a.nav { padding: 6px 12px 6px 9px; font-size: 13.5px; } }
 @media (prefers-reduced-motion: reduce) { .btn, .topbar a.nav, .zone-bar a, .st-text a { transition: none; } }
+#flowBar.on #flowPlay { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.500' stroke-linecap='round'%3E%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E"); }
