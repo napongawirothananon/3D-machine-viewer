@@ -142,3 +142,4 @@ footer.site { border-top: 1px solid var(--blue-line); padding: 16px 24px; color:
 .zone-nav a:hover, .zone-nav a:focus-visible { background: rgba(255,255,255,.15); outline: none; }
 .zone-nav a[aria-current="page"] { background: #fff; color: #0B3D7A; font-weight: 700; }
 @media (max-width: 760px) { .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; row-gap: 8px; } .zone-nav { order: 10; width: 100%; } .zone-nav a { flex: 1 1 auto; justify-content: center; } }
+@media (min-width: 761px) { .zone-nav { flex-wrap: nowrap; } .topbar a, .topbar .brand { white-space: nowrap; } .topbar .page { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
