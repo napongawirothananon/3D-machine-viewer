@@ -1,5 +1,5 @@
 // Welcome mascot: pops up, smiles, puts palms together (wai), bows, then shrinks away.
-// Original chibi flying squirrel (white fur, soft brown outlines) with a white safety helmet.
+// Original chibi white bear with a white safety helmet and a light-blue shirt.
 // Not based on an existing character; no logo.
 // Self-contained (SVG, CSS, th/en/ja text). Use: <script type="module" src="mascot.js"></script>
 // Shows once per page load. Close: the X button or Esc.. Clicks pass through to the page beside the figure.
@@ -31,7 +31,7 @@ const CSS = `
 .pm-head { transform-box: view-box; transform-origin: 160px 250px; animation: pm-bow 1.6s 1.75s ease-in-out both; }
 .pm-body { transform-box: view-box; transform-origin: 160px 340px; animation: pm-lean 1.6s 1.75s ease-in-out both; }
 .pm-open { transform-box: fill-box; transform-origin: 50% 50%; animation: pm-open 1.6s 1.75s linear both, pm-blink 2.6s 3.7s linear infinite; }
-.pm-tail { transform-box: view-box; transform-origin: 205px 325px; animation: pm-tail .9s .9s ease-in-out infinite alternate; }
+.pm-tail { transform-box: view-box; transform-origin: 208px 326px; animation: pm-tail .9s .9s ease-in-out infinite alternate; }
 .pm-stars { transform-box: view-box; transform-origin: 160px 180px; animation: pm-stars .5s 1.45s cubic-bezier(.2,1.8,.4,1) both; }
 .pm-shut { animation: pm-shut 1.6s 1.75s linear both; }
 @keyframes pm-in { from { opacity: 0; transform: scale(.1); } 40% { opacity: 1; } to { transform: none; } }
@@ -52,50 +52,54 @@ const CSS = `
 }
 @media print { #pfy-mascot { display: none; } }`;
 
-const O = 'stroke="#75503f" stroke-width="3.600" stroke-linejoin="round" stroke-linecap="round"';
-const FUR = '#ffffff', CREAM = '#ffffff', SHADE = '#e6e1ea';
+const O = 'stroke="#6a4a3f" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"';
 const flip = g => `${g}<g transform="matrix(-1 0 0 1 320 0)">${g}</g>`;
 // one side of the figure; the other side is this mirrored
 const FORE = `<g class="pm-fore">
-  <path d="M108 288C110 276 122 272 132 275L148 281C152 289 148 299 141 301L121 306C111 306 106 300 108 288Z" fill="#8fcff5" ${O}/>
-  <path d="M142 280C141 270 147 256 156 255Q160 255 160 259V300Q150 303 143 297C140 293 142 286 142 280Z" fill="${CREAM}" ${O}/>
+  <path d="M98 292C98 276 112 270 126 274L147 283C152 292 148 303 140 306L118 314C106 315 97 306 98 292Z" fill="url(#pm-sl)" ${O}/>
+  <path d="M139 279L149 283C152 291 149 301 142 305L134 308C139 299 141 289 139 279Z" fill="#e6f5fe" ${O}/>
+  <path d="M144 285C143 272 148 254 156 253Q160 253 160 258V304Q151 308 145 302C142 297 144 291 144 285Z" fill="url(#pm-fur)" ${O}/>
 </g>`;
-const EAR = `<g transform="rotate(-24 70 98)"><ellipse cx="70" cy="92" rx="25" ry="31" fill="${FUR}" ${O}/><ellipse cx="70" cy="94" rx="14" ry="20" fill="#ffc9bf"/></g>`;
-const EYE = `<circle cx="100" cy="182" r="27" fill="#33201c"/>`;
-const SHINE = x => `<ellipse cx="${x}" cy="172" rx="17.500" ry="12.500" fill="#fff"/><path d="M${x - 15} 194Q${x} 200 ${x + 15} 194Q${x + 9} 203.500 ${x} 203.500T${x - 15} 194Z" fill="#fff"/>`;
-const FOOT = `<path d="M118 322V340Q116 350 122 353Q127 356 130 350Q133 357 138 356Q143 356 145 350Q149 355 153 351Q157 347 154 338V322Z" fill="${CREAM}" ${O}/>`;
-const TAIL = `<g class="pm-tail"><ellipse cx="250" cy="282" rx="66" ry="41" transform="rotate(-52 250 282)" fill="#ffd3bf"/><ellipse cx="262" cy="266" rx="30" ry="18" transform="rotate(-52 262 266)" fill="#ffe6da"/><path d="M207 309Q199 313 193 309M208 290Q201 290 199 282M217 269Q212 265 214 255M233 250Q230 243 236 233M251 238Q252 229 261 221M269 233Q274 224 283 219M284 238Q291 231 295 225M292 251Q300 245 303 235M293 270Q301 267 307 257M285 291Q292 292 301 284M271 310Q276 315 285 311M253 324Q254 332 263 332M234 330Q232 340 238 344" fill="none" stroke="#75503f" stroke-width="4" stroke-linecap="round"/></g>`;
-const STAR = (x, y, k, c) => `<path class="pm-star" transform="translate(${x} ${y}) scale(${k})" d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z" fill="${c}"/>`;
-const FIG = `<svg class="pm-fig" viewBox="4 6 312 370" aria-hidden="true">
- <defs><linearGradient id="pm-eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a211b"/><stop offset=".5" stop-color="#5d3527"/><stop offset="1" stop-color="#c0794b"/></linearGradient>
- <linearGradient id="pm-hat" x1="0" y1="0" x2="1" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#d5e4f3"/></linearGradient></defs>
- <g transform="translate(0 14)">${TAIL}${flip(FOOT)}
+const EAR = `<circle cx="70" cy="98" r="27" fill="url(#pm-fur)" ${O}/><circle cx="72" cy="101" r="15.500" fill="#ffc2b8"/>`;
+const EYE = `<ellipse cx="107" cy="172" rx="17.500" ry="21" fill="url(#pm-eye)"/><path d="M87 165Q91 149 108 149Q122 150 126 162" fill="none" stroke="#2b1a18" stroke-width="4.600" stroke-linecap="round"/>`;
+const SHINE = x => `<ellipse cx="${x - 5}" cy="164" rx="6.500" ry="7.800" fill="#fff"/><circle cx="${x + 7}" cy="180" r="3.400" fill="#fff"/><circle cx="${x + 7}" cy="166" r="1.900" fill="#fff"/><path d="M${x - 9} 184Q${x} 192 ${x + 8} 186" fill="none" stroke="#d99a62" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+const FOOT = `<path d="M110 334V350C104 354 104 366 114 367H150C158 366 158 356 154 351V334Z" fill="url(#pm-fur)" ${O}/><path d="M121 366v-7M131 367v-7M141 366v-7" stroke="#6a4a3f" stroke-width="2.800" stroke-linecap="round"/>`;
+const STAR = (x, y, k, c) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z" fill="${c}"/>`;
+const FIG = `<svg class="pm-fig" viewBox="4 4 312 370" aria-hidden="true">
+ <defs><radialGradient id="pm-fur" cx=".5" cy=".38" r=".68"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#e3dfec"/></radialGradient>
+ <linearGradient id="pm-eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241513"/><stop offset=".55" stop-color="#4a2a1f"/><stop offset="1" stop-color="#9a5e36"/></linearGradient>
+ <linearGradient id="pm-hat" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#cfdfef"/></linearGradient>
+ <linearGradient id="pm-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4e0fa"/><stop offset="1" stop-color="#8ccaf1"/></linearGradient>
+ <linearGradient id="pm-sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dbf9"/><stop offset="1" stop-color="#7dc0ec"/></linearGradient></defs>
+ <g class="pm-tail"><circle cx="222" cy="322" r="15" fill="url(#pm-fur)" ${O}/></g>
+ ${flip(FOOT)}
  <g class="pm-body">
-  <path d="M114 336C104 312 108 278 124 256H196C212 278 216 312 206 336Q160 351 114 336Z" fill="#a5daf8" ${O}/>
-  <path d="M160 284V342" fill="none" stroke="#75503f" stroke-width="2.600"/><circle cx="168" cy="306" r="3.200" fill="#fff" stroke="#75503f" stroke-width="2"/><circle cx="168" cy="325" r="3.200" fill="#fff" stroke="#75503f" stroke-width="2"/>
-  <path d="M184 302H200V313Q192 319 184 313Z" fill="#a5daf8" stroke="#75503f" stroke-width="2.600" stroke-linejoin="round"/>
- </g></g>
- ${flip('<path d="M136 250L118 258L122 280L144 268L150 252Z" fill="#d3edfc" '+O+'/>')}
+  <path d="M106 346C94 316 98 280 120 254H200C222 280 226 316 214 346Q160 360 106 346Z" fill="url(#pm-sh)" ${O}/>
+  <path d="M160 290V352" fill="none" stroke="#6a4a3f" stroke-width="2.400"/><circle cx="168" cy="317" r="3.200" fill="#fff" stroke="#6a4a3f" stroke-width="1.800"/><circle cx="168" cy="336" r="3.200" fill="#fff" stroke="#6a4a3f" stroke-width="1.800"/>
+  <path d="M183 318H203V331Q193 339 183 331Z" fill="#a9dbf9" stroke="#6a4a3f" stroke-width="2.400" stroke-linejoin="round"/><path d="M183 323H203" stroke="#6a4a3f" stroke-width="2"/>
+ </g>
+ ${flip(`<path d="M134 250L112 262L120 284L146 270L152 252Z" fill="#dff2fd" ${O}/>`)}
  <g class="pm-head">
   ${flip(EAR)}
-  <path d="M160 74C232 74 278 116 288 172C298 230 240 256 160 256S22 230 32 172C42 116 88 74 160 74Z" fill="${FUR}" ${O}/>
-  <path d="M66 118Q160 88 254 112Q246 102 236 95Q160 82 84 98Q74 106 66 118Z" fill="${SHADE}"/><path d="M70 238Q160 262 250 238Q214 253 160 253T70 238Z" fill="${SHADE}"/>
-  ${flip(`<path d="M47 178Q32 178 22 190M48 197Q34 198 26 210M57 213Q45 216 39 228" fill="none" stroke="#75503f" stroke-width="5" stroke-linecap="round"/>`)}
-  ${flip(`<ellipse cx="78" cy="217" rx="20" ry="12.500" fill="#ffaaa6" opacity=".75"/><path d="M70 221l4-7M79 222l4-7" stroke="#f0817f" stroke-width="2.400" stroke-linecap="round"/><path d="M96 139Q103 134 111 137" fill="none" stroke="#b08f78" stroke-width="4.500" stroke-linecap="round"/>`)}
-  <g class="pm-open">${flip(EYE)}${SHINE(100)}${SHINE(220)}</g>
-  <path class="pm-shut" d="M80 190Q101 166 122 190M198 190Q219 166 240 190" fill="none" stroke="#3a211b" stroke-width="6" stroke-linecap="round"/>
-  <path d="M149 209Q160 214 171 209Q171 229 160 229T149 209Z" fill="#e8696d" stroke="#75503f" stroke-width="3" stroke-linejoin="round"/><path d="M153 222Q160 217 167 222Q164 228 160 228T153 222Z" fill="#ffb1ad"/>
-  <path d="M142 205Q151 215 160 206Q169 215 178 205" fill="none" ${O}/>
-  <path d="M154 197Q160 194.500 166 197Q165.500 203 160 204.500Q154.500 203 154 197Z" fill="#a5604c"/>
-  <g transform="rotate(-5 160 90)">
-   <path d="M88 92C86 46 116 18 160 18S234 46 232 92Z" fill="url(#pm-hat)" ${O}/>
-   <path d="M147 20C142 42 141 66 142 90H178C179 66 178 42 173 20Q160 14 147 20Z" fill="#fff" ${O}/>
-   <path d="M108 50Q100 62 99 76" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M212 48Q221 62 222 78" fill="none" stroke="#c3d7ea" stroke-width="6" stroke-linecap="round"/>
-   <path d="M72 98C70 87 82 84 94 84H226C238 84 250 87 248 98C247 108 236 109 226 106Q160 94 94 106C84 109 73 108 72 98Z" fill="#fff" ${O}/>
+  <path d="M160 76C222 76 264 108 271 156C273 170 272 180 280 187Q274 194 270 194Q276 203 276 209Q268 212 262 210Q262 219 259 225Q250 226 243 222C224 246 196 256 160 256S96 246 77 222Q70 226 61 225Q58 219 58 210Q52 212 44 209Q44 203 50 194Q46 194 40 187C48 180 47 170 49 156C56 108 98 76 160 76Z" fill="url(#pm-fur)" ${O}/>
+  <path d="M84 112Q160 88 238 108Q230 96 222 92Q160 80 96 96Z" fill="#d9d5e6"/>
+  <path d="M120 100Q122 116 134 122Q134 112 140 106Q146 122 160 127Q158 114 164 106Q174 118 186 118Q182 108 186 100Z" fill="#fff" ${O}/>
+  ${flip(`<ellipse cx="80" cy="206" rx="17" ry="10.500" fill="#ffa7a3" opacity=".7"/><path d="M95 137Q103 131 112 134" fill="none" stroke="#a98d80" stroke-width="4.500" stroke-linecap="round"/>`)}
+  <g class="pm-open">${flip(EYE)}${SHINE(107)}${SHINE(213)}</g>
+  <path class="pm-shut" d="M88 178Q107 156 126 178M194 178Q213 156 232 178" fill="none" stroke="#2b1a18" stroke-width="5.500" stroke-linecap="round"/>
+  <ellipse cx="160" cy="207" rx="38" ry="27" fill="#fff"/><path d="M125 216Q134 233 160 234T195 216" fill="none" stroke="#d9d3e2" stroke-width="4" stroke-linecap="round"/>
+  <path d="M141 206Q160 213 179 206Q180 232 160 232T141 206Z" fill="#a8323f" stroke="#6a4a3f" stroke-width="3" stroke-linejoin="round"/><path d="M147 223Q160 213 173 223Q168 230.500 160 230.500T147 223Z" fill="#ff9a98"/>
+  <path d="M135 203Q143 211 152 209Q159 207 160 200Q161 207 168 209Q177 211 185 203" fill="none" ${O}/>
+  <path d="M145 188Q160 181 175 188Q175 200 160 202.500Q145 200 145 188Z" fill="#2b1a18"/><ellipse cx="155" cy="189.500" rx="5.500" ry="2.500" fill="#fff" opacity=".75"/>
+  <g transform="rotate(-4 160 90)">
+   <path d="M82 92C80 44 112 14 160 14S240 44 238 92Z" fill="url(#pm-hat)" ${O}/>
+   <path d="M146 16C141 40 140 66 141 90H179C180 66 179 40 174 16Q160 10 146 16Z" fill="#fff" ${O}/>
+   <path d="M103 48Q95 60 94 76" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M216 46Q226 61 227 78" fill="none" stroke="#bcd2e7" stroke-width="6" stroke-linecap="round"/>
+   <path d="M64 98C62 86 75 83 87 83H233C245 83 258 86 256 98C255 108 243 109 233 106Q160 93 87 106C77 109 65 108 64 98Z" fill="#fff" ${O}/>
   </g>
  </g>
  ${flip(FORE)}
- <g class="pm-stars">${STAR(30, 74, 1.1, '#ffd45e')}${STAR(290, 60, 1.3, '#ff9db0')}${STAR(40, 280, .8, '#7cc6f2')}${STAR(272, 28, .6, '#ffd45e')}</g>
+ <g class="pm-stars">${STAR(26, 78, 1.1, '#ffd45e')}${STAR(292, 66, 1.3, '#ff9db0')}${STAR(38, 284, .8, '#7cc6f2')}${STAR(274, 32, .6, '#ffd45e')}</g>
 </svg>`;
 
 function show() {
