@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แนะนำแผนก PFY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .pfy-head h1 { margin: 0 0 14px; font-size: clamp(32px, 3.6vw, 58px); line-height: 1.3; }
+  .pfy-head p { font-size: clamp(17px, 1.15vw, 20px); margin: 0; }
+  .pfy-head .wrap { padding-block: 60px; }
+  .pfy-page main p, .pfy-page main dd { line-height: 1.75; }
+  .pfy-page main > section + section { margin-top: 72px; }
+  .what { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 72px; align-items: start; }
+  .what dl { margin: 16px 0 0; }
+  .what dl > div { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--blue-line); font-size: 18px; }
+  .what dt { font-weight: 700; font-size: 21px; color: var(--blue); } .what dd { margin: 0; }
+  .fibre { margin: 0; background: var(--blue-soft); padding: 22px 26px 24px; }
+  .fibre + .fibre { margin-top: 16px; }
+  .fibre svg { display: block; width: 100%; height: 76px; fill: none; stroke: var(--blue); stroke-width: 1.8; }
+  .fibre path { vector-effect: non-scaling-stroke; }
+  .fibre figcaption { font-size: 17px; line-height: 1.65; margin-top: 12px; }
+  .fibre b, .uses h3 { color: var(--blue); }
+  .uses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 72px; margin: 20px 0 18px; }
+  .uses h3 { font-size: 22px; margin: 0 0 6px; } .uses p { font-size: 18px; margin: 0 0 10px; }
+  .uses ul { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.85; }
+  .uses li::marker { color: var(--blue); }
+  main.home .general { font-size: 16px; color: #475a73; margin: 0; }
+  .steps { list-style: none; margin: 0 0 44px; padding: 0; }
+  .steps li { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(260px, 24%); gap: 36px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--blue-line); }
+  .steps li:first-child { padding-top: 0; }
+  .steps .plate { height: 220px; } .steps .plate:hover { background: #d3e1f3; }
+  .steps h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 22px; color: var(--blue); }
+  .steps p { margin: 0 0 6px; font-size: 18px; max-width: 40em; }
+  .st-text a { display: inline-block; padding: 8px 0; font-size: 16.5px; font-weight: 600; text-underline-offset: 4px; }
+  .steps dl { margin: 0; font-size: 17px; }
+  .steps dt { color: #475a73; font-size: 16px; } .steps dd { margin: 0 0 10px; font-weight: 600; } .steps dd:last-child { margin: 0; }
+  .pfy-band .btn.primary { background: #fff; color: var(--blue); } .pfy-band .btn { background: transparent; color: #fff; margin: 0 8px 10px 0; }
+  .pfy-band .btn.primary:hover { background: var(--blue-soft); } .pfy-band .btn:hover { background: rgba(255,255,255,.14); }
+  @media (min-width: 1101px) { .end .wrap { display: flex; justify-content: space-between; align-items: center; gap: 48px; } .end .wrap > .acts { width: auto; white-space: nowrap; } .end .wrap p { margin: 0; } .end .btn { margin: 0 0 0 8px; } .steps li:last-child { border: 0; } }
+  @media (max-width: 1100px) {
+    .end .wrap > div { width: auto; }
+    .steps li { grid-template-columns: 220px minmax(0, 1fr); gap: 16px 24px; } .steps dl { grid-column: 2; }
+  }
+  @media (max-width: 760px) {
+    .what, .uses { grid-template-columns: minmax(0, 1fr); }
+    .what dl > div { grid-template-columns: 1fr; gap: 2px; }
+    .pfy-head .wrap { padding-block: 36px 20px; }
+    .steps li { grid-template-columns: minmax(0, 1fr); padding: 22px 0; } .steps dl { grid-column: auto; display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; } .steps dd { margin: 0; }
+    .steps .plate { height: 210px; padding: 14px; }
+    .pfy-band .btn { display: block; text-align: center; margin-right: 0; }
+  }
+</style>
+</head>
+<body class="home-page pfy-page">
+<header class="topbar">
+  <a class="brand" href="index.html" data-i18n="siteTitle"></a>
+  <span class="spacer"></span>
+  <a class="nav" href="index.html" data-i18n="navHome"></a>
+  <span data-lang-slot></span>
+</header>
+
+<div class="pfy-band pfy-head">
+  <div class="wrap"><div>
+    <h1 data-i18n="homePfyTitle"></h1>
+    <p data-a="intro"></p>
+  </div></div>
+  <svg class="fil-art" viewBox="0 0 1000 300" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 8C170 8 250 143.7 420 143.7H1000M0 20C170 20 250 144.2 420 144.2H1000M0 33C170 33 250 144.8 420 144.8H1000M0 45C170 45 250 145.3 420 145.3H1000M0 57C170 57 250 145.9 420 145.9H1000M0 70C170 70 250 146.4 420 146.4H1000M0 82C170 82 250 147.0 420 147.0H1000M0 94C170 94 250 147.5 420 147.5H1000M0 107C170 107 250 148.1 420 148.1H1000M0 119C170 119 250 148.6 420 148.6H1000M0 131C170 131 250 149.2 420 149.2H1000M0 144C170 144 250 149.7 420 149.7H1000M0 156C170 156 250 150.3 420 150.3H1000M0 169C170 169 250 150.8 420 150.8H1000M0 181C170 181 250 151.4 420 151.4H1000M0 193C170 193 250 151.9 420 151.9H1000M0 206C170 206 250 152.5 420 152.5H1000M0 218C170 218 250 153.0 420 153.0H1000M0 230C170 230 250 153.6 420 153.6H1000M0 243C170 243 250 154.1 420 154.1H1000M0 255C170 255 250 154.7 420 154.7H1000M0 267C170 267 250 155.2 420 155.2H1000M0 280C170 280 250 155.8 420 155.8H1000M0 292C170 292 250 156.3 420 156.3H1000"/></svg>
+</div>
+
+<main class="wrap home">
+  <section class="what">
+    <div>
+      <h2 data-a="whatT"></h2>
+      <dl>
+        <div><dt>Polyester</dt><dd data-a="p"></dd></div>
+        <div><dt>Filament</dt><dd data-a="f"></dd></div>
+        <div><dt>Yarn</dt><dd data-a="y"></dd></div>
+      </dl>
+    </div>
+    <div>
+      <figure class="fibre"><svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8C100 4 200 12 300 8S500 4 600 8M0 16C100 12 200 20 300 16S500 12 600 16M0 24C100 20 200 28 300 24S500 20 600 24M0 32C100 28 200 36 300 32S500 28 600 32M0 40C100 36 200 44 300 40S500 36 600 40M0 48C100 44 200 52 300 48S500 44 600 48M0 56C100 52 200 60 300 56S500 52 600 56"/></svg><figcaption><b data-a="longT"></b> <span data-a="longP"></span></figcaption></figure>
+      <figure class="fibre"><svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q15 12 31 6M39 6Q62 -1 86 6M100 8Q137 1 174 6M188 8Q219 14 250 11M258 6Q293 12 329 4M335 8Q370 14 406 6M414 8Q441 14 468 5M483 9Q510 2 538 7M547 8Q573 1 600 11M0 14Q25 20 50 15M60 18Q96 11 132 18M144 16Q176 22 208 16M216 16Q242 22 268 19M274 14Q297 20 321 16M331 18Q361 24 392 20M403 15Q427 8 452 15M461 17Q493 23 526 15M537 18Q566 24 595 20M0 24Q24 17 49 27M55 23Q88 29 122 26M137 23Q169 16 201 22M209 25Q236 18 263 22M274 22Q307 28 341 24M357 24Q394 17 432 23M442 23Q469 29 497 26M512 22Q545 28 578 23M587 25Q593 31 600 23M0 31Q23 37 46 32M52 30Q80 36 108 28M119 32Q154 38 189 33M196 31Q225 37 255 29M262 30Q285 23 308 32M316 31Q348 24 380 32M393 31Q424 37 456 28M463 34Q498 40 534 37M546 31Q573 37 600 29M0 41Q21 34 42 39M54 39Q83 45 113 42M122 39Q152 32 182 36M192 39Q218 32 245 42M254 40Q283 33 312 39M318 40Q354 33 391 41M403 38Q440 44 478 38M485 39Q514 32 543 38M553 41Q576 47 600 44M0 48Q18 54 37 48M50 48Q73 41 97 45M109 50Q145 43 182 53M192 46Q225 39 258 48M274 50Q303 56 333 52M345 49Q382 42 419 52M425 47Q450 40 476 48M486 49Q510 55 534 47M548 47Q571 40 594 49M0 58Q25 64 51 59M64 54Q86 47 109 56M124 57Q148 63 172 58M180 56Q203 49 226 59M240 54Q276 60 313 57M324 54Q359 47 395 55M408 55Q436 61 465 55M474 57Q508 63 543 54M550 58Q574 64 598 59"/></svg><figcaption><b data-a="shortT"></b> <span data-a="shortP"></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-a="useT"></h2>
+    <div class="uses">
+      <div><h3 data-a="u1T"></h3><p data-a="u1P"></p><ul data-list="u1L"></ul></div>
+      <div><h3 data-a="u2T"></h3><p data-a="u2P"></p><ul data-list="u2L"></ul></div>
+    </div>
+    <p class="general" data-a="general"></p>
+  </section>
+
+  <section>
+    <h2 data-a="stepT"></h2>
+    <p class="sub" data-a="stepP"></p>
+    <div class="zone-bar"><h3>Spinning Zone</h3><p data-a="zs"></p><a href="spinning.html" data-i18n="goSpinning"></a></div>
+    <ol class="steps">
+      <li>
+        <a class="plate" href="microsuper.html" tabindex="-1" aria-hidden="true"><img src="img/microsuper.webp" width="331" height="560" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">1</span>Micro Super</h4><p data-a="s1"></p><a href="microsuper.html"><span data-a="see"></span> Micro Super</a></div>
+        <dl><dt data-a="in"></dt><dd data-a="i1"></dd><dt data-a="out"></dt><dd data-a="o1"></dd></dl>
+      </li>
+      <li>
+        <a class="plate" href="extruder.html" tabindex="-1" aria-hidden="true"><img src="img/extruder.webp" width="720" height="519" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">2</span>Extruder</h4><p data-a="s2"></p><a href="extruder.html"><span data-a="see"></span> Extruder</a></div>
+        <dl><dt data-a="in"></dt><dd data-a="i2"></dd><dt data-a="out"></dt><dd data-a="o2"></dd></dl>
+      </li>
+      <li>
+        <a class="plate" href="heatbox.html" tabindex="-1" aria-hidden="true"><img src="img/heatbox.webp" width="640" height="542" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">3</span>Heat Box &amp; Spinbox</h4><p data-a="s3"></p><a href="heatbox.html"><span data-a="see"></span> Heat Box &amp; Spinbox</a></div>
+        <dl><dt data-a="in"></dt><dd data-a="i3"></dd><dt data-a="out"></dt><dd data-a="o3"></dd></dl>
+      </li>
+      <li>
+        <a class="plate" href="pack.html" tabindex="-1" aria-hidden="true"><img src="img/pack.webp" width="427" height="560" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">4</span>Pack</h4><p data-a="s4"></p><a href="pack.html"><span data-a="see"></span> Pack</a></div>
+        <dl><dt data-a="in"></dt><dd data-a="i4"></dd><dt data-a="out"></dt><dd data-a="o4"></dd></dl>
+      </li>
+      <li>
+        <a class="plate" href="chimney.html" tabindex="-1" aria-hidden="true"><img src="img/chimney.webp" width="456" height="640" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">5</span>Chimney</h4><p data-a="s5"></p><a href="chimney.html"><span data-a="see"></span> Chimney</a></div>
+        <dl><dt data-a="in"></dt><dd data-a="i5"></dd><dt data-a="out"></dt><dd data-a="o5"></dd></dl>
+      </li>
+    </ol>
+    <div class="zone-bar"><h3>Winding Zone</h3><p data-a="zw"></p><a href="winding.html" data-i18n="goWinding"></a></div>
+    <ol class="steps" start="6">
+      <li>
+        <a class="plate" href="takeup.html" tabindex="-1" aria-hidden="true"><img src="img/takeup.webp" width="900" height="809" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">6</span>Take Up</h4><p data-a="s6"></p><a href="takeup.html"><span data-a="see"></span> Take Up</a></div>
+        <dl><dt data-a="in"></dt><dd data-a="i6"></dd><dt data-a="out"></dt><dd data-a="o6"></dd></dl>
+      </li>
+      <li>
+        <a class="plate" href="winder.html" tabindex="-1" aria-hidden="true"><img src="img/winder.webp" width="900" height="812" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">7</span>Winder</h4><p data-a="s7"></p><a href="winder.html"><span data-a="see"></span> Winder</a></div>
+        <dl><dt data-a="in"></dt><dd data-a="i7"></dd><dt data-a="out"></dt><dd data-a="o7"></dd></dl>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<section class="pfy-band end" aria-labelledby="flow-title">
+  <div class="wrap"><div>
+    <h2 id="flow-title" data-a="flowT"></h2>
+    <p data-a="flowP"></p></div>
+    <div class="acts"><a class="btn primary" href="overview.html?flow=0" data-i18n="homeFlowBtn"></a><a class="btn" href="overview.html" data-i18n="homeOverviewBtn"></a></div>
+  </div>
+</section>
+
+<footer class="site" data-i18n="homeFoot"></footer>
+<script type="module" src="pfy.js"></script>
+</body>
+</html>

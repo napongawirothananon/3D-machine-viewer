@@ -26,13 +26,19 @@ const STAGES = [
   { key: 'flowCoolAir', dur: 9, at: [0.3, 4.4, 0.15], dist: 3.0, dir: [-0.93, 0.12, 0.36] },
   { key: 'flowCoolSet', dur: 8, at: [0.3, 4.0, 0.45], dist: 2.8, dir: [-0.84, 0.1, 0.54] },
   { key: 'flowOil', dur: 10, at: [0.31, 2.2, 0.52], dist: 0.98, dir: [-0.3, 0.3, 0.9] },
-  { key: 'flowTakeUp', dur: 12, at: [1.15, 1.45, 0.9], dist: 4.6, dir: [-0.3, 0.22, 0.93] },
+  { key: 'flowTakeUp', dur: 7, at: [0.6, 1.5, 0.7], dist: 3.2, dir: [-0.3, 0.22, 0.93], yarn: 0.27 },
+  { key: 'flowAG1', dur: 8, at: [0.935, 1.79, 0.85], dist: 0.42, dir: [-0.5, 0.2, 0.84], yarn: 0.33 },
+  { key: 'flowAG2', dur: 9, at: [1.695, 2.735, 1.03], dist: 0.42, dir: [-0.25, 0.35, 0.9], yarn: 0.5 },
+  { key: 'flowAG3', dur: 9, at: [2.24, 1.875, 1.31], dist: 0.42, dir: [-0.55, 0.15, 0.82], yarn: 0.78 },
+  { key: 'flowInterlace', dur: 10, at: [0.795, 0.67, 1.27], dist: 0.75, dir: [-0.8, 0.15, 0.58], yarn: 1 },
   { key: 'flowWinder', dur: 26, at: [1.65, 0.75, 1.17], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
+  { key: 'flowDoff', dur: 17, at: [1.65, 1.0, 1.55], dist: 2.6, dir: [0.42, 0.3, 0.86] },
 ];
 let sum = 0;
 for (const s of STAGES) { s.start = sum; sum += s.dur; }
 const at = key => STAGES.findIndex(s => s.key === key);
-const WIND = STAGES[at('flowWinder')], HOLD = 4;                       // seconds a full package is shown before the next one starts
+const WIND = STAGES[at('flowWinder')], DOFF = STAGES[at('flowDoff')];
+const NEW_WIND = 9;                                    // second of the cop change at which the new paper tube starts winding
 const R0 = 0.0455, R1 = 0.111, BAIL = 0.0305;           // new and full package radius, Roller Bail radius (Winder file)
 const CHIP = new THREE.Color(0xffffff), MELT = new THREE.Color(0xff9a1f), YARN = new THREE.Color(0xf4f8ff);
 const v3 = a => new THREE.Vector3(...a);
@@ -359,8 +365,78 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
     const line = fatLine(seg, dist, yarnMat);
     group.add(line);
-    return { line, end: path.p[path.p.length - 1], len: path.len };
+    return { line, path, end: path.p[path.p.length - 1], len: path.len };
   });
+
+  // ---- Air Guides 1 to 3 and the Interlace Air Guide: air jets tangle the filaments of each yarn ----
+  // Nozzle places are from the Take Up file; filaments, tangles and jets are drawn for viewing (ASSUMED).
+  const GUIDES = [
+    { key: 'flowAG1', at: [[0.935, 1.815, 0.848]], pitch: 0.05, tight: 0.5, name: 'Air Guide 1', tag: [0.87, 1.925, 0.85] },
+    { key: 'flowAG2', at: [[1.696, 2.762, 1.03]], pitch: 0.05, tight: 0.5, name: 'Air Guide 2', tag: [1.62, 2.83, 1.03] },
+    { key: 'flowAG3', at: [[2.24, 1.9, 1.31]], pitch: 0.05, tight: 0.5, name: 'Air Guide 3', tag: [2.17, 1.99, 1.31] },
+    { key: 'flowInterlace', at: [[0.795, 0.76, 1.216], [0.795, 0.76, 1.329], [0.794, 0.64, 1.176], [0.794, 0.64, 1.369]], pitch: 0.028, tight: 0.12, name: 'Interlace Air Guide', tag: [0.72, 0.88, 1.27] },
+  ];
+  const NB = 9, SB = 56, HALF = 0.1, JET = 10;
+  const tangleMat = lineMat({ linewidth: 1.6, vertexColors: true });
+  const jetMat = lineMat({ linewidth: 2.4, color: 0x38b6ff, transparent: true, opacity: 0.9 });
+  for (const g of GUIDES) {
+    // the point of each yarn next to its nozzle; every Interlace nozzle takes one yarn
+    const near = yarns.map(y => g.at.map(c => {
+      let best = [9, 0]; const c3 = v3(c), p = new THREE.Vector3();
+      for (let s = 0; s < y.path.len; s += 0.01) { const d = y.path.getPoint(s / y.path.len, p).distanceTo(c3); if (d < best[0]) best = [d, s]; }
+      return best;
+    }).reduce((a, b) => (b[0] < a[0] ? b : a))[1]);
+    const colr = [], dist = [];
+    for (let l = 0; l < SB; l++) for (let i = 0; i < NB; i++) { col.set(i % 3 ? 0xffffff : i % 2 ? 0xffd9a8 : 0xa8d4ff); for (let k = 0; k < 2; k++) colr.push(col.r, col.g, col.b); dist.push(0, 1); }
+    g.yarn = near.map((s0, j) => {
+      const line = fatLine(new Array(SB * NB * 6).fill(0), dist, tangleMat, colr), jet = fatLine(new Array(JET * 6).fill(0), Array.from({ length: JET * 2 }, () => 0), jetMat);
+      group.add(line, jet);
+      // frame along the yarn: centre, n1 along the row of yarns, n2 across it (the air comes from here)
+      const pts = Array.from({ length: SB + 1 }, (_, l) => {
+        const u = s0 + (l / SB * 2 - 1) * HALF, L = yarns[j].path.len;
+        const c = yarns[j].path.getPoint(u / L), T = yarns[j].path.getPoint((u + 0.004) / L).sub(yarns[j].path.getPoint((u - 0.004) / L)).normalize();
+        const n1 = new THREE.Vector3(0, 0, 1).addScaledVector(T, -T.z).normalize();
+        return { c, n1, n2: new THREE.Vector3().crossVectors(T, n1), d: (l / SB * 2 - 1) * HALF };
+      });
+      return { line, jet, pts, s0 };
+    });
+    const tex = canvasTexture(480, 72, (c, w, h) => {
+      c.fillStyle = '#0b6fae'; c.beginPath(); c.roundRect(0, 0, w, h, 14); c.fill();
+      c.font = '700 40px Sarabun, sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.name, w / 2, 38);
+    });
+    g.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
+    const k = g.key === 'flowInterlace' ? 1.7 : 1;
+    g.sprite.scale.set(0.1 * k, 0.015 * k, 1); g.sprite.position.set(...g.tag); g.sprite.renderOrder = 11; g.sprite.raycast = () => {};
+    group.add(g.sprite);
+  }
+  const tA = new THREE.Vector3(), tB = new THREE.Vector3();
+  function drawGuides(active) {
+    for (const g of GUIDES) {
+      const own = g.key === active;
+      g.sprite.visible = own;
+      for (const y of g.yarn) { y.line.visible = y.jet.visible = own; }
+      if (!own) continue;
+      for (const y of g.yarn) {
+        const strand = (i, p, out) => {
+          const past = clamp01((p.d + 0.006) / 0.02);                                  // 0 before the nozzle, 1 after it
+          const run = (p.d - time * 0.05) / g.pitch * Math.PI, wave = Math.abs(Math.sin(run));
+          const flat = ((i / (NB - 1)) - 0.5) * 0.0085, r = 0.0034 * (g.tight * 0.25 + (1 - g.tight * 0.25) * wave), a = i * 2.4 + (i % 2 ? 1 : -1) * run;
+          const shake = Math.exp(-Math.abs(p.d) / 0.012) * Math.sin(time * 26 + i * 2) * 0.0016;
+          return out.copy(p.c).addScaledVector(p.n1, flat * (1 - past) + Math.cos(a) * r * past + shake).addScaledVector(p.n2, Math.sin(a) * r * past);
+        };
+        const buf = y.line.geometry.attributes.instanceStart.data, arr = buf.array;
+        for (let l = 0, o = 0; l < SB; l++) for (let i = 0; i < NB; i++, o += 6) { strand(i, y.pts[l], tA).toArray(arr, o); strand(i, y.pts[l + 1], tB).toArray(arr, o + 3); }
+        buf.needsUpdate = true;
+        const mid = y.pts[SB / 2], jb = y.jet.geometry.attributes.instanceStart.data;
+        for (let i = 0; i < JET; i++) {
+          const u = (time * 1.1 + i / JET * 2) % 1, side = i % 2 ? 1 : -1, d = 0.045 * (1 - u);
+          tA.copy(mid.c).addScaledVector(mid.n2, side * (d + 0.0035)); tB.copy(mid.c).addScaledVector(mid.n2, side * (d + 0.0135));
+          tA.toArray(jb.array, i * 6); tB.toArray(jb.array, i * 6 + 3);
+        }
+        jb.needsUpdate = true;
+      }
+    }
+  }
 
   // ---- yarn packages ----
   const packTex = canvasTexture(256, 256, (g, w, h) => {
@@ -385,7 +461,10 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     group.add(bail);
     const run = fatLine(new Array(RUN * 6).fill(0), Array.from({ length: RUN * 2 }, (_, k) => k * 0.05), yarnMat);
     group.add(run);
-    return { w, holder, cop, paper, bail, run, i };
+    const next = new THREE.Group(), cop2 = new THREE.Mesh(geo, [side, cap, cap]), paper2 = new THREE.Mesh(paper.geometry, paper.material);
+    cop2.raycast = paper2.raycast = () => {}; cop2.scale.set(R0, R0, 1); next.add(cop2, paper2); group.add(next);
+    const piv = D.pivot[w.head];
+    return { w, holder, cop, paper, bail, run, i, next, cop2, piv };
   });
 
   // The TR Boxes of the Winder: they sink while the package grows, so the Roller Bail keeps touching it.
@@ -403,6 +482,37 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       }
     });
   }
+  // Turret and Pusher of the Winder: parts, places and strokes from the yarn change in the Winder file (frames 1096 to 1338).
+  const movers = [];
+  {
+    const root = scene.getObjectByName('winder');
+    const take = (names, head, kind, pivot) => {
+      const set = new Set(names);
+      root?.traverse(o => {
+        if (!set.has(o.name)) return;
+        for (let p = o.parent; p; p = p.parent) if (set.has(p.name)) return;
+        movers.push({ o, kind, pivot, pos: o.position.clone(), quat: o.quaternion.clone(), pw: o.parent.matrixWorld.clone(), pi: o.parent.matrixWorld.clone().invert() });
+      });
+    };
+    root?.updateWorldMatrix(true, true);
+    for (const h of ['L', 'R']) { take(D.turret[h], h, 'turret', D.pivot[h]); take(D.pushArm[h], h, 'arm', D.pivot['arm' + h]); take(D.pushRod[h], h, 'rod', D.pivot['arm' + h]); }
+  }
+  const mW = new THREE.Matrix4(), mT = new THREE.Matrix4(), qT = new THREE.Quaternion(), sT = new THREE.Vector3(), pT = new THREE.Vector3();
+  let moved = false;
+  function setTurret(th, swing, slide) {
+    if (!moved && !th && !swing && !slide) return;
+    moved = !!(th || swing || slide);
+    for (const m of movers) {
+      const a = m.kind === 'turret' ? th : m.kind === 'arm' ? -swing : 0;
+      mW.makeTranslation(m.pivot[0], m.pivot[1], m.kind === 'turret' ? 0 : slide).multiply(mT.makeRotationZ(a)).multiply(mT.makeTranslation(-m.pivot[0], -m.pivot[1], 0));
+      mW.premultiply(m.pi).multiply(m.pw).decompose(pT, qT, sT);
+      m.o.position.copy(m.pos).applyMatrix4(mW); m.o.quaternion.copy(m.quat).premultiply(qT);
+    }
+  }
+  const ease = u => { u = clamp01(u); return u * u * (3 - 2 * u); };
+  const SWING = [[0, 0], [6, 0.05], [12, 0.367], [18, 0.506], [24, 0.332], [30, 0], [48, 0], [54, 0.122], [60, 0.367], [66, 0], [106, 0]]; // frames after 1096, rad
+  const swingAt = fr => { for (let i = 1; i < SWING.length; i++) if (fr <= SWING[i][0]) { const [a, x] = SWING[i - 1], [b, y] = SWING[i]; return x + (y - x) * (fr - a) / (b - a); } return 0; };
+
   const setBox = (k, dy) => { for (const n of trBox[k]) n.o.position.copy(n.home).addScaledVector(n.up, dy); };
 
   // ---- see-through machines and dark room while the flow runs ----
@@ -446,6 +556,22 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
   }
 
+  // parts of the stage on show stand out from the see-through machines
+  const FOCUS = { flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
+  const focusMat = new THREE.MeshLambertMaterial({ color: 0xb9c9e0, transparent: true, opacity: 0.32, depthWrite: false });
+  const pushMat = new THREE.MeshLambertMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.95 });
+  let focusNow = null;
+  function setFocus(key) {
+    if (key === focusNow || !ghosts) return;
+    focusNow = key;
+    const re = FOCUS[key];
+    for (const g of ghosts) {
+      const own = re && re.test(g.o.name);
+      g.o.material = own ? (g.o.name.startsWith('Pusher_') ? pushMat : focusMat) : g.ghost;
+      if (g.small) { if (own) g.o.layers.enable(0); else g.o.layers.disable(0); }
+    }
+  }
+
   // ---- control bar ----
   const play = document.createElement('button');
   play.className = 'btn primary'; play.type = 'button'; play.id = 'flowPlay';
@@ -484,8 +610,8 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   }
   function stop() {
     running = false; follow = false;
-    group.visible = false; setGhost(false);
-    setBox('L', 0); setBox('R', 0);
+    group.visible = false; focusNow = null; setGhost(false);
+    setBox('L', 0); setBox('R', 0); setTurret(0, 0, 0);
     camera.clearViewOffset();
     bar.classList.remove('on'); bar.parentElement.classList.remove('flowing'); chips.forEach(b => b.removeAttribute('aria-current'));
     text();
@@ -525,7 +651,8 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const f = i => clamp01((time - STAGES[i].start) / STAGES[i].dur);
     const now = stageAt(time);
     chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === (hold ? view : now)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    caption(STAGES[hold ? view : now].key);
+    const shown = STAGES[hold ? view : now].key;
+    caption(shown); setFocus(shown); drawGuides(shown);
     moveCamera(dt);
 
     // chips fall through the feeders, are stirred in the hopper and drop into the Extruder
@@ -578,7 +705,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     filMat.dashOffset = -time * 1.1;
     for (const l of fils) { l.geometry.instanceCount = Math.floor(fk * LV) * NF; l.visible = fk > 0; }
 
-    const ok = f(at('flowOil')), oilOn = ak > 0, nowOil = STAGES[hold ? view : now].key === 'flowOil';
+    const ok = f(at('flowOil')), oilOn = ak > 0, nowOil = shown === 'flowOil';
     oilGroup.visible = oilOn; oilTags.forEach(tag => { tag.visible = nowOil; });
     if (oilOn) {
       const touchNow = clamp01(ok * 3); // the front runs from the roller to the Gathering Guide in the first third
@@ -594,26 +721,50 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       dropMesh.instanceMatrix.needsUpdate = true;
     }
 
-    const yk = f(at('flowTakeUp'));
+    let yk = 0;
+    for (const s of STAGES) if (s.yarn && time > s.start) yk += (s.yarn - yk) * clamp01((time - s.start) / (s.dur * 0.45)); // reaches the guide early, then the camera stays
     yarnMat.dashOffset = -time * 1.6;
     for (const y of yarns) { y.line.geometry.instanceCount = Math.floor(yk * y.line.userData.count); y.line.visible = yk > 0; }
 
     // winding: the package grows, the yarn is traversed over its width
-    const w = time - WIND.start, on = w > 0;
-    const p = on ? clamp01((w % (WIND.dur + HOLD)) / WIND.dur) : 0;
-    const R = Math.sqrt(R0 * R0 + (R1 * R1 - R0 * R0) * p);
+    let w = time - WIND.start; const on = w > 0, first = WIND.dur + DOFF.dur;
+    if (w > first) w = (w - first) % (first - (DOFF.dur - NEW_WIND)) + (DOFF.dur - NEW_WIND); // later rounds go on from the package started in the cop change
+    const p = on ? clamp01(w / WIND.dur) : 0, c = Math.max(0, w - WIND.dur); // c = seconds into the cop change
+    const size = q => Math.sqrt(R0 * R0 + (R1 * R1 - R0 * R0) * q);
+    const R = size(p), changing = on && c > 0, caught = c > NEW_WIND, cut = c > NEW_WIND + 1;
+    const half = ease((c - 1.5) / 6), th = half * Math.PI, frame106 = half * 100;
+    const push = c < 11 ? 0 : c < 13.5 ? ease((c - 11) / 2.5) : c < 14 ? 1 : 1 - ease((c - 14) / 2);
+    const out = c < 11 ? 0 : ease((c - 11) / 2.5) * 0.707;
+    const R2 = caught ? size((c - NEW_WIND) / WIND.dur) : R0;
+    setTurret(th, changing ? swingAt(frame106) : 0, push * 0.726);
+    // TR Box: goes down with the package, clears the turning Turret, then comes up to the new paper tube
+    const home = D.winder[0].bail[1], full = D.winder[0].spin[1] - R1 - BAIL, low = home - 0.1236;
+    const bailY = !changing ? D.winder[0].spin[1] - R - BAIL : c < 1.5 ? full + (low - full) * ease(c / 1.5) : c < 8 ? low : low + (D.winder[0].spin[1] - R2 - BAIL - low) * ease((c - 7.6) / 1.2);
     for (const k of packs) {
-      const by = k.w.spin[1] - R - BAIL;
+      const by = bailY, dx = k.w.spin[0] - k.piv[0], dy = k.w.spin[1] - k.piv[1], co = Math.cos(th), si = Math.sin(th);
+      const fx = k.piv[0] + dx * co - dy * si, fy = k.piv[1] + dx * si + dy * co, nx = 2 * k.piv[0] - fx, ny = 2 * k.piv[1] - fy; // full package, new paper tube
+      k.holder.position.set(fx, fy, k.w.z + out);
+      k.next.position.set(nx, ny, k.w.z);
+      k.next.visible = changing; k.cop2.visible = caught; k.cop2.scale.set(R2, R2, 1);
       k.cop.visible = k.run.visible = on;
       k.cop.scale.set(R, R, 1);
-      if (on) { k.holder.rotation.z -= dt * 5 * R0 / R; k.bail.rotation.z += dt * 5 * R0 / BAIL; } // same surface speed
+      if (on) {
+        if (!cut) k.holder.rotation.z -= dt * 5 * R0 / R;                      // same surface speed
+        k.next.rotation.z -= dt * 5; if (!changing || caught) k.bail.rotation.z += dt * 5 * R0 / BAIL;
+      }
       k.bail.position.y = by;
       if (!on) continue;
-      const tri = Math.abs(((w * 0.9 + k.i * 0.13) % 2) - 1) * 2 - 1, z = k.w.z + tri * 0.115;
+      const tri = Math.abs(((w * 0.9 + k.i * 0.13) % 2) - 1) * 2 - 1, z = k.w.z + tri * (changing && !caught ? 0.02 : 0.115);
       const a = k.run.geometry.attributes.instanceStart.data.array, q = [];
       const e = yarns[k.i].end;
       q.push([e.x, e.y, e.z], [k.w.trav, by - 0.043, z]);
-      for (let j = 0; j < RUN - 1; j++) { const g = j / (RUN - 2) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), z]); }
+      if (changing && !cut) {
+        // the yarn still runs to the full package; once the Turret has turned it lies against the new paper tube
+        q.push([k.w.trav, by, z]);
+        if (half > 0.8) q.push([nx + R0 + 0.002, ny, z]);
+        q.push([fx + R + 0.002, fy, z]);
+        while (q.length <= RUN) q.push(q[q.length - 1]);
+      } else for (let j = 0; j < RUN - 1; j++) { const g = j / (RUN - 2) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), z]); }
       for (let j = 0; j < RUN; j++) { a.set(q[j], j * 6); a.set(q[j + 1], j * 6 + 3); }
       k.run.geometry.attributes.instanceStart.data.needsUpdate = true;
       const dd = k.run.geometry.attributes.instanceDistanceStart.data; // dashes run on from the yarn before the guide
@@ -621,9 +772,8 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       for (let j = 0; j < RUN; j++) { dd.array[j * 2] = len; len += Math.hypot(q[j + 1][0] - q[j][0], q[j + 1][1] - q[j][1], q[j + 1][2] - q[j][2]); dd.array[j * 2 + 1] = len; }
       dd.needsUpdate = true;
     }
-    const bailY = D.winder[0].spin[1] - R - BAIL;
-    setBox('L', bailY - D.winder[0].bail[1] - D.trPose.L);
-    setBox('R', bailY - D.winder[0].bail[1] - D.trPose.R);
+    setBox('L', bailY - home - D.trPose.L);
+    setBox('R', bailY - home - D.trPose.R);
     renderer.getSize(tmp);
     for (const m of lineMats) m.resolution.set(tmp.x, tmp.y);
     // keep the picture clear of the stage list on the right

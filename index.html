@@ -4,106 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ห้องดูเครื่องจักร 3D</title>
-<meta name="claude:search" content="ห้องดูเครื่องจักร 3D: โมเดล 3 มิติของไลน์ผลิตเส้นใย เรียงตามทางเดินของเส้นด้าย ได้แก่ Extruder, Pack, Chimney, Take Up และ Winder ดูภาพรวมและชิ้นส่วนรายชิ้นได้ ค่าบางส่วนเป็นค่าประมาณ (ASSUMED) รอแบบ EFD ยืนยัน">
+<meta name="claude:search" content="ห้องดูเครื่องจักร 3D: โมเดล 3 มิติของสายการผลิตเส้นด้ายโพลีเอสเตอร์ เรียงตามลำดับการผลิต ได้แก่ Micro Super, Extruder, Heat Box, Pack, Chimney, Take Up และ Winder พร้อมภาพจำลองการไหลจาก Chip ถึงลูกด้าย และหน้าแนะนำแผนก PFY">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
-<style>
-  /* Home: zone flow (production line order, follows the yarn path) */
-  .line { display: grid; grid-template-columns: 3fr 1.2fr; gap: 16px; align-items: stretch; }
-  .spin { background: #E6EEF8; border-radius: 12px; padding: 16px; margin: 0 !important; display: flex; flex-direction: column; gap: 12px; }
-  .spin h3 { margin: 0; color: #0B3D7A; font-size: 20px; }
-  .spin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; flex: 1; }
-  .hero p { max-width: 70ch; margin-inline: 0; }
-  .zone { min-height: 44px; display: flex; flex-direction: column; gap: 8px; background: #fff; color: #0B3D7A; border: 2px solid #0B3D7A; border-radius: 12px; padding: 18px; text-decoration: none; box-sizing: border-box; }
-  .zone:hover, .zone:focus-visible { background: #E6EEF8; outline: none; box-shadow: 0 0 0 3px #9bb8dc; }
-  .zone .zone-no { font-size: 13px; font-weight: 700; color: #4a6a94; }
-  .zone .zone-name { font-size: 20px; font-weight: 700; }
-  .zone .zone-desc { font-size: 14px; line-height: 1.5; color: #334155; }
-  .zone-arrow { display: none; }
-  @media (max-width: 760px) {
-    .line, .spin-grid { grid-template-columns: minmax(0, 1fr); }
-    .zone-arrow { display: block; text-align: center; font-size: 22px; line-height: 1; color: #0B3D7A; }
-  }
-  .home-second { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0 8px; }
-  .home-soon { text-align: center; color: #64748b; font-size: 14px; margin-top: 12px; }
-</style>
 </head>
-<body>
+<body class="home-page">
 <header class="topbar">
   <a class="brand" href="index.html" data-i18n="siteTitle"></a>
   <span class="spacer"></span>
+  <a class="nav" href="pfy.html" data-i18n="homePfyTitle"></a>
   <span data-lang-slot></span>
 </header>
 
 <div class="hero">
-  <h1 data-i18n="siteTitle"></h1>
-  <p data-i18n="homeFlow"></p>
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <h1 data-i18n="homeTitle"></h1>
+      <p data-i18n="homeLead"></p>
+      <div class="actions">
+        <a class="btn primary" href="overview.html?flow=0" data-i18n="homeFlowBtn"></a>
+        <a class="btn" href="overview.html" data-i18n="homeOverviewBtn"></a>
+      </div>
+      <p class="small" data-i18n="homeLoadNote"></p>
+    </div>
+    <figure class="line-fig">
+      <div class="line-pic">
+      <img src="img/line.webp" width="1205" height="1600" alt="">
+      <!-- orange: real path of the material (models/flow.json) seen from the same camera as the picture -->
+      <svg viewBox="0 0 1210 1160" aria-hidden="true">
+        <g class="yarn-path">
+        <path class="s1" pathLength="1" d="M319 26L319 62L309 67L310 87L296 96L291 111L290 122L267 127L258 130L253 134L254 138L260 142L279 147L265 153L261 158L262 161L268 166L268 249"/>
+        <path class="s1" pathLength="1" d="M224 27L225 88L239 97L243 112L245 123L263 132L282 135L263 140L258 144L256 146L256 148L259 151L275 159L268 165L268 249"/>
+        <path class="s2" pathLength="1" d="M268 254L428 286"/>
+        <path class="s3" pathLength="1" d="M428 286L438 288L441 292L442 297L442 324L443 326L446 327L525 306L532 306L547 309"/>
+        <path class="s4" pathLength="1" d="M547 309L541 311L527 309L515 312L513 313L512 316L512 324"/>
+        <path class="s4" pathLength="1" d="M547 309L551 308L542 305L552 302L553 304L553 312"/>
+        <path class="s4" pathLength="1" d="M514 323L515 313L526 315L526 318L526 333L524 334L517 337L525 338"/>
+        <path class="s4" pathLength="1" d="M514 323L515 313L524 314L526 317L527 333L536 331L546 333"/>
+        <path class="s4" pathLength="1" d="M555 312L556 301L565 303L567 305L567 321L565 323L558 325L566 327"/>
+        <path class="s4" pathLength="1" d="M555 312L556 301L565 303L568 306L568 322L577 320L587 321"/>
+        <path class="s5" pathLength="1" d="M536 362L533 766"/>
+        <path class="s5" pathLength="1" d="M557 357L551 757"/>
+        <path class="s5" pathLength="1" d="M577 351L574 751"/>
+        <path class="s5" pathLength="1" d="M597 345L592 743"/>
+        <path class="s6" pathLength="1" d="M533 766L532 828L530 878L531 885L533 888L537 889L567 875L572 867L574 859L573 854L568 854L541 866L538 869L536 873L534 881L535 886L538 890L541 890L569 879L575 873L577 869L579 861L578 858L577 857L548 866L545 868L541 875L539 883L541 890L543 891L546 892L575 882L581 873L584 864L583 861L580 860L553 868L549 871L544 880L543 969L544 973L545 977L549 978L554 976L558 971L560 965L566 916L565 912L562 910L561 910L557 915L554 924L547 970L548 974L551 979L553 980L556 979L561 974L563 970L571 920L570 913L568 911L566 911L562 915L559 923L551 971L553 979L555 981L558 981L564 977L567 970L576 924L576 916L574 913L571 913L567 917L564 924L556 973L556 978L558 981L563 982L569 978L572 971L646 705L650 701L655 699L659 702L660 708L658 757L657 761L653 768L651 770L649 770L647 766L646 762L648 712L651 705L656 700L661 701L664 708L663 756L662 761L659 768L654 770L652 769L650 763L651 715L654 706L660 701L663 701L665 703L667 708L667 757L665 765L663 769L659 771L656 768L655 764L655 716L658 708L663 703L666 702L668 703L671 708L672 758L669 767L665 772L661 771L660 765L659 718L662 709L665 705L688 695L713 686L718 688L719 691L720 696L718 742L716 751L712 756L710 757L707 755L705 749L708 699L711 692L716 688L720 688L722 690L723 695L721 744L718 754L713 757L711 756L709 750L711 700L714 694L717 689L722 688L725 690L727 696L725 744L723 753L721 756L717 758L715 757L714 755L713 751L715 700L720 691L723 689L727 690L730 696L729 745L727 753L723 758L721 759L719 758L717 752L718 702L721 695L723 692L726 690L731 691L733 697L733 745L732 750L729 757L725 760L723 759L721 753L721 704L722 700L727 693L729 691L732 691L735 692L737 698L737 746L733 758L729 760L725 757L725 754L725 706L727 697L730 694L735 692L737 693L740 698L740 701L741 746L738 757L734 761L732 761L730 760L729 755L728 707L730 699L735 694L737 693L742 694L744 701L746 778L744 795L743 801L740 806L736 809L705 819L702 819L700 817L698 815L699 807L705 798L710 795L741 785L745 788L747 796L745 803L740 810L708 820L704 820L702 818L701 811L702 806L707 800L712 797L743 786L747 788L749 795L747 804L742 810L711 822L705 821L703 819L703 815L704 808L710 800L714 798L745 787L750 789L752 796L750 805L745 811L711 823L708 823L706 821L705 814L709 805L712 802L747 788L752 789L754 796L753 804L748 811L714 825L711 824L708 821L707 817L710 809L716 802L749 789L754 790L757 795L756 801L753 809L748 813L644 852L642 856L648 1007L650 1009L688 992L689 989L690 986"/>
+        <path class="s6" pathLength="1" d="M592 743L591 785L592 791L590 807L534 865L529 874L528 880L530 886L533 888L537 888L562 876L567 872L572 862L573 858L572 854L568 853L541 865L536 869L534 876L533 884L536 889L541 889L566 880L571 876L576 869L577 865L577 859L576 857L574 856L570 857L546 866L541 870L538 879L538 886L542 891L544 891L573 881L578 876L581 871L582 865L582 862L580 859L577 859L551 868L547 871L544 876L543 883L542 969L543 975L546 978L550 977L555 974L557 969L564 920L564 912L561 909L557 912L553 921L546 970L546 974L550 979L552 980L555 978L558 976L562 968L570 920L569 913L566 911L562 914L558 922L550 971L552 978L556 981L562 978L566 970L575 920L574 914L571 912L567 915L563 922L555 972L555 978L557 981L561 982L565 980L570 972L645 705L649 700L653 699L657 701L659 706L657 757L654 766L652 768L649 769L646 768L645 762L647 711L650 704L655 700L658 700L660 701L663 707L661 756L659 765L655 770L653 770L650 767L649 763L650 714L653 707L658 701L661 701L664 702L666 708L666 757L662 768L658 771L655 768L654 764L654 716L657 707L663 702L667 703L670 709L670 758L668 767L663 772L661 772L660 770L658 764L658 718L660 710L665 704L687 694L712 686L715 686L718 689L719 695L717 742L713 753L711 755L708 756L706 755L704 749L707 702L709 692L713 688L716 687L720 689L722 695L720 743L717 754L712 757L710 756L709 754L708 750L711 699L714 692L719 688L721 688L724 690L726 696L724 744L722 752L720 756L716 758L714 757L712 751L714 701L717 694L722 689L727 690L729 696L728 744L727 749L724 756L720 759L718 758L716 752L717 703L718 699L722 691L725 690L728 690L730 691L732 694L732 745L731 749L728 757L724 759L720 756L720 752L720 704L723 697L728 691L731 691L733 691L736 697L736 746L733 756L729 760L727 760L725 759L724 753L724 705L726 698L731 692L735 692L739 696L740 701L740 746L738 755L734 760L732 761L728 758L728 754L727 704L730 698L734 693L739 693L741 695L742 697L745 778L744 794L742 802L740 805L736 809L704 819L700 818L698 815L697 811L700 803L707 796L738 785L740 785L744 787L746 793L745 802L741 808L739 809L708 820L704 820L702 819L700 816L700 809L702 805L706 799L711 796L742 786L745 786L747 789L749 796L747 804L741 810L710 821L705 821L703 819L702 816L702 812L706 803L709 800L714 798L744 787L747 787L749 789L751 797L749 806L746 809L744 811L712 823L707 822L705 820L705 813L708 806L711 802L716 799L747 787L750 788L753 793L753 802L749 810L747 811L715 824L710 824L708 822L707 815L708 810L713 803L718 800L749 788L752 789L755 793L755 802L751 810L748 813L644 851L642 853L631 1001L632 1004L637 1001L708 960L709 958L710 954"/>
+        </g>
+        <g class="leads">
+        <path d="M275 118L890 118"/><circle cx="275" cy="118" r="6"/>
+        <path d="M395 268L455 205L890 205"/><circle cx="395" cy="268" r="6"/>
+        <path d="M640 300L890 300"/><circle cx="640" cy="300" r="6"/>
+        <path d="M590 352L620 385L890 385"/><circle cx="590" cy="352" r="6"/>
+        <path d="M600 520L890 520"/><circle cx="600" cy="520" r="6"/>
+        <path d="M775 690L890 690"/><circle cx="775" cy="690" r="6"/>
+        <path d="M745 905L890 905"/><circle cx="745" cy="905" r="6"/>
+        </g>
+      </svg>
+      <a href="microsuper.html" style="top:10.17%"><b>1</b><span>Micro Super</span></a>
+      <a href="extruder.html" style="top:17.67%"><b>2</b><span>Extruder</span></a>
+      <a href="heatbox.html" style="top:25.86%"><b>3</b><span>Heat Box &amp; Spinbox</span></a>
+      <a href="pack.html" style="top:33.19%"><b>4</b><span>Pack</span></a>
+      <a href="chimney.html" style="top:44.83%"><b>5</b><span>Chimney</span></a>
+      <a href="takeup.html" style="top:59.48%"><b>6</b><span>Take Up</span></a>
+      <a href="winder.html" style="top:78.02%"><b>7</b><span>Winder</span></a>
+      </div>
+      <figcaption data-i18n="homePathNote"></figcaption>
+    </figure>
+  </div>
 </div>
 
-<main class="home">
-  <section id="zones" aria-labelledby="zones-title">
-    <h2 id="zones-title" data-i18n="zoneFlowLabel"></h2>
-    <div class="line">
-      <section class="spin" aria-labelledby="spin-title">
-        <h3 id="spin-title">Spinning Zone</h3>
-        <div class="spin-grid">
-      <a class="zone" href="microsuper.html">
-        <span class="zone-no">1</span>
-        <span class="zone-name">Micro Super</span>
-        <span class="zone-desc" data-i18n="zoneMicroDesc"></span>
-      </a>
-      <a class="zone" href="extruder.html">
-        <span class="zone-no">2</span>
-        <span class="zone-name">Extruder</span>
-        <span class="zone-desc" data-i18n="zoneExtruderDesc"></span>
-      </a>
-      <a class="zone" href="heatbox.html">
-        <span class="zone-no">3</span>
-        <span class="zone-name">Heat Box &amp; Spinbox</span>
-        <span class="zone-desc" data-i18n="zoneHeatDesc"></span>
-      </a>
-      <a class="zone" href="pack.html">
-        <span class="zone-no">4</span>
-        <span class="zone-name">Pack</span>
-        <span class="zone-desc" data-i18n="zonePackDesc"></span>
-      </a>
-      <a class="zone" href="chimney.html">
-        <span class="zone-no">5</span>
-        <span class="zone-name">Chimney</span>
-        <span class="zone-desc" data-i18n="zoneChimneyDesc"></span>
-      </a>
-        </div>
-        <a class="btn" href="spinning.html" data-i18n="goSpinning"></a>
-      </section>
-      <section class="spin" aria-labelledby="wind-title">
-        <h3 id="wind-title">Winding Zone</h3>
-        <div class="spin-grid">
-      <a class="zone" href="takeup.html">
-        <span class="zone-no">6</span>
-        <span class="zone-name">Take Up</span>
-        <span class="zone-desc" data-i18n="zoneTakeUpDesc"></span>
-      </a>
-      <a class="zone" href="winder.html">
-        <span class="zone-no">7</span>
-        <span class="zone-name">Winder</span>
-        <span class="zone-desc" data-i18n="zoneWinderDesc"></span>
-      </a>
-        </div>
-        <a class="btn" href="winding.html" data-i18n="goWinding"></a>
-      </section>
+<main class="wrap home">
+  <h2 id="zones" data-i18n="homeMachines"></h2>
+  <p class="sub" data-i18n="homeMachinesSub"></p>
+
+  <section aria-labelledby="spin-title">
+    <div class="zone-bar">
+      <h3 id="spin-title">Spinning Zone</h3>
+      <p data-i18n="homeSpinText"></p>
+      <a href="spinning.html" data-i18n="goSpinning"></a>
     </div>
+    <ol class="mcs five">
+        <li><a class="mc" href="microsuper.html">
+          <span class="plate"><img src="img/microsuper.webp" width="331" height="560" alt="" loading="lazy"></span>
+          <span class="mc-text"><span class="mc-name"><b>1</b>Micro Super</span><span class="mc-desc" data-i18n="zoneMicroDesc"></span></span>
+        </a></li>
+        <li><a class="mc" href="extruder.html">
+          <span class="plate"><img src="img/extruder.webp" width="720" height="519" alt="" loading="lazy"></span>
+          <span class="mc-text"><span class="mc-name"><b>2</b>Extruder</span><span class="mc-desc" data-i18n="zoneExtruderDesc"></span></span>
+        </a></li>
+        <li><a class="mc" href="heatbox.html">
+          <span class="plate"><img src="img/heatbox.webp" width="640" height="542" alt="" loading="lazy"></span>
+          <span class="mc-text"><span class="mc-name"><b>3</b>Heat Box &amp; Spinbox</span><span class="mc-desc" data-i18n="zoneHeatDesc"></span></span>
+        </a></li>
+        <li><a class="mc" href="pack.html">
+          <span class="plate"><img src="img/pack.webp" width="427" height="560" alt="" loading="lazy"></span>
+          <span class="mc-text"><span class="mc-name"><b>4</b>Pack</span><span class="mc-desc" data-i18n="zonePackDesc"></span></span>
+        </a></li>
+        <li><a class="mc" href="chimney.html">
+          <span class="plate"><img src="img/chimney.webp" width="456" height="640" alt="" loading="lazy"></span>
+          <span class="mc-text"><span class="mc-name"><b>5</b>Chimney</span><span class="mc-desc" data-i18n="zoneChimneyDesc"></span></span>
+        </a></li>
+    </ol>
   </section>
 
-  <div class="home-second">
-    <a class="btn" href="overview.html" data-i18n="goOverview"></a>
-  </div>
-
-  
+  <section aria-labelledby="wind-title">
+    <div class="zone-bar">
+      <h3 id="wind-title">Winding Zone</h3>
+      <p data-i18n="homeWindText"></p>
+      <a href="winding.html" data-i18n="goWinding"></a>
+    </div>
+    <ol class="mcs two" start="6">
+        <li><a class="mc" href="takeup.html">
+          <span class="plate"><img src="img/takeup.webp" width="900" height="809" alt="" loading="lazy"></span>
+          <span class="mc-text"><span class="mc-name"><b>6</b>Take Up</span><span class="mc-desc" data-i18n="zoneTakeUpDesc"></span></span>
+        </a></li>
+        <li><a class="mc" href="winder.html">
+          <span class="plate"><img src="img/winder.webp" width="900" height="812" alt="" loading="lazy"></span>
+          <span class="mc-text"><span class="mc-name"><b>7</b>Winder</span><span class="mc-desc" data-i18n="zoneWinderDesc"></span></span>
+        </a></li>
+    </ol>
+  </section>
 </main>
 
-<footer class="site">ห้องดูเครื่องจักร 3D · โมเดลตามไฟล์ Blender ล่าสุด (ค่าที่ยังไม่ยืนยันมีป้าย ASSUMED)</footer>
+<section class="pfy-band" aria-labelledby="pfy-title">
+  <div class="wrap">
+    <div>
+      <h2 id="pfy-title" data-i18n="homePfyTitle"></h2>
+      <p data-i18n="homePfyText"></p>
+      <a class="btn" href="pfy.html" data-i18n="homePfyBtn"></a>
+    </div>
+  </div>
+  <svg class="fil-art" viewBox="0 0 1000 300" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 8C170 8 250 143.7 420 143.7H1000M0 20C170 20 250 144.2 420 144.2H1000M0 33C170 33 250 144.8 420 144.8H1000M0 45C170 45 250 145.3 420 145.3H1000M0 57C170 57 250 145.9 420 145.9H1000M0 70C170 70 250 146.4 420 146.4H1000M0 82C170 82 250 147.0 420 147.0H1000M0 94C170 94 250 147.5 420 147.5H1000M0 107C170 107 250 148.1 420 148.1H1000M0 119C170 119 250 148.6 420 148.6H1000M0 131C170 131 250 149.2 420 149.2H1000M0 144C170 144 250 149.7 420 149.7H1000M0 156C170 156 250 150.3 420 150.3H1000M0 169C170 169 250 150.8 420 150.8H1000M0 181C170 181 250 151.4 420 151.4H1000M0 193C170 193 250 151.9 420 151.9H1000M0 206C170 206 250 152.5 420 152.5H1000M0 218C170 218 250 153.0 420 153.0H1000M0 230C170 230 250 153.6 420 153.6H1000M0 243C170 243 250 154.1 420 154.1H1000M0 255C170 255 250 154.7 420 154.7H1000M0 267C170 267 250 155.2 420 155.2H1000M0 280C170 280 250 155.8 420 155.8H1000M0 292C170 292 250 156.3 420 156.3H1000"/></svg>
+</section>
+
+<footer class="site" data-i18n="homeFoot"></footer>
 
 <script type="module">
 import { mountLangPicker } from './i18n.js';
