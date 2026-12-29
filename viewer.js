@@ -320,7 +320,7 @@ function addLabel(m, pos) {
   cv.width = Math.ceil(g.measureText(m.tag).width) + 48;
   cv.height = 72;
   g = cv.getContext('2d');
-  g.fillStyle = '#0B3D7A';
+  g.fillStyle = m.light ? '#5b7694' : '#0B3D7A'; // lighter tag = reference shape, no model yet
   g.beginPath(); g.roundRect(0, 0, cv.width, cv.height, 14); g.fill();
   g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'middle';
   g.fillText(m.tag, 24, 38);
@@ -339,7 +339,7 @@ function addLabel(m, pos) {
 }
 let labelsOn = true;
 function updateLabels() {
-  for (const l of labels) l.sprite.visible = labelsOn && [...components.values()].some(c => c.machine === l.key && !c.hidden);
+  for (const l of labels) l.sprite.visible = labelsOn && (l.key === null || [...components.values()].some(c => c.machine === l.key && !c.hidden));
 }
 document.getElementById('btnLabels')?.addEventListener('click', () => { labelsOn = !labelsOn; updateLabels(); });
 
@@ -401,6 +401,7 @@ async function loadModel(m) {
       box.userData.noPick = true;
       box.renderOrder = 2;
       scene.add(box);
+      if (r.tag) addLabel({ key: null, tag: r.tag, light: true }, new THREE.Vector3(r.center[0], r.center[1], r.center[2]));
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x1f6fa8, transparent: true, opacity: 0.85 }));
       edges.position.copy(box.position);
       edges.userData.noPick = true;
@@ -421,7 +422,7 @@ async function loadModel(m) {
       const fov = THREE.MathUtils.degToRad(camera.fov);
       const need = Math.max(size.y, Math.hypot(size.x, size.z) * 0.9 / Math.min(camera.aspect, 1.6));
       const dist = need / 2 / Math.tan(fov / 2) * 1.15 + Math.hypot(size.x, size.z) * 0.25;
-      camera.position.copy(center).add(new THREE.Vector3(-0.72, 0.28, 0.64).normalize().multiplyScalar(dist));
+      camera.position.copy(center).add(new THREE.Vector3(-0.85, 0.25, 0.45).normalize().multiplyScalar(dist));
     } else {
       camera.position.copy(center).add(new THREE.Vector3(radius, radius * 0.6, radius * 1.2));
     }
