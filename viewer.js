@@ -6,8 +6,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { t, applyLang, mountLangPicker } from './i18n.js?v=20261229e';
-import { initFlow } from './flow.js?v=20261229e';
+import { t, applyLang, mountLangPicker } from './i18n.js?v=20261229f';
+import { initFlow } from './flow.js?v=20261229f';
 
 const body = document.body;
 const MACHINES = body.dataset.models
@@ -65,6 +65,51 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize();
+
+// ---- side panel: click the tab to slide it away, drag the tab to change the width ----
+const CHEVRON = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.5 1.5L10 7l-5.5 5.5"/></svg>';
+{
+  const page = document.querySelector('.machine-page'), side = document.getElementById('side'), tab = document.createElement('button');
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } };
+  const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  tab.id = 'sideTab'; tab.type = 'button'; tab.innerHTML = CHEVRON; tab.setAttribute('aria-controls', 'side');
+  page.insertBefore(tab, side);
+  const set = (open, keep = true) => { page.classList.toggle('side-off', !open); tab.setAttribute('aria-expanded', open); if (keep) save('sideOpen', open ? '1' : '0'); resize(); };
+  const width = w => page.style.setProperty('--side', Math.round(w) + 'px');
+  if (+load('sideWidth')) width(Math.min(+load('sideWidth'), innerWidth * 0.6));
+  set(load('sideOpen') !== '0', false);
+  let from = null, moved = false, w = 0;
+  tab.addEventListener('pointerdown', e => { from = e.clientX; moved = false; tab.setPointerCapture(e.pointerId); });
+  tab.addEventListener('pointermove', e => {
+    if (from === null || innerWidth <= 760 || (!moved && Math.abs(e.clientX - from) < 5)) return;
+    moved = true; page.classList.add('side-drag');
+    w = page.getBoundingClientRect().right - e.clientX;
+    const open = w > 170;
+    if (open) width(Math.max(240, Math.min(w, innerWidth * 0.6)));
+    set(open);
+  });
+  const end = () => { from = null; page.classList.remove('side-drag'); if (moved && w > 170) save('sideWidth', parseInt(page.style.getPropertyValue('--side'))); };
+  tab.addEventListener('pointerup', end); tab.addEventListener('pointercancel', end);
+  tab.addEventListener('click', () => { if (!moved) set(page.classList.contains('side-off')); moved = false; });
+  const label = () => { tab.title = t('sideTab'); tab.setAttribute('aria-label', t('sideTab')); };
+  document.addEventListener('langchange', label); label();
+}
+// Fold button for a heading; `apply(open)` shows or hides what belongs to it.
+const foldState = new Map();
+function foldBtn(id, label, apply) {
+  const b = document.createElement('button'), open = () => foldState.get(id) !== false;
+  b.type = 'button'; b.className = 'fold-btn'; b.setAttribute('aria-label', label);
+  b.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 4.5L7 10l5.5-5.5"/></svg>';
+  const show = () => { b.setAttribute('aria-expanded', open()); apply(open()); };
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); foldState.set(id, !open()); show(); });
+  queueMicrotask(show);
+  return b;
+}
+document.addEventListener('langchange', () => document.querySelectorAll('#side > h2').forEach((h, i) => { // the text of the heading is set again with every language
+  const body = []; for (let e = h.nextElementSibling; e && e.tagName !== 'H2'; e = e.nextElementSibling) body.push(e);
+  h.querySelector('.fold-btn')?.remove();
+  h.append(foldBtn('h' + i, h.textContent, open => body.forEach(e => e.classList.toggle('folded', !open))));
+}));
 
 // ---- component registry ----------------------------------------------------
 // A component = the Blender collection an object belongs to (glTF extra "component").
@@ -143,17 +188,24 @@ function groupRow(cls, text, machines) {
 function renderTree() {
   treeEl.innerHTML = '';
   let zone = null;
+  const refold = () => treeEl.querySelectorAll('[data-m], [data-z]').forEach(e => e.classList.toggle('folded', foldState.get('z' + e.dataset.z) === false || (!!e.dataset.m && foldState.get('m' + e.dataset.m) === false)));
   for (const m of MACHINES) {
     if (m.zone && m.zone !== zone) {
       zone = m.zone;
-      treeEl.appendChild(groupRow('zone-head', t(zone), MACHINES.filter(x => x.zone === zone)));
+      const zh = groupRow('zone-head', t(zone), MACHINES.filter(x => x.zone === zone));
+      zh.append(foldBtn('z' + zone, t(zone), refold));
+      treeEl.appendChild(zh);
     }
-    treeEl.appendChild(MACHINES.length > 1 ? groupRow('machine', m.label, [m]) : Object.assign(document.createElement('div'), { className: 'machine', textContent: m.label }));
+    const mh = MACHINES.length > 1 ? groupRow('machine', m.label, [m]) : Object.assign(document.createElement('div'), { className: 'machine', textContent: m.label });
+    if (m.zone) mh.dataset.z = m.zone;
+    treeEl.appendChild(mh);
     const list = [...components.values()]
       .filter(c => c.machine === m.key)
       .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+    if (list.length) mh.append(foldBtn('m' + m.key, m.label, refold));
     for (const c of list) {
       const row = document.createElement('label');
+      row.dataset.m = m.key; if (m.zone) row.dataset.z = m.zone;
       row.className = 'comp' + (c.hidden ? ' hidden' : '') + (c.id === selectedId ? ' sel' : '');
       const cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -318,7 +370,7 @@ const labels = [];
 function addLabel(m, pos) {
   const cv = document.createElement('canvas');
   let g = cv.getContext('2d');
-  const font = '700 44px Sarabun, sans-serif';
+  const font = '700 44px Helvetica, Arial, "Noto Sans Thai", sans-serif';
   g.font = font;
   cv.width = Math.ceil(g.measureText(m.tag).width) + 48;
   cv.height = 72;

@@ -1,6 +1,6 @@
 // Text of pfy.html in Thai, English and Japanese.
 // No company name, item numbers, capacity or process values.
-import { mountLangPicker, getLang } from "./i18n.js?v=20261229e";
+import { mountLangPicker, getLang } from "./i18n.js?v=20261229f";
 const S = {
 th: {
  intro: 'PFY ย่อมาจาก Polyester Filament Yarn คือเส้นด้ายโพลีเอสเตอร์แบบใยยาว แผนก PFY เปลี่ยนเม็ด Chip ให้เป็นลูกด้ายที่พร้อมนำไปใช้ต่อ',
@@ -9,7 +9,6 @@ th: {
  f: 'เส้นใยที่ยาวต่อเนื่องไม่ขาดช่วง ได้จากการดัน Polymer ที่หลอมแล้วผ่านรูเล็กๆ',
  y: 'เส้นด้าย คือเส้นใยหลายเส้นที่รวมกันเป็นเส้นเดียว แล้วพันเก็บเป็นลูกด้าย',
  longT: 'ใยยาว (Filament)', longP: 'เส้นใยยาวตลอดทั้งเส้นด้าย ผิวจึงเรียบ และมีปลายขนน้อย',
- shortT: 'ใยสั้น (Staple)', shortP: 'เช่น ฝ้าย ต้องนำใยสั้นมาปั่นรวมกันก่อนจึงเป็นเส้นด้าย ผิวจึงฟูกว่า',
  useT: "Application: เส้นด้ายของเราไปเป็นอะไร",
  useP: "แบ่งตามชนิดวัสดุ สีของลูกด้ายในภาพคือสีเส้นด้ายที่ผลิต",
  g1: "PET White",
@@ -44,7 +43,6 @@ en: {
  f: 'A fibre that runs on without a break. It is made by pushing melted polymer through small holes.',
  y: 'Many filaments gathered into one thread, then wound into a package.',
  longT: 'Filament (long fibre).', longP: 'Each fibre runs the full length of the yarn, so the surface is smooth with few loose ends.',
- shortT: 'Staple (short fibre).', shortP: 'Cotton is an example. Short fibres must be spun together to make yarn, so the surface is fuzzier.',
  useT: "Applications: what our yarn becomes",
  useP: "Grouped by material. The package colours show the yarn colours made.",
  g1: "PET White",
@@ -79,7 +77,6 @@ ja: {
  f: '途切れずに長く続く繊維です。溶けたポリマーを細かい穴から押し出して作ります。',
  y: '多数のフィラメントを 1 本にまとめた糸です。パッケージに巻き取ります。',
  longT: '長繊維（Filament）', longP: '繊維が糸の全長にわたって続くため、表面がなめらかで毛羽が少なくなります。',
- shortT: '短繊維（Staple）', shortP: '綿などです。短い繊維を紡いで糸にするため、表面は毛羽立ちやすくなります。',
  useT: "用途：糸が使われる製品",
  useP: "素材別にまとめています。パッケージの色は、生産している糸の色です。",
  g1: "PET White",

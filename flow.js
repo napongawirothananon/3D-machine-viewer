@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261229e';
+import { t } from './i18n.js?v=20261229f';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -215,7 +215,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     ring.position.set(AXIS.x, AXIS.y, screwPos(x)); ring.raycast = () => {};
     const tex = canvasTexture(420, 72, (g, w, h) => {
       g.fillStyle = '#c9560a'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
-      g.font = '700 40px Sarabun, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
+      g.font = '700 40px Helvetica, Arial, "Noto Sans Thai", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
     });
     const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
     tag.scale.set(0.21, 0.036, 1); tag.position.set(AXIS.x, AXIS.y + 0.165, screwPos(x)); tag.renderOrder = 11; tag.raycast = () => {};
@@ -291,7 +291,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const layerTags = LAYERS.map(l => {
     const tex = canvasTexture(420, 72, (g, w, h) => {
       g.fillStyle = hex(l.color); g.beginPath(); g.roundRect(0, 0, w, h, 12); g.fill();
-      g.font = '700 44px Sarabun, sans-serif'; g.fillStyle = '#0d1b30'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l.name, w / 2, h / 2 + 3);
+      g.font = '700 44px Helvetica, Arial, "Noto Sans Thai", sans-serif'; g.fillStyle = '#0d1b30'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l.name, w / 2, h / 2 + 3);
     });
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
     sp.scale.set(0.05, 0.0086, 1); sp.renderOrder = 12; sp.raycast = () => {}; sp.position.set(CX - 0.01, CY + l.y + (l.name === 'Wire Net' ? 0.008 : 0), CZ + 0.095); group.add(sp);
@@ -368,7 +368,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     box.position.set(c[0] + CH[0], c[1] + CH[1], c[2] + CH[2]); box.raycast = () => {};
     const tex = canvasTexture(640, 72, (g, w, h) => {
       g.fillStyle = stage === 0 ? '#c9560a' : '#0b6fae'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
-      g.font = '700 38px Sarabun, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
+      g.font = '700 38px Helvetica, Arial, "Noto Sans Thai", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
     });
     const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
     tag.scale.set(0.64, 0.072, 1); tag.position.set(tagAt[0] + CH[0], tagAt[1] + CH[1], tagAt[2] + CH[2]); tag.renderOrder = 11; tag.raycast = () => {};
@@ -425,7 +425,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const oilTags = [['Ceramic Roller', [0.3065, 2.415, 0.52]], ['Oil Tray', [0.3065, 2.205, 0.64]], ['Gathering Guide', [0.285, 2.0, 0.55]]].map(([name, p]) => {
     const tex = canvasTexture(420, 72, (g, w, h) => {
       g.fillStyle = '#8a6a00'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
-      g.font = '700 40px Sarabun, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
+      g.font = '700 40px Helvetica, Arial, "Noto Sans Thai", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 38);
     });
     const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
     tag.scale.set(0.15, 0.0257, 1); tag.position.set(...p); tag.renderOrder = 11; tag.raycast = () => {};
@@ -485,7 +485,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     });
     const tex = canvasTexture(480, 72, (c, w, h) => {
       c.fillStyle = '#0b6fae'; c.beginPath(); c.roundRect(0, 0, w, h, 14); c.fill();
-      c.font = '700 40px Sarabun, sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.name, w / 2, 38);
+      c.font = '700 40px Helvetica, Arial, "Noto Sans Thai", sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.name, w / 2, 38);
     });
     g.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
     const k = g.key === 'flowInterlace' ? 1.7 : 1;
@@ -542,7 +542,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const dir = turn >= 0 ? 1 : -1;
     ring.position.set(c.x, c.y, box.max.z + 0.012); ring.scale.set(rad * 0.92 * dir, rad * 0.92, 1); ring.renderOrder = 9; ring.raycast = () => {};
     const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(160, 80, (g, w, h) => {
-      g.font = '700 58px Sarabun, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.strokeStyle = '#0d1b30'; g.lineJoin = 'round';
+      g.font = '700 58px Helvetica, Arial, "Noto Sans Thai", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.strokeStyle = '#0d1b30'; g.lineJoin = 'round';
       g.strokeText(r.name, w / 2, h / 2 + 4); g.fillStyle = '#fff'; g.fillText(r.name, w / 2, h / 2 + 4);
     }) }));
     const k = Math.max(rad, 0.06);
@@ -577,7 +577,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(256, 256, (g, w) => { g.strokeStyle = '#ffd54a'; g.lineWidth = 12; g.beginPath(); g.arc(w / 2, w / 2, 112, 0, 7); g.stroke(); }) }));
     halo.position.copy(mid); halo.scale.set(0.085, 0.085, 1); halo.renderOrder = 11;
     const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(620, 84, (g, w, h) => {
-      g.fillStyle = '#ffd54a'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); g.font = '700 44px Sarabun, sans-serif'; g.fillStyle = '#14233a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Draw Point (Necking Point)', w / 2, h / 2 + 4);
+      g.fillStyle = '#ffd54a'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); g.font = '700 44px Helvetica, Arial, "Noto Sans Thai", sans-serif'; g.fillStyle = '#14233a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Draw Point (Necking Point)', w / 2, h / 2 + 4);
     }) }));
     tag.position.copy(mid).add(new THREE.Vector3(0.062, -0.062, 0.02)); tag.scale.set(0.148, 0.02, 1); tag.renderOrder = 12;
     halo.raycast = tag.raycast = () => {};
@@ -845,7 +845,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(-L / 2, -bend * 1.6, 0, 0); g.quadraticCurveTo(L / 2, bend * 1.6, L, 0); g.stroke(); g.restore();
     }
     g.strokeStyle = '#ffd54a'; g.lineWidth = 6; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(cx, 62); g.lineTo(cx, H - 60); g.stroke(); g.setLineDash([]);
-    g.textAlign = 'center'; g.font = '700 30px Sarabun, sans-serif'; g.fillStyle = '#ffd54a'; g.fillText('Draw Point', cx, 44);
+    g.textAlign = 'center'; g.font = '700 30px Helvetica, Arial, "Noto Sans Thai", sans-serif'; g.fillStyle = '#ffd54a'; g.fillText('Draw Point', cx, 44);
     g.fillStyle = '#ffc27a'; g.textAlign = 'left'; g.fillText('← 2GR', 8, 44); g.fillText(t('flowNeckA'), 8, H - 22);
     g.fillStyle = '#9adfff'; g.textAlign = 'right'; g.fillText('3GR →', W - 8, 44); g.fillText(t('flowNeckB'), W - 8, H - 22);
   }

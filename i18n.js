@@ -19,6 +19,7 @@ export const STRINGS = {
     overviewRef: 'กล่องใส Heating Hood เป็นรูปทรงอ้างอิง ยังไม่มีโมเดล · ฝาของ Spinbox ปิดอยู่ ถ้าจะดู Pack ข้างใน ให้เอาเครื่องหมายหน้า ASM-07_Spinbox_Lids ออก',
     langLabel: 'ภาษา',
     // home
+    sideTab: 'แสดงหรือซ่อนแถบด้านข้าง (ลากเพื่อปรับความกว้าง)',
     homeWelcome: 'ยินดีต้อนรับสู่แผนก PFY มาดูกันว่าเส้นด้ายของเราผลิตขึ้นมาอย่างไร',
     homeTitle: 'จากเม็ด Chip จนเป็นลูกด้าย',
     homeLead: 'ดูเครื่องจักรของสายการผลิตเส้นด้ายโพลีเอสเตอร์แบบ 3 มิติ เม็ด Chip เข้าที่ด้านบน หลอมเป็น Polymer ออกมาเป็นเส้นใย เย็นตัว ถูกดึงยืด แล้วพันเป็นลูกด้ายที่ด้านล่าง',
@@ -338,6 +339,7 @@ export const STRINGS = {
     goWinding: 'See the Winding Zone joined together',
     noteMicroSuper: 'From the Micro_Super_actual file. Values not in a drawing are estimates (ASSUMED).',
     noteHeatBox: 'Built from photos and clips; there is no drawing yet. Most sizes are estimates (ASSUMED).',
+    sideTab: 'Show or hide the side panel (drag to resize)',
     homeWelcome: 'Come in and see how our yarn is made.',
     homeTitle: 'From chip to yarn package',
     homeLead: 'Explore the machines of a polyester yarn line in 3D. Chips go in at the top, melt into polymer, come out as filaments, cool, are drawn, and are wound into yarn packages at the bottom.',
@@ -508,6 +510,7 @@ export const STRINGS = {
     goWinding: 'Winding Zone をつないで見る',
     noteMicroSuper: 'Micro_Super_actual ファイルのモデルです。図面にない値は推定値 (ASSUMED) です。',
     noteHeatBox: '写真と動画から作成しました。図面はまだなく、寸法の多くは推定値 (ASSUMED) です。',
+    sideTab: 'サイドパネルの表示／非表示 (ドラッグで幅を変更)',
     homeWelcome: 'PFY 部門へようこそ。私たちの糸ができるまでをご覧ください。',
     homeTitle: 'Chip から糸のパッケージまで',
     homeLead: 'ポリエステル糸の生産ラインを 3D で見られます。上から入った Chip は溶けてポリマーになり、フィラメントとして出て冷え、延伸され、下でパッケージに巻き取られます。',
@@ -553,13 +556,19 @@ export function applyLang(code) {
   document.documentElement.lang = getLang();
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
-  document.querySelectorAll('select[data-lang-picker]').forEach(sel => {
-    sel.value = getLang();
+  document.querySelectorAll('.lang').forEach(box => {
+    [...box.children].forEach((b, i) => { const on = b.lang === getLang(); b.setAttribute('aria-pressed', on); if (on) box.style.setProperty('--i', i); });
   });
   document.dispatchEvent(new CustomEvent('langchange', { detail: getLang() }));
 }
 
-// Builds the language <select> into every element with data-lang-picker.
+// Round flags, drawn simply (24 x 24).
+const FLAG = {
+  th: '<path fill="#a51931" d="M0 0h24v24H0z"/><path fill="#f4f5f8" d="M0 4h24v16H0z"/><path fill="#2d2a4a" d="M0 8h24v8H0z"/>',
+  en: '<path fill="#012169" d="M0 0h24v24H0z"/><path stroke="#fff" stroke-width="5" d="M0 0l24 24M24 0L0 24"/><path stroke="#c8102e" stroke-width="1.8" d="M0 0l24 24M24 0L0 24"/><path stroke="#fff" stroke-width="8" d="M12 0v24M0 12h24"/><path stroke="#c8102e" stroke-width="4.6" d="M12 0v24M0 12h24"/>',
+  ja: '<path fill="#fff" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="6.4" fill="#bc002d"/><circle cx="12" cy="12" r="11.5" fill="none" stroke="#c9ced6"/>',
+};
+// Builds the language switch into every [data-lang-slot] and the machine buttons into [data-zone-nav].
 const ZONES = [['microsuper.html', 'Micro Super'], ['extruder.html', 'Extruder'], ['heatbox.html', 'Heat Box'], ['pack.html', 'Pack'], ['chimney.html', 'Chimney'], ['takeup.html', 'Take Up'], ['winder.html', 'Winder']];
 export function mountLangPicker() {
   const here = location.pathname.split('/').pop();
@@ -573,18 +582,16 @@ export function mountLangPicker() {
     }
   });
   document.querySelectorAll('[data-lang-slot]').forEach(slot => {
-    const sel = document.createElement('select');
-    sel.dataset.langPicker = '1';
-    sel.className = 'lang-picker';
-    sel.setAttribute('aria-label', t('langLabel'));
+    const box = document.createElement('div');
+    box.className = 'lang'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('langLabel'));
     for (const l of LANGS) {
-      const o = document.createElement('option');
-      o.value = l.code;
-      o.textContent = l.name;
-      sel.appendChild(o);
+      const b = document.createElement('button');
+      b.type = 'button'; b.lang = l.code; b.title = l.name; b.setAttribute('aria-label', l.name);
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${FLAG[l.code]}</svg>${l.code.toUpperCase()}`;
+      b.addEventListener('click', () => applyLang(l.code));
+      box.appendChild(b);
     }
-    sel.addEventListener('change', () => applyLang(sel.value));
-    slot.appendChild(sel);
+    slot.appendChild(box);
   });
   applyLang(getLang());
 }
