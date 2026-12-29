@@ -1,14 +1,14 @@
 // Welcome mascot: pops up, smiles, puts palms together (wai), bows, then shrinks away.
 // Original chibi girl engineer (big head, small body) with a white safety helmet. Not based on a real person or an existing character; no logo.
 // Self-contained (SVG, CSS, th/en/ja text). Use: <script type="module" src="mascot.js"></script>
-// Shows once per page load. Close: the X button or Esc. Hovering or focusing it keeps it on screen. Clicks pass through to the page beside the figure.
+// Shows once per page load. Close: the X button or Esc.. Clicks pass through to the page beside the figure.
 
 const TEXT = {
   th: { hi: 'สวัสดีค่ะ', msg: 'ยินดีต้อนรับสู่แผนก PFY', close: 'ปิด' },
   en: { hi: 'Sawasdee!', msg: 'Welcome to the PFY Department', close: 'Close' },
   ja: { hi: 'サワディー！', msg: 'PFY 部門へようこそ', close: '閉じる' },
 };
-const STAY = 6500; // ms on screen before leaving
+const STAY = 4350; // the wai and bow end at 3350 ms, then 1 second more
 
 const CSS = `
 #pfy-mascot { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; pointer-events: none; font-family: inherit; }
@@ -114,8 +114,6 @@ function show() {
   const arm = ms => { clearTimeout(timer); timer = setTimeout(leave, ms); };
   btn.addEventListener('click', leave);
   document.addEventListener('keydown', onKey); document.addEventListener('langchange', setText);
-  for (const ev of ['mouseenter', 'focusin']) box.addEventListener(ev, () => clearTimeout(timer));
-  for (const ev of ['mouseleave', 'focusout']) box.addEventListener(ev, () => arm(1500));
   document.body.append(box); setText(); arm(STAY);
 }
 setTimeout(show, 600);
