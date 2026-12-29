@@ -338,3 +338,4 @@ main.home h2, #side h2, .zone-bar h3 { color: var(--ink); }
 #tree .zone-head { color: var(--ink); }
 .pfy-band .btn:hover { color: #fff; border-color: #fff; } .pfy-band .btn.primary { color: var(--blue); } .pfy-band .btn.primary:hover { color: var(--blue); }
 footer.site { background: var(--blue-soft); border-top: 0; }
+@media (max-width: 1300px) { .hero .btn.primary { font-size: 17px; padding: 12px 20px; } }
