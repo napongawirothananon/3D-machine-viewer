@@ -595,7 +595,7 @@ export function mountLangPicker() {
     nav.closest('header').after(nav); // its own bar under the header
     ZONES.forEach(([href, name, icon], i) => {
       const on = i >= from && i <= to ? ' class="on"' : '';
-      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
+      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261229zc"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
     });
     const cur = nav.querySelector('[aria-current]');
     if (cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
