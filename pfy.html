@@ -13,22 +13,22 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<link rel="stylesheet" href="site.css?v=20261229ze">
+<link rel="stylesheet" href="site.css?v=20261229zf">
 <style>
-  .pfy-head h1 { margin: 0 0 14px; font-size: clamp(32px, 3.6vw, 58px); line-height: 1.3; }
+  .pfy-head { background: radial-gradient(90% 130% at 78% 45%, #1c6ad0 0%, #004098 46%, #002a68 100%); }
+  .pfy-head h1 { margin: 0 0 18px; font-size: clamp(38px, 4.6vw, 76px); line-height: 1.2; letter-spacing: -.01em; }
   .pfy-head p { font-size: clamp(17px, 1.15vw, 20px); margin: 0; }
-  .pfy-head .wrap { padding-block: 60px; }
+  .pfy-head .wrap { position: relative; display: flex; align-items: center; min-height: clamp(400px, 33vw, 620px); padding-block: 48px; }
+  .pfy-head .wrap > div { width: 37%; }
+  .pfy-head canvas { position: absolute; right: 0; top: 0; width: 60%; height: 100%; }
   .pfy-page main p, .pfy-page main dd { line-height: 1.75; }
   .pfy-page main > section + section { margin-top: 72px; }
-  .what { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 72px; align-items: start; }
-  .what dl { margin: 16px 0 0; }
-  .what dl > div { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--blue-line); font-size: 18px; }
-  .what dt { font-weight: 700; font-size: 21px; color: var(--blue); } .what dd { margin: 0; }
-  .fibre { margin: 0; background: var(--blue-soft); padding: 22px 26px 24px; }
-  .fibre svg { display: block; width: 100%; height: 190px; fill: none; stroke: var(--blue); stroke-width: 1.8; }
-  .fibre path { vector-effect: non-scaling-stroke; }
-  .fibre figcaption { font-size: 17px; line-height: 1.65; margin-top: 12px; }
-  .fibre b { color: var(--blue); }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 22px; background: linear-gradient(180deg, #dfe9f7, #f3f7fc 62%, #fff); }
+  .trio article { padding: 0 34px 26px; } .trio article + article { border-left: 1px solid #fff; }
+  .trio canvas { display: block; width: calc(100% + 68px); margin: 0 -34px; height: clamp(260px, 23vw, 420px); }
+  .trio h3 { margin: 0 0 6px; font-size: clamp(28px, 2.3vw, 40px); line-height: 1.25; color: var(--blue); }
+  .trio p { margin: 0; font-size: 18px; }
+  .long { margin: 6px 0 0; padding: 18px 34px; border-top: 3px solid var(--blue); background: var(--blue-soft); font-size: 18px; } .long b { color: var(--blue); }
   .steps { list-style: none; margin: 0 0 44px; padding: 0; }
   .steps li { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(260px, 24%); gap: 36px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--blue-line); }
   .steps li:first-child { padding-top: 0; }
@@ -45,9 +45,11 @@
     .steps li { grid-template-columns: 220px minmax(0, 1fr); gap: 16px 24px; } .steps dl { grid-column: 2; }
   }
   @media (max-width: 760px) {
-    .what { grid-template-columns: minmax(0, 1fr); }
-    .what dl > div { grid-template-columns: 1fr; gap: 2px; }
-    .pfy-head .wrap { padding-block: 36px 20px; }
+    .trio { grid-template-columns: minmax(0, 1fr); background: none; gap: 26px; } .trio article { padding: 0 0 6px; } .trio article + article { border: 0; }
+    .trio canvas { width: 100%; margin: 0 0 12px; height: 250px; background: linear-gradient(180deg, #dfe9f7, #f3f7fc); }
+    .long { padding: 16px 18px; }
+    .pfy-head { display: flex; flex-direction: column-reverse; } .pfy-head .wrap { min-height: 0; padding-block: 34px 6px; } .pfy-head .wrap > div { width: auto; }
+    .pfy-head canvas { position: static; width: 100%; height: 230px; }
     .steps li { grid-template-columns: minmax(0, 1fr); padding: 22px 0; } .steps dl { grid-column: auto; display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; } .steps dd { margin: 0; }
     .steps .plate { height: 210px; padding: 14px; }
     .pfy-band .btn { display: flex; margin-right: 0; }
@@ -56,33 +58,29 @@
 </head>
 <body class="home-page pfy-page">
 <header class="topbar">
-  <a class="brand" href="index.html?v=20261229ze" data-i18n="siteTitle"></a>
+  <a class="brand" href="index.html?v=20261229zf" data-i18n="siteTitle"></a>
   <span class="spacer"></span>
-  <a class="nav" href="index.html?v=20261229ze" data-i18n="navHome"></a>
+  <a class="nav" href="index.html?v=20261229zf" data-i18n="navHome"></a>
   <span data-lang-slot></span>
 </header>
 
 <div class="pfy-band pfy-head">
+  <canvas data-pfy3d="hero" aria-hidden="true"></canvas>
   <div class="wrap"><div>
     <h1 data-i18n="homePfyTitle"></h1>
     <p data-a="intro"></p>
   </div></div>
-  <svg class="fil-art" viewBox="0 0 1000 300" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 8C170 8 250 143.7 420 143.7H1000M0 20C170 20 250 144.2 420 144.2H1000M0 33C170 33 250 144.8 420 144.8H1000M0 45C170 45 250 145.3 420 145.3H1000M0 57C170 57 250 145.9 420 145.9H1000M0 70C170 70 250 146.4 420 146.4H1000M0 82C170 82 250 147.0 420 147.0H1000M0 94C170 94 250 147.5 420 147.5H1000M0 107C170 107 250 148.1 420 148.1H1000M0 119C170 119 250 148.6 420 148.6H1000M0 131C170 131 250 149.2 420 149.2H1000M0 144C170 144 250 149.7 420 149.7H1000M0 156C170 156 250 150.3 420 150.3H1000M0 169C170 169 250 150.8 420 150.8H1000M0 181C170 181 250 151.4 420 151.4H1000M0 193C170 193 250 151.9 420 151.9H1000M0 206C170 206 250 152.5 420 152.5H1000M0 218C170 218 250 153.0 420 153.0H1000M0 230C170 230 250 153.6 420 153.6H1000M0 243C170 243 250 154.1 420 154.1H1000M0 255C170 255 250 154.7 420 154.7H1000M0 267C170 267 250 155.2 420 155.2H1000M0 280C170 280 250 155.8 420 155.8H1000M0 292C170 292 250 156.3 420 156.3H1000"/></svg>
 </div>
 
 <main class="wrap home">
   <section class="what">
-    <div>
-      <h2 data-a="whatT"></h2>
-      <dl>
-        <div><dt>Polyester</dt><dd data-a="p"></dd></div>
-        <div><dt>Filament</dt><dd data-a="f"></dd></div>
-        <div><dt>Yarn</dt><dd data-a="y"></dd></div>
-      </dl>
+    <h2 data-a="whatT"></h2>
+    <div class="trio">
+      <article><canvas data-pfy3d="chips" aria-hidden="true"></canvas><h3>Polyester</h3><p data-a="p"></p></article>
+      <article><canvas data-pfy3d="filament" aria-hidden="true"></canvas><h3>Filament</h3><p data-a="f"></p></article>
+      <article><canvas data-pfy3d="yarn" aria-hidden="true"></canvas><h3>Yarn</h3><p data-a="y"></p></article>
     </div>
-    <div>
-      <figure class="fibre"><svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8C100 4 200 12 300 8S500 4 600 8M0 16C100 12 200 20 300 16S500 12 600 16M0 24C100 20 200 28 300 24S500 20 600 24M0 32C100 28 200 36 300 32S500 28 600 32M0 40C100 36 200 44 300 40S500 36 600 40M0 48C100 44 200 52 300 48S500 44 600 48M0 56C100 52 200 60 300 56S500 52 600 56"/></svg><figcaption><b data-a="longT"></b> <span data-a="longP"></span></figcaption></figure>
-    </div>
+    <p class="long"><b data-a="longT"></b> <span data-a="longP"></span></p>
   </section>
 
   <section id="application">
@@ -94,44 +92,44 @@
   <section>
     <h2 data-a="stepT"></h2>
     <p class="sub" data-a="stepP"></p>
-    <div class="zone-bar"><h3>Spinning Zone</h3><p data-a="zs"></p><a href="spinning.html?v=20261229ze" data-i18n="goSpinning"></a></div>
+    <div class="zone-bar"><h3>Spinning Zone</h3><p data-a="zs"></p><a href="spinning.html?v=20261229zf" data-i18n="goSpinning"></a></div>
     <ol class="steps">
       <li>
-        <a class="plate" href="microsuper.html?v=20261229ze" tabindex="-1" aria-hidden="true"><img src="img/microsuper.webp" width="331" height="560" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">1</span>Micro Super</h4><p data-a="s1"></p><a href="microsuper.html?v=20261229ze"><span data-a="see"></span> Micro Super</a></div>
+        <a class="plate" href="microsuper.html?v=20261229zf" tabindex="-1" aria-hidden="true"><img src="img/microsuper.webp" width="331" height="560" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">1</span>Micro Super</h4><p data-a="s1"></p><a href="microsuper.html?v=20261229zf"><span data-a="see"></span> Micro Super</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i1"></dd><dt data-a="out"></dt><dd data-a="o1"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="extruder.html?v=20261229ze" tabindex="-1" aria-hidden="true"><img src="img/extruder.webp" width="720" height="519" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">2</span>Extruder</h4><p data-a="s2"></p><a href="extruder.html?v=20261229ze"><span data-a="see"></span> Extruder</a></div>
+        <a class="plate" href="extruder.html?v=20261229zf" tabindex="-1" aria-hidden="true"><img src="img/extruder.webp" width="720" height="519" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">2</span>Extruder</h4><p data-a="s2"></p><a href="extruder.html?v=20261229zf"><span data-a="see"></span> Extruder</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i2"></dd><dt data-a="out"></dt><dd data-a="o2"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="heatbox.html?v=20261229ze" tabindex="-1" aria-hidden="true"><img src="img/heatbox.webp" width="640" height="542" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">3</span>Heat Box &amp; Spinbox</h4><p data-a="s3"></p><a href="heatbox.html?v=20261229ze"><span data-a="see"></span> Heat Box &amp; Spinbox</a></div>
+        <a class="plate" href="heatbox.html?v=20261229zf" tabindex="-1" aria-hidden="true"><img src="img/heatbox.webp" width="640" height="542" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">3</span>Heat Box &amp; Spinbox</h4><p data-a="s3"></p><a href="heatbox.html?v=20261229zf"><span data-a="see"></span> Heat Box &amp; Spinbox</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i3"></dd><dt data-a="out"></dt><dd data-a="o3"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="pack.html?v=20261229ze" tabindex="-1" aria-hidden="true"><img src="img/pack.webp" width="427" height="560" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">4</span>Pack</h4><p data-a="s4"></p><a href="pack.html?v=20261229ze"><span data-a="see"></span> Pack</a></div>
+        <a class="plate" href="pack.html?v=20261229zf" tabindex="-1" aria-hidden="true"><img src="img/pack.webp" width="427" height="560" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">4</span>Pack</h4><p data-a="s4"></p><a href="pack.html?v=20261229zf"><span data-a="see"></span> Pack</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i4"></dd><dt data-a="out"></dt><dd data-a="o4"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="chimney.html?v=20261229ze" tabindex="-1" aria-hidden="true"><img src="img/chimney.webp" width="456" height="640" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">5</span>Chimney</h4><p data-a="s5"></p><a href="chimney.html?v=20261229ze"><span data-a="see"></span> Chimney</a></div>
+        <a class="plate" href="chimney.html?v=20261229zf" tabindex="-1" aria-hidden="true"><img src="img/chimney.webp" width="456" height="640" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">5</span>Chimney</h4><p data-a="s5"></p><a href="chimney.html?v=20261229zf"><span data-a="see"></span> Chimney</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i5"></dd><dt data-a="out"></dt><dd data-a="o5"></dd></dl>
       </li>
     </ol>
-    <div class="zone-bar"><h3>Winding Zone</h3><p data-a="zw"></p><a href="winding.html?v=20261229ze" data-i18n="goWinding"></a></div>
+    <div class="zone-bar"><h3>Winding Zone</h3><p data-a="zw"></p><a href="winding.html?v=20261229zf" data-i18n="goWinding"></a></div>
     <ol class="steps" start="6">
       <li>
-        <a class="plate" href="takeup.html?v=20261229ze" tabindex="-1" aria-hidden="true"><img src="img/takeup.webp" width="900" height="809" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">6</span>Take Up</h4><p data-a="s6"></p><a href="takeup.html?v=20261229ze"><span data-a="see"></span> Take Up</a></div>
+        <a class="plate" href="takeup.html?v=20261229zf" tabindex="-1" aria-hidden="true"><img src="img/takeup.webp" width="900" height="809" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">6</span>Take Up</h4><p data-a="s6"></p><a href="takeup.html?v=20261229zf"><span data-a="see"></span> Take Up</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i6"></dd><dt data-a="out"></dt><dd data-a="o6"></dd></dl>
       </li>
       <li>
-        <a class="plate" href="winder.html?v=20261229ze" tabindex="-1" aria-hidden="true"><img src="img/winder.webp" width="900" height="812" alt="" loading="lazy"></a>
-        <div class="st-text"><h4><span class="step-no">7</span>Winder</h4><p data-a="s7"></p><a href="winder.html?v=20261229ze"><span data-a="see"></span> Winder</a></div>
+        <a class="plate" href="winder.html?v=20261229zf" tabindex="-1" aria-hidden="true"><img src="img/winder.webp" width="900" height="812" alt="" loading="lazy"></a>
+        <div class="st-text"><h4><span class="step-no">7</span>Winder</h4><p data-a="s7"></p><a href="winder.html?v=20261229zf"><span data-a="see"></span> Winder</a></div>
         <dl><dt data-a="in"></dt><dd data-a="i7"></dd><dt data-a="out"></dt><dd data-a="o7"></dd></dl>
       </li>
     </ol>
@@ -142,12 +140,13 @@
   <div class="wrap"><div>
     <h2 id="flow-title" data-a="flowT"></h2>
     <p data-a="flowP"></p></div>
-    <div class="acts"><a class="btn primary" href="overview.html?v=20261229ze&amp;flow=0" data-i18n="homeFlowBtn"></a><a class="btn" href="overview.html?v=20261229ze" data-i18n="homeOverviewBtn"></a></div>
+    <div class="acts"><a class="btn primary" href="overview.html?v=20261229zf&amp;flow=0" data-i18n="homeFlowBtn"></a><a class="btn" href="overview.html?v=20261229zf" data-i18n="homeOverviewBtn"></a></div>
   </div>
 </section>
 
 <footer class="site" data-i18n="homeFoot"></footer>
-<script type="module" src="pfy.js?v=20261229ze"></script>
-<script type="module" src="yarn3d.js?v=20261229ze"></script>
+<script type="module" src="pfy.js?v=20261229zf"></script>
+<script type="module" src="pfy3d.js?v=20261229zf"></script>
+<script type="module" src="yarn3d.js?v=20261229zf"></script>
 </body>
 </html>

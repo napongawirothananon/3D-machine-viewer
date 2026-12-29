@@ -7,11 +7,12 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261229ze';
+import { t } from './i18n.js?v=20261229zf';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
 // dur = seconds the front needs; at/dist/dir = camera for the stage
+const COPVIEW = { at: [2.0, 0.72, 1.26], dist: 1.4, dir: [0.86, 0.24, 0.5] };              // the right head, from the operator's side
 const STAGES = [
   { key: 'flowChip', dur: 8, at: [-0.558, 8.0, -1.95], dist: 3.6 },
   // Screw zones as named by the plant, at the four heaters of the Extruder model
@@ -51,13 +52,17 @@ const STAGES = [
   { key: 'flowTension', dur: 13, at: [1.29, 0.285, 1.447], dist: 0.46, dir: [0.6, 0.3, 0.74] },
   { key: 'flowTraverse', dur: 18, at: [1.25, 0.83, 1.4476], dist: 0.72, dir: [0.6, 0.8, 0.04] },
   { key: 'flowWinder', dur: 24, at: [1.65, 0.75, 1.17], dist: 2.7, dir: [-0.45, 0.3, 0.85] },
-  { key: 'flowDoff', dur: 17, at: [1.65, 1.0, 1.55], dist: 2.6, dir: [0.42, 0.3, 0.86] },
+  { key: 'flowDoffDown', dur: 4, ...COPVIEW, go: true },
+  { key: 'flowDoffShift', dur: 4.5, ...COPVIEW, go: true },
+  { key: 'flowDoffTurn', dur: 8, ...COPVIEW, at: [2.0, 0.84, 1.3], dist: 1.75, go: true },
+  { key: 'flowDoffUp', dur: 7, ...COPVIEW, go: true },
+  { key: 'flowDoffPush', dur: 6.5, at: [1.65, 1.0, 1.55], dist: 2.6, dir: [0.42, 0.3, 0.86], go: true },
 ];
 let sum = 0;
 for (const s of STAGES) { s.start = sum; sum += s.dur; }
 const at = key => STAGES.findIndex(s => s.key === key);
-const WIND = { start: STAGES[at('flowTraverse')].start, dur: STAGES[at('flowTraverse')].dur + STAGES[at('flowWinder')].dur }, DOFF = STAGES[at('flowDoff')];
-const NEW_WIND = 9;                                    // second of the cop change at which the new paper tube starts winding
+const WIND = { start: STAGES[at('flowTraverse')].start, dur: STAGES[at('flowTraverse')].dur + STAGES[at('flowWinder')].dur }, DOFF = { start: STAGES[at('flowDoffDown')].start, dur: STAGES.filter(s => s.key.startsWith('flowDoff')).reduce((a, s) => a + s.dur, 0) };
+const NEW_WIND = 20.6;                                 // second of the cop change at which the yarn is cut and the new paper tube starts winding
 const R0 = 0.0455, R1 = 0.111, BAIL = 0.0305;           // new and full package radius, Roller Bail radius (Winder file)
 const CHIP = new THREE.Color(0xffffff), MELT = new THREE.Color(0xff9a1f), YARN = new THREE.Color(0xf4f8ff);
 const v3 = a => new THREE.Vector3(...a);
@@ -585,6 +590,10 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     o.scale.set(h * 7, h, 1); o.position.set(...p); o.renderOrder = 11; o.raycast = () => {}; group.add(o); return o;
   };
   const partTags = { flowSlit: [label('Slit Guide', [1.225, 1.68, 1.33], 0.017, '#0b6fae'), label('Keba', [1.262, 1.555, 1.36], 0.014, '#b4501e')], flowSep: [label('Separate Bar', [0.905, 1.625, 1.285], 0.013, '#0b6fae')], flowTension: [label('Tension Detector', [1.25, 0.345, 1.447], 0.016, '#0b6fae'), label('Guide Roller', [1.26, 0.125, 1.447], 0.014, '#5d6b7d')] };
+  const doffTags = { down: label('TR Box ▼', [2.16, 0.6, 1.34], 0.044, '#0b6fae'), up: label('TR Box ▲', [2.16, 0.6, 1.34], 0.044, '#0b6fae'), shift: label('Yarn Shift Guide', [2.1, 0.6, 1.2], 0.042, '#16834b'), cut: label('Cutter', [2.13, 1.05, 1.2], 0.044, '#c0392b'), turret: label('Turret', [2.0, 1.36, 1.3], 0.05, '#0b6fae'), push: label('Pusher', [1.62, 1.4, 1.6], 0.07, '#c8650a') };
+  const doffYarn = lineMat({ color: 0xffe25a, linewidth: 4 }); // the yarn stands out while the cop changes
+  const spark = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(128, 128, (g, w) => { g.strokeStyle = '#ffd54a'; g.lineWidth = 9; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 26, w / 2 + Math.sin(a) * 26); g.lineTo(w / 2 + Math.cos(a) * 56, w / 2 + Math.sin(a) * 56); g.stroke(); } }) }));
+  spark.position.set(2.0, 1.06, 1.2); spark.renderOrder = 12; spark.raycast = () => {}; group.add(spark);
   const HAIR = 15, HSEG = 5, fluffMat = lineMat({ linewidth: 2, color: 0xffd9a8 });
   const fluff = fatLine(new Array(4 * HAIR * HSEG * 6).fill(0), Array.from({ length: 4 * HAIR * HSEG * 2 }, () => 0), fluffMat); group.add(fluff);
   const slitZ = yarns.map(y => y.path.p.reduce((a, p) => (Math.abs(p.x - 1.218) < 0.002 && Math.abs(p.y - 1.581) < 0.002 ? p.z : a), 1.31));
@@ -760,7 +769,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + 128, h); g.moveTo(i * 32, 0); g.lineTo(i * 32 - 128, h); g.stroke(); }
   });
   packTex.repeat.set(2, 2);
-  const RUN = 12;
+  const RUN = 42;
   const packs = D.winder.map((w, i) => {
     const holder = new THREE.Group();
     holder.position.set(w.spin[0], w.spin[1], w.z);
@@ -781,6 +790,8 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const piv = D.pivot[w.head];
     return { w, holder, cop, paper, bail, run, i, next, cop2, piv };
   });
+
+  const tails = D.winder.map(() => { const n = D.change.tail[0].length / 3 - 1, l = fatLine(new Array(n * 6).fill(0), new Array(n * 2).fill(0), yarnMat); l.raycast = () => {}; l.visible = false; group.add(l); return l; });
 
   // The TR Boxes of the Winder: they sink while the package grows, so the Roller Bail keeps touching it.
   const trBox = { L: [], R: [] };
@@ -828,6 +839,33 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const SWING = [[0, 0], [6, 0.05], [12, 0.367], [18, 0.506], [24, 0.332], [30, 0], [48, 0], [54, 0.122], [60, 0.367], [66, 0], [106, 0]]; // frames after 1096, rad
   const swingAt = fr => { for (let i = 1; i < SWING.length; i++) if (fr <= SWING[i][0]) { const [a, x] = SWING[i - 1], [b, y] = SWING[i]; return x + (y - x) * (fr - a) / (b - a); } return 0; };
 
+  // Yarn Shift Guide, Yarn Change Arm and Wave Guide Cover ride on the TR Box; strokes and pivot from the Winder file.
+  const COPS = D.change, riders = [], SHIFT = 0.264, COVER = 0.025;
+  {
+    const root = scene.getObjectByName('winder'), inBox = new Set([...D.trNodes, ...D.trNodesL]);
+    root?.updateWorldMatrix(true, true);
+    for (const h of ['L', 'R']) for (const kind of ['shift', 'swing', 'cover']) {
+      const set = new Set(COPS.nodes[h][kind]);
+      root?.traverse(o => {
+        if (!set.has(o.name)) return;
+        let ride = true;
+        for (let p = o.parent; p; p = p.parent) { if (set.has(p.name)) return; if (inBox.has(p.name)) ride = false; } // follows its parent
+        riders.push({ o, h, kind, ride, px: D.pivot[h][0] + 0.054, py: D.pivot[h][1] - 0.3687, pos: o.position.clone(), quat: o.quaternion.clone(), pw: o.parent.matrixWorld.clone(), pi: o.parent.matrixWorld.clone().invert() });
+      });
+    }
+  }
+  function setRiders(dy, shift, swing, cover) {
+    for (const m of riders) {
+      mW.makeTranslation(m.px + (m.kind === 'cover' ? cover * COVER : 0), m.py + (m.ride ? dy : 0), m.kind === 'shift' ? -shift * SHIFT : 0).multiply(mT.makeRotationZ(m.kind === 'swing' ? swing * Math.PI / 2 : 0)).multiply(mT.makeTranslation(-m.px, -m.py, 0));
+      mW.premultiply(m.pi).multiply(m.pw).decompose(pT, qT, sT);
+      m.o.position.copy(m.pos).applyMatrix4(mW); m.o.quaternion.copy(m.quat).premultiply(qT);
+    }
+  }
+  const TURN = [0, 0, 3.7, 12.3, 21.3, 30.2, 39.1, 47.9, 56.6, 65.3, 73.9, 82.4, 90.8, 99, 107.2, 115.1, 122.9, 130.4, 137.7, 144.8, 151.5, 158, 164.2, 170, 174.9, 178.4, 180]; // degrees, every 4 frames from 1096
+  const turnAt = f => { const u = Math.max(0, Math.min(TURN.length - 1.001, (f - 1096) / 4)), i = Math.floor(u); return (TURN[i] + (TURN[i + 1] - TURN[i]) * (u - i)) * Math.PI / 180; };
+  // the yarn of the file at frame f: points from the Turret axis, z from the middle of the package
+  const pathAt = (F, P, f) => { let i = 1; while (i < F.length - 1 && F[i] < f) i++; const u = clamp01((f - F[i - 1]) / (F[i] - F[i - 1])), a = P[i - 1], b = P[i], out = []; for (let j = 0; j < a.length; j += 3) out.push([0, 1, 2].map(k => (a[j + k] + (b[j + k] - a[j + k]) * u) / 1000)); return out; };
+
   const setBox = (k, dy) => { for (const n of trBox[k]) n.o.position.copy(n.home).addScaledVector(n.up, dy); };
 
   // ---- see-through machines and dark room while the flow runs ----
@@ -872,14 +910,16 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   }
 
   // parts of the stage on show stand out from the see-through machines
-  const FOCUS = { flowSlit: /^SlitGuide_/, flowSep: /^SeparateBar_/, flowIGR: /^IGR_(Roll|Front_Flared|Rear_Guard|Shaft|Motor$)/, flowTension: /^(Tension_Detector_|Guide_Roller_(Front|Rear)_)/, flowGather: /^GatheringGuide_/, flowGGR: /^GGR_[a-d]_(Roll|Round|Motor_Front)/, flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowTraverse: /^(Hanetora_(Blade|Ceramic|Disc)_(Upper|Lower)|Wave_Guide_Curve)/, flowDoff: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
+  const BOX = 'MPT_Body_|MPT_Top_Cover|MPT_Side_Cover|Roller_Bail_(Bracket|Foot|Cover)_', GUIDE = 'Yarn_Shift_Guide\\d|Shift_(Guide_Pipe|Slider|Cylinder_Rod)', ARM = 'Yarn_Change_(Arm|Bar|Clamp)|Threading_Guide\\d_|Swing_Arm_Hub';
+  const FOCUS = { flowSlit: /^SlitGuide_/, flowSep: /^SeparateBar_/, flowIGR: /^IGR_(Roll|Front_Flared|Rear_Guard|Shaft|Motor$)/, flowTension: /^(Tension_Detector_|Guide_Roller_(Front|Rear)_)/, flowGather: /^GatheringGuide_/, flowGGR: /^GGR_[a-d]_(Roll|Round|Motor_Front)/, flowOil: /^(OilTray_|GatheringGuide_|OilingRoll_\d_Housing)/, flowAG1: /^AirGuide1_/, flowAG2: /^AirGuide2_/, flowAG3: /^AirGuide3_(?!Sol_|Box$|Mount_Angle)/, flowInterlace: /^Interlace_(?!Door|Hinge|Support|Panel)/, flowTraverse: /^(Hanetora_(Blade|Ceramic|Disc)_(Upper|Lower)|Wave_Guide_Curve)/, flowDoffDown: new RegExp(`^(${BOX})`), flowDoffShift: new RegExp(`^(${GUIDE})`), flowDoffTurn: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$|Yarn_Shift_Guide\d)/, flowDoffUp: new RegExp(`^(${BOX}|${ARM})`), flowDoffPush: /^(Pusher_|Spindle_Drum|Turret_Ring_\w$)/ };
   const focusMat = new THREE.MeshLambertMaterial({ color: 0xb9c9e0, transparent: true, opacity: 0.32, depthWrite: false });
   const pushMat = new THREE.MeshLambertMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.95 });
   const solid = c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, toneMapped: false });
   const heatMats = HEAT.map(solid), lowMat = solid(0xff8a1f), upMat = solid(0x38a8f0);
   const ofrMat = solid(0xdfe8f5);
   const partMat = solid(0x6f9fd8), touchMat = solid(0xf6f1e4); partMat.transparent = true; partMat.opacity = 0.62; partMat.depthWrite = false; // touchMat: the pieces the yarn touches
-  const focusOf = n => /^(SlitGuide_Slit_Blades|SeparateBar_Pins_x5|IGR_Roll|Tension_Detector_(Ceramic|Slit)|Guide_Roller_(Front|Rear)_)/.test(n) ? touchMat : /^(SlitGuide|SeparateBar|IGR|Tension_Detector|Guide_Roller)_/.test(n) ? partMat : n.startsWith('Pusher_') ? pushMat : /^Hanetora_(Blade|Ceramic)_Lower/.test(n) ? lowMat : /^Hanetora_(Blade|Ceramic)_Upper/.test(n) ? upMat : focusMat;
+  const shiftMat = solid(0x35d07f), armMat = solid(0xff5a4d), boxMat = new THREE.MeshLambertMaterial({ color: 0x4aa3ff, emissive: 0x1d5fae, transparent: true, opacity: 0.4, depthWrite: false });
+  const focusOf = n => /^(MPT_|Roller_Bail_)/.test(n) ? boxMat : /^(Yarn_Shift_Guide|Shift_)/.test(n) ? shiftMat : /^(Yarn_Change_|Threading_Guide|Swing_Arm)/.test(n) ? armMat : /^(SlitGuide_Slit_Blades|SeparateBar_Pins_x5|IGR_Roll|Tension_Detector_(Ceramic|Slit)|Guide_Roller_(Front|Rear)_)/.test(n) ? touchMat : /^(SlitGuide|SeparateBar|IGR|Tension_Detector|Guide_Roller)_/.test(n) ? partMat : n.startsWith('Pusher_') ? pushMat : /^Hanetora_(Blade|Ceramic)_Lower/.test(n) ? lowMat : /^Hanetora_(Blade|Ceramic)_Upper/.test(n) ? upMat : focusMat;
   let focusNow = null;
   function setFocus(key) {
     if (key === focusNow || !ghosts) return;
@@ -903,7 +943,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const chips = STAGES.map((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.addEventListener('click', () => { if (!running) start(); if (time < s.start) time = s.start; follow = true; view = i; hold = true; });
+    b.addEventListener('click', () => { if (!running) start(); if (time < s.start) time = s.start; follow = true; view = i; hold = !s.go; }); // the steps of the cop change run on one after another
     list.appendChild(b);
     return b;
   });
@@ -986,7 +1026,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     running = false; follow = false;
     group.visible = false; focusNow = null; setGhost(false);
     tags?.forEach(([o, v]) => { o.visible = v; }); tags = null;
-    setBox('L', 0); setBox('R', 0); setTurret(0, 0, 0); setBlades(0, 0, 0);
+    setBox('L', 0); setBox('R', 0); setRiders(0, 0, 0, 0); setTurret(0, 0, 0); setBlades(0, 0, 0);
     camera.clearViewOffset();
     bar.classList.remove('on'); bar.parentElement.classList.remove('flowing'); chips.forEach(b => b.removeAttribute('aria-current'));
     text();
@@ -1111,15 +1151,19 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     if (w > first) w = (w - first) % (first - (DOFF.dur - NEW_WIND)) + (DOFF.dur - NEW_WIND); // later rounds go on from the package started in the cop change
     const p = on ? clamp01(w / WIND.dur) : 0, c = Math.max(0, w - WIND.dur); // c = seconds into the cop change
     const size = q => Math.sqrt(R0 * R0 + (R1 * R1 - R0 * R0) * q);
-    const R = size(p), changing = on && c > 0, caught = c > NEW_WIND, cut = c > NEW_WIND + 1;
-    const half = ease((c - 1.5) / 6), th = half * Math.PI, frame106 = half * 100;
-    const push = c < 11 ? 0 : c < 13.5 ? ease((c - 11) / 2.5) : c < 14 ? 1 : 1 - ease((c - 14) / 2);
-    const out = c < 11 ? 0 : ease((c - 11) / 2.5) * 0.707;
+    const R = size(p), changing = on && c > 0, caught = c >= NEW_WIND, cut = caught;
+    // cop change, step by step: TR Box down, Yarn Shift Guide drags the yarn, Turret turns, TR Box up with the cut, Pusher
+    const drop = ease((c - 0.8) / 2.4), drag = c < NEW_WIND + 0.7 ? ease((c - 5) / 2.6) : 1 - ease((c - NEW_WIND - 0.7) / 1.2);
+    const turnF = 1093 + 108 * clamp01((c - 8.9) / 6.9), rise = ease((c - 17) / 2.2), arm = c < NEW_WIND + 1.6 ? ease((c - 19.2) / 1.3) : 1 - ease((c - NEW_WIND - 1.6) / 1);
+    const open = changing ? ease((c - 4.3) / 0.6) * (1 - ease((c - NEW_WIND) / 0.6)) : 0;
+    const th = changing ? turnAt(turnF) : 0, half = th / Math.PI, push0 = DOFF.dur - 5.9;
+    const push = c < push0 ? 0 : c < push0 + 2.5 ? ease((c - push0) / 2.5) : c < push0 + 3 ? 1 : 1 - ease((c - push0 - 3) / 2);
+    const out = c < push0 ? 0 : ease((c - push0) / 2.5) * 0.707;
     const R2 = caught ? size((c - NEW_WIND) / WIND.dur) : R0;
-    setTurret(th, changing ? swingAt(frame106) : 0, push * 0.726);
-    // TR Box: goes down with the package, clears the turning Turret, then comes up to the new paper tube
-    const home = D.winder[0].bail[1], full = D.winder[0].spin[1] - R1 - BAIL, low = home - 0.1236;
-    const bailY = !changing ? D.winder[0].spin[1] - R - BAIL : c < 1.5 ? full + (low - full) * ease(c / 1.5) : c < 8 ? low : low + (D.winder[0].spin[1] - R2 - BAIL - low) * ease((c - 7.6) / 1.2);
+    setTurret(th, changing ? swingAt(turnF - 1096) : 0, push * 0.726);
+    // TR Box: goes down from the full package, clears the turning Turret, then comes up to the new paper tube
+    const home = D.winder[0].bail[1], full = D.winder[0].spin[1] - R1 - BAIL, low = home;
+    const bailY = !changing ? D.winder[0].spin[1] - R - BAIL : c < 16 ? full + (low - full) * drop : low + (D.winder[0].spin[1] - R2 - BAIL - low) * rise;
     const slow = shown === 'flowTraverse';                             // blades turn slowly here and the package is left out, so they can be seen
     if (on && (!changing || caught)) traPhase += dt * (slow ? 0.16 : 0.45);
     for (const k of packs) {
@@ -1145,14 +1189,22 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
         const b = hd.line.geometry.attributes.instanceStart.data, m = [k.w.trav, by - 0.043, z];
         b.array.set([e.x, e.y, e.z, ...m, ...m, k.w.trav, by + 0.1, zp]); b.needsUpdate = true; hd.dot.position.set(...m);
       }
-      q.push([e.x, e.y, e.z], [k.w.trav, by - 0.043, z]);
+      const dg2 = changing && caught ? drag : 0; // the yarn slides back to the traverse
+      q.push([e.x, e.y, e.z], [k.w.trav, by - 0.043, z + (k.w.z - 0.146 - z) * dg2]);
+      if (dg2) q.splice(1, 0, [k.w.trav, by - 0.2, k.w.z - 0.178 * dg2]);
+      const tail = tails[k.i]; tail.visible = changing && cut && c < NEW_WIND + 1.2;
+      if (tail.visible) { // the cut end runs back to the full package
+        const P = pathAt(COPS.tf, COPS.tail, 1249 + 12 * (c - NEW_WIND) / 1.2), b = tail.geometry.attributes.instanceStart.data;
+        for (let j = 0; j < P.length - 1; j++) for (const e of [0, 1]) b.array.set([k.piv[0] + P[j + e][0], k.piv[1] + P[j + e][1], k.w.z + P[j + e][2]], j * 6 + e * 3);
+        b.needsUpdate = true;
+      }
       if (changing && !cut) {
-        // the yarn still runs to the full package; once the Turret has turned it lies against the new paper tube
-        q.push([k.w.trav, by, z]);
-        if (half > 0.8) q.push([nx + R0 + 0.002, ny, z]);
-        q.push([fx + R + 0.002, fy, z]);
+        const f = c < 8.9 ? 1066 + 27 * drop : c < 16.5 ? Math.max(1093, turnF) : arm > 0 ? 1235 + 8 * arm : 1201 + 25 * rise;
+        q.length = 1;
+        const side = c < 8.9 ? Math.max(0, drag * 1.483 - 0.483) : 1; // the guide meets the yarn after a third of its way
+        for (const [x, y, z2] of pathAt(COPS.f, COPS.run, f)) q.push([k.piv[0] + x, k.piv[1] + y, k.w.z + z2 * side]);
         while (q.length <= RUN) q.push(q[q.length - 1]);
-      } else for (let j = 0; j < RUN - 1; j++) { const g = j / (RUN - 2) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), zp]); }
+      } else for (let j = 0, m = RUN + 1 - q.length; j < m; j++) { const g = j / (m - 1) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), zp]); }
       for (let j = 0; j < RUN; j++) { a.set(q[j], j * 6); a.set(q[j + 1], j * 6 + 3); }
       k.run.geometry.attributes.instanceStart.data.needsUpdate = true;
       const dd = k.run.geometry.attributes.instanceDistanceStart.data; // dashes run on from the yarn before the guide
@@ -1162,6 +1214,13 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
     setBox('L', bailY - home - D.trPose.L);
     setBox('R', bailY - home - D.trPose.R);
+    setRiders(bailY - home, changing ? drag : 0, changing ? arm : 0, open);
+    const step = shown.startsWith('flowDoff') && changing;
+    doffTags.down.visible = step && shown === 'flowDoffDown'; doffTags.up.visible = step && shown === 'flowDoffUp'; doffTags.down.position.y = doffTags.up.position.y = bailY - 0.14;
+    for (const k of packs) { k.run.material = step ? doffYarn : yarnMat; tails[k.i].material = doffYarn; }
+    doffTags.shift.visible = step && shown === 'flowDoffShift'; doffTags.shift.position.set(2.1, bailY - 0.27, 1.27 - drag * SHIFT * 0.6);
+    doffTags.cut.visible = step && shown === 'flowDoffUp' && arm > 0.2 && c < NEW_WIND + 2; doffTags.turret.visible = step && shown === 'flowDoffTurn'; doffTags.push.visible = step && shown === 'flowDoffPush' && c > push0 - 0.5;
+    spark.visible = step && c > NEW_WIND - 0.15 && c < NEW_WIND + 0.7; if (spark.visible) spark.scale.setScalar(0.05 + 0.09 * clamp01((c - NEW_WIND + 0.15) / 0.5));
     setBlades(traPhase, bailY - home - D.trPose.L, bailY - home - D.trPose.R);
     renderer.getSize(tmp);
     for (const m of lineMats) m.resolution.set(tmp.x, tmp.y);

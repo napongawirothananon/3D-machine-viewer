@@ -211,7 +211,7 @@ function tubeCanvas() {
 }
 
 async function start3d(root, items) {
-  const [THREE, { makeUses }] = await Promise.all([import('three'), import('./uses3d.js?v=20261229ze')]);
+  const [THREE, { makeUses }] = await Promise.all([import('three'), import('./uses3d.js?v=20261229zf')]);
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.toneMapping = THREE.LinearToneMapping; // keeps the dyed colours true
