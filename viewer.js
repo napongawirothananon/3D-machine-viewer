@@ -78,6 +78,7 @@ function setComponentVisible(id, visible) {
   if (!c) return;
   c.hidden = !visible;
   for (const n of c.nodes) n.visible = visible && !hiddenParts.has(n);
+  updateLabels();
   renderTree();
 }
 
@@ -123,14 +124,30 @@ function componentIdOf(obj) {
   return null;
 }
 
+// Heading with a checkbox that shows or hides whole machines at once.
+function groupRow(cls, text, machines) {
+  const comps = [...components.values()].filter(c => machines.some(m => m.key === c.machine));
+  const row = document.createElement('label');
+  row.className = cls + ' group';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = comps.some(c => !c.hidden);
+  cb.indeterminate = cb.checked && comps.some(c => c.hidden);
+  cb.addEventListener('change', () => { for (const c of comps) setComponentVisible(c.id, cb.checked); });
+  row.append(cb, text);
+  return row;
+}
+
 // ---- side tree -------------------------------------------------------------
 function renderTree() {
   treeEl.innerHTML = '';
+  let zone = null;
   for (const m of MACHINES) {
-    const h = document.createElement('div');
-    h.className = 'machine';
-    h.textContent = m.label;
-    treeEl.appendChild(h);
+    if (m.zone && m.zone !== zone) {
+      zone = m.zone;
+      treeEl.appendChild(groupRow('zone-head', t(zone), MACHINES.filter(x => x.zone === zone)));
+    }
+    treeEl.appendChild(MACHINES.length > 1 ? groupRow('machine', m.label, [m]) : Object.assign(document.createElement('div'), { className: 'machine', textContent: m.label }));
     const list = [...components.values()]
       .filter(c => c.machine === m.key)
       .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
@@ -293,6 +310,39 @@ document.addEventListener('langchange', () => {
 const loader = new GLTFLoader();
 const sceneBox = new THREE.Box3();
 
+// Name tags in the scene (overview and Spinning Zone). Hidden together with their machine.
+const labels = [];
+function addLabel(m, pos) {
+  const cv = document.createElement('canvas');
+  let g = cv.getContext('2d');
+  const font = '700 44px Sarabun, sans-serif';
+  g.font = font;
+  cv.width = Math.ceil(g.measureText(m.tag).width) + 48;
+  cv.height = 72;
+  g = cv.getContext('2d');
+  g.fillStyle = '#0B3D7A';
+  g.beginPath(); g.roundRect(0, 0, cv.width, cv.height, 14); g.fill();
+  g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'middle';
+  g.fillText(m.tag, 24, 38);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, sizeAttenuation: false }));
+  const hgt = 0.032;
+  s.scale.set(hgt * cv.width / cv.height, hgt, 1);
+  s.center.set(0.5, 0);
+  s.position.copy(pos);
+  s.renderOrder = 10;
+  s.userData.noPick = true;
+  s.raycast = () => {};
+  scene.add(s);
+  labels.push({ key: m.key, sprite: s });
+}
+let labelsOn = true;
+function updateLabels() {
+  for (const l of labels) l.sprite.visible = labelsOn && [...components.values()].some(c => c.machine === l.key && !c.hidden);
+}
+document.getElementById('btnLabels')?.addEventListener('click', () => { labelsOn = !labelsOn; updateLabels(); });
+
 async function loadModel(m) {
   statusEl.textContent = `${t('loading')} ${m.label}...`;
   // m.url may list several files separated by "|" (Winder is split into common + L + R parts); they merge into one machine.
@@ -310,6 +360,12 @@ async function loadModel(m) {
   root.position.set(...(m.offset || [0, 0, 0]));
   root.rotation.y = m.rotY || 0; // optional turn about the vertical axis (overview only)
   scene.add(root);
+
+  if (m.tag) {
+    const box = new THREE.Box3().setFromObject(root);
+    const c = box.getCenter(new THREE.Vector3());
+    addLabel(m, m.tagAt ? new THREE.Vector3(...m.tagAt) : new THREE.Vector3(c.x, box.max.y + 0.12, c.z));
+  }
 
   root.traverse(obj => {
     const comp = obj.userData && obj.userData.component;
@@ -360,6 +416,12 @@ async function loadModel(m) {
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
       const dist = (Math.max(size.y, size.x * 0.5) / 2) / Math.tan(fovRad / 2) * 1.1 + size.z;
       camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.02, dist));
+    } else if (body.dataset.view === 'iso') {
+      // Multi-machine pages: from the front left, slightly above, whole stack in view
+      const fov = THREE.MathUtils.degToRad(camera.fov);
+      const need = Math.max(size.y, Math.hypot(size.x, size.z) * 0.9 / Math.min(camera.aspect, 1.6));
+      const dist = need / 2 / Math.tan(fov / 2) * 1.15 + Math.hypot(size.x, size.z) * 0.25;
+      camera.position.copy(center).add(new THREE.Vector3(-0.72, 0.28, 0.64).normalize().multiplyScalar(dist));
     } else {
       camera.position.copy(center).add(new THREE.Vector3(radius, radius * 0.6, radius * 1.2));
     }

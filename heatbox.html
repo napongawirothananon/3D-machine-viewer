@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heat Box &amp; Spinbox · 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-machine="heatbox" data-model="models/heatbox.glb" data-label="Heat Box &amp; Spinbox" data-fit="1.4">
+<header class="topbar">
+  <a class="brand" href="index.html" data-i18n="siteTitle"></a>
+  <span class="page">Heat Box &amp; Spinbox</span>
+  <span class="spacer"></span>
+  <nav class="zone-nav" aria-label="Zones" data-zone-nav></nav>
+  <a class="nav" href="index.html" data-i18n="navHome"></a>
+  <span data-lang-slot></span>
+</header>
+
+<div class="machine-page">
+  <div id="view">
+    <div id="status">...</div>
+    <div id="hint" data-i18n="hintMouse"></div>
+  </div>
+  <aside id="side">
+    <div class="row">
+      <button class="btn" id="btnShowAll" data-i18n="showAll"></button>
+      <button class="btn" id="btnResetView" data-i18n="resetView"></button>
+    </div>
+    <h2 data-i18n="partsTitle"></h2>
+    <div id="tree"></div>
+    <h2 data-i18n="selectedHeading"></h2>
+    <div class="note" id="info" data-i18n="selectHint"></div>
+    <div class="note" data-i18n="noteHeatBox"></div>
+  </aside>
+</div>
+<div id="menu"></div>
+
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

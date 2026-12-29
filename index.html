@@ -11,7 +11,12 @@
 <link rel="stylesheet" href="site.css">
 <style>
   /* Home: zone flow (production line order, follows the yarn path) */
-  .zone-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch; max-width: 1200px; margin: 0 auto; }
+  .line { display: grid; grid-template-columns: 1fr 2.4fr 1fr; gap: 16px; align-items: stretch; }
+  .side { display: grid; gap: 12px; }
+  .spin { background: #E6EEF8; border-radius: 12px; padding: 16px; margin: 0 !important; display: flex; flex-direction: column; gap: 12px; }
+  .spin h3 { margin: 0; color: #0B3D7A; font-size: 20px; }
+  .spin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+  .hero p { max-width: 70ch; margin-inline: 0; }
   .zone { min-height: 44px; display: flex; flex-direction: column; gap: 8px; background: #fff; color: #0B3D7A; border: 2px solid #0B3D7A; border-radius: 12px; padding: 18px; text-decoration: none; box-sizing: border-box; }
   .zone:hover, .zone:focus-visible { background: #E6EEF8; outline: none; box-shadow: 0 0 0 3px #9bb8dc; }
   .zone .zone-no { font-size: 13px; font-weight: 700; color: #4a6a94; }
@@ -19,7 +24,7 @@
   .zone .zone-desc { font-size: 14px; line-height: 1.5; color: #334155; }
   .zone-arrow { display: none; }
   @media (max-width: 760px) {
-    .zone-flow { grid-template-columns: minmax(0, 1fr); }
+    .line, .spin-grid { grid-template-columns: minmax(0, 1fr); }
     .zone-arrow { display: block; text-align: center; font-size: 22px; line-height: 1; color: #0B3D7A; }
   }
   .home-second { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0 8px; }
@@ -35,49 +40,64 @@
 
 <div class="hero">
   <h1 data-i18n="siteTitle"></h1>
-  <p data-i18n="homeIntro"></p>
+  <p data-i18n="homeFlow"></p>
 </div>
 
 <main class="home">
   <section id="zones" aria-labelledby="zones-title">
     <h2 id="zones-title" data-i18n="zoneFlowLabel"></h2>
-    <nav class="zone-flow" aria-labelledby="zones-title">
-      <a class="zone" href="extruder.html">
+    <div class="line">
+      <div class="side">
+      <a class="zone" href="microsuper.html">
         <span class="zone-no">1</span>
+        <span class="zone-name">Micro Super</span>
+        <span class="zone-desc" data-i18n="zoneMicroDesc"></span>
+      </a>
+      </div>
+      <section class="spin" aria-labelledby="spin-title">
+        <h3 id="spin-title">Spinning Zone</h3>
+        <div class="spin-grid">
+      <a class="zone" href="extruder.html">
+        <span class="zone-no">2</span>
         <span class="zone-name">Extruder</span>
         <span class="zone-desc" data-i18n="zoneExtruderDesc"></span>
       </a>
-      <span class="zone-arrow" aria-hidden="true">→</span>
+      <a class="zone" href="heatbox.html">
+        <span class="zone-no">3</span>
+        <span class="zone-name">Heat Box &amp; Spinbox</span>
+        <span class="zone-desc" data-i18n="zoneHeatDesc"></span>
+      </a>
       <a class="zone" href="pack.html">
-        <span class="zone-no">2</span>
+        <span class="zone-no">4</span>
         <span class="zone-name">Pack</span>
         <span class="zone-desc" data-i18n="zonePackDesc"></span>
       </a>
-      <span class="zone-arrow" aria-hidden="true">→</span>
       <a class="zone" href="chimney.html">
-        <span class="zone-no">3</span>
+        <span class="zone-no">5</span>
         <span class="zone-name">Chimney</span>
         <span class="zone-desc" data-i18n="zoneChimneyDesc"></span>
       </a>
-      <span class="zone-arrow" aria-hidden="true">→</span>
+        </div>
+        <a class="btn" href="spinning.html" data-i18n="goSpinning"></a>
+      </section>
+      <div class="side">
       <a class="zone" href="takeup.html">
-        <span class="zone-no">4</span>
+        <span class="zone-no">6</span>
         <span class="zone-name">Take Up</span>
         <span class="zone-desc" data-i18n="zoneTakeUpDesc"></span>
       </a>
-      <span class="zone-arrow" aria-hidden="true">→</span>
       <a class="zone" href="winder.html">
-        <span class="zone-no">5</span>
+        <span class="zone-no">7</span>
         <span class="zone-name">Winder</span>
         <span class="zone-desc" data-i18n="zoneWinderDesc"></span>
       </a>
-    </nav>
+      </div>
+    </div>
   </section>
 
   <div class="home-second">
     <a class="btn" href="overview.html" data-i18n="goOverview"></a>
   </div>
-  <p class="home-soon">Micro Super · <span data-i18n="soonLabel"></span></p>
 
   
 </main>

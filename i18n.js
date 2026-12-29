@@ -13,10 +13,10 @@ export const STRINGS = {
     siteTitle: 'ห้องดูเครื่องจักร 3D',
     navHome: 'หน้าแรก',
     goOverview: 'ภาพรวม',
-    overviewTitle: 'ภาพรวมไลน์ผลิต: Extruder → Chimney → Take Up → Winder',
+    overviewTitle: 'ภาพรวม: Chip → Micro Super → Spinning Zone → Take Up → Winder',
     overviewNote: 'ตำแหน่ง Winder ในช่อง Winder Bay เป็นค่าประมาณ (ASSUMED) จากไฟล์ Take_Up_with_Winder ยังไม่ได้วัดจริง',
-    overviewLayout: 'ตำแหน่งและระยะระหว่างเครื่องเป็นค่าประมาณ (ASSUMED) รอแบบ EFD มาปรับจริง ยังไม่มีท่อ พื้น หรือเส้นด้ายที่เพิ่มขึ้นมาเอง',
-    overviewRef: 'Spinbox และ Metering Pump เป็นรูปทรงอ้างอิง (Reference) ไม่ใช่โมเดลจริง ขนาดและตำแหน่งเป็นค่าประมาณ (ASSUMED)',
+    overviewLayout: 'ความสูงของแต่ละชั้นและระยะระหว่างเครื่องเป็นค่าประมาณ (ASSUMED) ส่วน Extruder, Heat Box, Spinbox และ Pack ต่อกันตามตำแหน่งในไฟล์ Blender',
+    overviewRef: 'ฝาของ Spinbox ปิดอยู่ ถ้าจะดู Pack ข้างใน ให้เอาเครื่องหมายหน้า ASM-07_Spinbox_Lids ออก',
     langLabel: 'ภาษา',
     // home
     homeIntro: 'เลือกโซนของไลน์ผลิตที่ต้องการดู ตามทางเดินของเส้นด้าย',
@@ -75,15 +75,27 @@ export const STRINGS = {
     soonLabel: 'เร็วๆ นี้',
     packCardText: 'ดูเฉพาะ Pack Spinning 2X1184: ชิ้นส่วนและหัว Spinneret 144 รู ค่าที่เป็นการประมาณจะมีป้ายกำกับ',
     notePack: 'โมเดลนี้มาจากไฟล์ Pack ค่าที่ไม่มีในแบบเป็นการประมาณ (ASSUMED) หรือปรับสเกลจากแบบ (SCALED)',
+    spinningTitle: 'Spinning Zone',
+    toggleLabels: 'ป้ายชื่อ',
+    zoneChip: 'Chip และการผสม',
+    zoneSpinning: 'Spinning Zone',
+    zoneTakeUp: 'Take Up',
+    zoneWinder: 'Winder',
+    homeFlow: 'Chip ถูกผสมใน Micro Super แล้วหลอมเป็น Polymer ใน Extruder ไหลผ่านท่อใน Heat Box และ Metering Pump เข้า Pack ออกมาเป็นเส้นใยลงผ่าน Chimney ไป Take Up และ Winder',
+    zoneMicroDesc: 'เครื่องป้อน Chip 2 ชุด และถังผสม (Mixing Tank)',
+    zoneHeatDesc: 'ท่อ Polymer, Metering Pump และช่องใส่ Pack 4 ช่อง',
+    goSpinning: 'ดู Spinning Zone แบบต่อกัน',
+    noteMicroSuper: 'โมเดลนี้มาจากไฟล์ Micro_Super_actual ค่าที่ไม่มีในแบบเป็นการประมาณ (ASSUMED)',
+    noteHeatBox: 'โมเดลนี้ทำจากรูปถ่ายและคลิป ยังไม่มีแบบ ขนาดส่วนใหญ่เป็นค่าประมาณ (ASSUMED)',
   },
   en: {
     siteTitle: '3D Machine Room',
     navHome: 'Home',
     goOverview: 'Overview',
-    overviewTitle: 'Line overview: Extruder → Chimney → Take Up → Winder',
+    overviewTitle: 'Overview: Chip → Micro Super → Spinning Zone → Take Up → Winder',
     overviewNote: 'The Winder position in the Winder Bay is an estimate (ASSUMED) from the combined Take_Up_with_Winder file, not measured.',
-    overviewLayout: 'Positions and spacing between machines are estimates (ASSUMED) until the EFD drawing is available. No pipes, floor or yarn path have been added.',
-    overviewRef: 'The Spinbox and Metering Pump are reference shapes, not real models. Size and position are estimates (ASSUMED).',
+    overviewLayout: 'Floor heights and the spacing between machines are estimates (ASSUMED). The Extruder, Heat Box, Spinbox and Packs are joined as in the Blender files.',
+    overviewRef: 'The Spinbox lids are closed. To see the Packs inside, clear the tick at ASM-07_Spinbox_Lids.',
     langLabel: 'Language',
     homeIntro: 'Choose a production line zone to view, following the yarn path.',
     goVideos: 'Watch videos',
@@ -137,15 +149,27 @@ export const STRINGS = {
     soonLabel: 'Coming soon',
     packCardText: 'Pack Spinning 2X1184 only: parts and the 144-hole Spinneret; estimated values are labelled.',
     notePack: 'This model comes from the Pack file. Values not in the drawings are estimates (ASSUMED) or scaled from them (SCALED).',
+    spinningTitle: 'Spinning Zone',
+    toggleLabels: 'Labels',
+    zoneChip: 'Chip and mixing',
+    zoneSpinning: 'Spinning Zone',
+    zoneTakeUp: 'Take Up',
+    zoneWinder: 'Winder',
+    homeFlow: 'Chips are mixed in the Micro Super and melted to polymer in the Extruder. The polymer flows through the Heat Box pipes and the Metering Pumps into the Packs, and leaves as filaments down the Chimney to the Take Up and Winder.',
+    zoneMicroDesc: 'Two chip feeders and the Mixing Tank',
+    zoneHeatDesc: 'Polymer pipes, Metering Pumps and four Pack bays',
+    goSpinning: 'See the Spinning Zone joined together',
+    noteMicroSuper: 'From the Micro_Super_actual file. Values not in a drawing are estimates (ASSUMED).',
+    noteHeatBox: 'Built from photos and clips; there is no drawing yet. Most sizes are estimates (ASSUMED).',
   },
   ja: {
     siteTitle: '3D機械ルーム',
     navHome: 'ホーム',
     goOverview: '全体表示',
-    overviewTitle: '全体: Extruder → Chimney → Take Up → Winder',
+    overviewTitle: '全体: Chip → Micro Super → Spinning Zone → Take Up → Winder',
     overviewNote: 'Winder Bay 内の Winder 位置は推定値 (ASSUMED) で、統合ファイル Take_Up_with_Winder に基づく実測ではありません。',
-    overviewLayout: '各機械の位置と間隔は推定値 (ASSUMED) です。EFD 図面が届くまで配管・床・糸経路は追加していません。',
-    overviewRef: 'Spinbox と Metering Pump は参考用の形状で、実物のモデルではありません。寸法と位置は推定値 (ASSUMED) です。',
+    overviewLayout: '各階の高さと機械間の距離は推定値 (ASSUMED) です。Extruder、Heat Box、Spinbox、Pack は Blender ファイルの位置どおりに接続しています。',
+    overviewRef: 'Spinbox のふたは閉じています。中の Pack を見るには ASM-07_Spinbox_Lids のチェックを外してください。',
     langLabel: '言語',
     homeIntro: '糸の流れに沿って、見たい生産ラインのゾーンを選んでください。',
     goVideos: '動画を見る',
@@ -199,6 +223,18 @@ export const STRINGS = {
     soonLabel: '近日公開',
     packCardText: 'Pack Spinning 2X1184 のみ: 部品と 144 穴の Spinneret。推定値には表示があります。',
     notePack: 'このモデルは Pack ファイルに基づきます。図面にない値は推定 (ASSUMED) または図面から縮尺調整 (SCALED) です。',
+    spinningTitle: 'Spinning Zone',
+    toggleLabels: 'ラベル',
+    zoneChip: 'Chip と混合',
+    zoneSpinning: 'Spinning Zone',
+    zoneTakeUp: 'Take Up',
+    zoneWinder: 'Winder',
+    homeFlow: 'Chip は Micro Super で混合され、Extruder で溶けてポリマーになります。Heat Box の配管と Metering Pump を通って Pack に入り、フィラメントとして Chimney を下り、Take Up と Winder へ進みます。',
+    zoneMicroDesc: 'Chip フィーダー 2 台と混合タンク (Mixing Tank)',
+    zoneHeatDesc: 'ポリマー配管、Metering Pump、Pack 用の 4 区画',
+    goSpinning: 'Spinning Zone をつないで見る',
+    noteMicroSuper: 'Micro_Super_actual ファイルのモデルです。図面にない値は推定値 (ASSUMED) です。',
+    noteHeatBox: '写真と動画から作成しました。図面はまだなく、寸法の多くは推定値 (ASSUMED) です。',
   },
 };
 
@@ -236,7 +272,18 @@ export function applyLang(code) {
 }
 
 // Builds the language <select> into every element with data-lang-picker.
+const ZONES = [['microsuper.html', 'Micro Super'], ['spinning.html', 'Spinning Zone'], ['extruder.html', 'Extruder'], ['heatbox.html', 'Heat Box'], ['pack.html', 'Pack'], ['chimney.html', 'Chimney'], ['takeup.html', 'Take Up'], ['winder.html', 'Winder']];
 export function mountLangPicker() {
+  const here = location.pathname.split('/').pop();
+  document.querySelectorAll('[data-zone-nav]').forEach(nav => {
+    for (const [href, name] of ZONES) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = name;
+      if (href === here) a.setAttribute('aria-current', 'page');
+      nav.appendChild(a);
+    }
+  });
   document.querySelectorAll('[data-lang-slot]').forEach(slot => {
     const sel = document.createElement('select');
     sel.dataset.langPicker = '1';
