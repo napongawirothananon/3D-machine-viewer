@@ -1,5 +1,6 @@
 // Welcome mascot: pops up, smiles, puts palms together (wai), bows, then shrinks away.
-// Original chibi girl engineer (big head, small body) with a white safety helmet. Not based on a real person or an existing character; no logo.
+// Original chibi flying squirrel (drawn from the real animal: grey-brown fur, cream face, gliding skin) with a white safety helmet.
+// Not based on an existing character; no logo.
 // Self-contained (SVG, CSS, th/en/ja text). Use: <script type="module" src="mascot.js"></script>
 // Shows once per page load. Close: the X button or Esc.. Clicks pass through to the page beside the figure.
 
@@ -52,35 +53,34 @@ const O = 'stroke="#1d2a44" stroke-width="4" stroke-linejoin="round" stroke-line
 const FORE = `<g class="pm-fore">
   <path d="M100 312Q104 300 118 300L143 290L150 312L122 330Q106 336 100 326Z" fill="#5fb2e6" ${O}/>
   <path d="M141 288L149 285L157 308L149 314Z" fill="#fff" ${O}/>
-  <path d="M148 290C150 280 149 270 152 260Q156 253 160 259V306Q152 310 149 303Z" fill="#fbd9b8" ${O}/>
+  <path d="M148 290C150 280 149 270 152 260Q156 253 160 259V306Q152 310 149 303Z" fill="#fff1dc" ${O}/>
 </g>`;
-const EYE = `<ellipse cx="110" cy="192" rx="24" ry="30" fill="#fff"/>
-  <ellipse cx="112" cy="194" rx="20.500" ry="27.500" fill="#143f6e"/><ellipse cx="112" cy="203" rx="16" ry="17" fill="#3f9fe0"/><ellipse cx="112" cy="211" rx="10.500" ry="8.500" fill="#a5dcff"/><ellipse cx="112" cy="194" rx="8" ry="11" fill="#0a1d33"/>
-  <path d="M85 184Q90 160 112 160Q131 161 136 178" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/><path d="M86 184L76 180M89 174L80 167" stroke="#1d1410" stroke-width="4.500" stroke-linecap="round"/>`;
-const HAIR = `<path d="M160 96H58C44 140 34 190 34 226C34 252 50 270 76 268C92 267 100 258 98 248L160 252Z" fill="#a8622f" ${O}/>`;
-const LOCK = `<path d="M60 122C52 160 46 196 50 226C53 244 68 250 80 240C74 226 76 200 84 178C88 164 92 150 92 128Z" fill="#c67c3f" ${O}/><path d="M66 146C61 172 58 196 60 218" fill="none" stroke="#e6a869" stroke-width="5" stroke-linecap="round"/>`;
-const LEG = `<path d="M118 366H158V398H120Z" fill="#26364f" ${O}/><path d="M106 412Q104 394 124 393H158V412Z" fill="#3a3f47" ${O}/><path d="M106 412H158" stroke="#f0b429" stroke-width="5" stroke-linecap="round"/>`;
+const EYE = `<ellipse cx="106" cy="198" rx="25" ry="28" fill="#2a1a14"/><ellipse cx="106" cy="211" rx="16" ry="11" fill="#6b4431"/>`;
+const EAR = `<path d="M66 158C40 150 22 130 26 108C46 100 74 112 88 132Z" fill="#a08872" ${O}/><path d="M66 146C50 140 38 128 38 118C52 116 68 124 76 134Z" fill="#f2b8a6"/>`;
+const SKIN = `<path d="M118 292C92 300 72 322 66 350C82 352 92 360 98 374C108 372 118 368 126 360Z" fill="#a08872" ${O}/><path d="M112 306C96 314 84 328 78 344C90 348 98 354 104 362Z" fill="#fff1dc"/>`;
+const LEG = `<path d="M100 408C98 388 112 378 130 378H156V408Q128 416 100 408Z" fill="#fff1dc" ${O}/><path d="M114 409v-9M128 410v-9" stroke="#1d2a44" stroke-width="3.500" stroke-linecap="round"/>`;
+const TAIL = `<path d="M206 372C250 386 284 360 290 318C294 286 280 262 262 262C246 262 240 280 246 298C250 318 236 340 204 344Z" fill="#a08872" ${O}/><path d="M222 362C252 366 272 344 276 314C277 296 272 282 264 276" fill="none" stroke="#c4ae98" stroke-width="9" stroke-linecap="round"/>`;
 const flip = g => `${g}<g transform="matrix(-1 0 0 1 320 0)">${g}</g>`;
-const FIG = `<svg class="pm-fig" viewBox="24 8 272 412" aria-hidden="true">
+const FIG = `<svg class="pm-fig" viewBox="18 8 284 412" aria-hidden="true">
+ <g transform="translate(16 27) scale(.9)">${TAIL}</g>
  <g transform="translate(16 41) scale(.9)">${flip(LEG)}</g>
  <g transform="translate(16 27) scale(.9)"><g class="pm-body">
-  <path d="M112 372C108 340 106 306 122 282Q134 266 160 266T198 282C214 306 212 340 208 372Q160 382 112 372Z" fill="#7cc6f2" ${O}/>
-  <path d="M116 330Q160 340 204 330L205 344Q160 354 115 344Z" fill="#e9eff6"/>
-  <path d="M160 270V376" fill="none" ${O}/><path d="M111 356Q160 366 209 356L208 373Q160 383 112 373Z" fill="#8a5a2f" ${O}/><path d="M151 359h18v18h-18z" fill="#f3cf5b" ${O}/>
+  ${flip(SKIN)}
+  <path d="M114 376C102 344 104 306 122 282Q134 266 160 266T198 282C216 306 218 344 206 376Q160 396 114 376Z" fill="#7cc6f2" ${O}/>
+  <path d="M109 334Q160 346 211 334L212 348Q160 360 108 348Z" fill="#e9eff6"/>
+  <path d="M160 270V386" fill="none" ${O}/>
   <path d="M132 270L160 296L188 270L178 258H142Z" fill="#fff" ${O}/>
  </g></g>
  <g class="pm-head">
-  ${flip(HAIR)}
-  <path d="M66 140C54 216 94 260 160 261C226 260 266 216 254 140Z" fill="#fbd9b8" ${O}/>
-  ${flip(`<path d="M92 158Q104 146 124 150" fill="none" stroke="#8a4d22" stroke-width="5" stroke-linecap="round"/>`)}
-  <g class="pm-open">${EYE}<g transform="matrix(-1 0 0 1 320 0)">${EYE}</g><ellipse cx="104" cy="182" rx="7.500" ry="9.500" fill="#fff"/><ellipse cx="202" cy="182" rx="7.500" ry="9.500" fill="#fff"/><circle cx="121" cy="208" r="4.500" fill="#fff"/><circle cx="219" cy="208" r="4.500" fill="#fff"/><circle cx="122" cy="180" r="2.500" fill="#fff"/><circle cx="220" cy="180" r="2.500" fill="#fff"/></g>
-  <path class="pm-shut" d="M88 200Q110 176 132 200M188 200Q210 176 232 200" fill="none" stroke="#1d1410" stroke-width="7" stroke-linecap="round"/>
-  ${flip(`<ellipse cx="92" cy="230" rx="16" ry="9.500" fill="#ff9d94" opacity=".7"/><path d="M85 233l4-7M94 234l4-7" stroke="#ea7a70" stroke-width="2.500" stroke-linecap="round"/>`)}
-  <path d="M157.500 217Q160 219 162.500 217" fill="none" stroke="#c98d62" stroke-width="3.500" stroke-linecap="round"/>
-  <path d="M146 227Q160 233 174 227Q172 247 160 247T146 227Z" fill="#b23a47" stroke="#1d2a44" stroke-width="3.500" stroke-linejoin="round"/><path d="M152 242Q160 236 168 242Q160 247.500 152 242Z" fill="#ff9d9a"/>
-  ${flip(LOCK)}
-  <path d="M78 122C78 144 84 158 96 164C102 158 105 152 107 146C112 158 122 164 134 164C141 158 145 150 147 142C152 156 162 163 176 162C182 156 185 150 186 143C192 156 202 163 220 164C234 156 242 142 242 122Z" fill="#c67c3f" ${O}/>
-  <path d="M98 138Q100 146 98 152M136 136Q139 146 136 153M178 136Q181 146 178 152M218 138Q221 146 218 153" fill="none" stroke="#e6a869" stroke-width="4.500" stroke-linecap="round"/>
+  ${flip(EAR)}
+  <path d="M60 134C34 168 32 216 62 240C88 260 124 264 160 264S232 260 258 240C288 216 286 168 260 134Z" fill="#a08872" ${O}/>
+  <path d="M160 158C146 146 120 142 98 150C66 160 50 192 58 220C68 250 118 258 160 258S252 250 262 220C270 192 254 160 222 150C200 142 174 146 160 158Z" fill="#fff1dc"/>
+  <path d="M160 140V160" stroke="#8a725d" stroke-width="9" stroke-linecap="round"/>
+  <g class="pm-open">${flip(EYE)}<ellipse cx="99" cy="188" rx="7.500" ry="8.500" fill="#fff"/><ellipse cx="207" cy="188" rx="7.500" ry="8.500" fill="#fff"/><circle cx="114" cy="207" r="4" fill="#fff"/><circle cx="222" cy="207" r="4" fill="#fff"/></g>
+  <path class="pm-shut" d="M84 206Q106 180 128 206M192 206Q214 180 236 206" fill="none" stroke="#2a1a14" stroke-width="7" stroke-linecap="round"/>
+  ${flip(`<ellipse cx="80" cy="231" rx="17" ry="10" fill="#ff9d94" opacity=".65"/><path d="M60 214L40 210M62 224L42 227" stroke="#7a6452" stroke-width="3" stroke-linecap="round"/>`)}
+  <path d="M151 212Q160 207 169 212Q168 221 160 223Q152 221 151 212Z" fill="#e5877c" stroke="#1d2a44" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M145 229Q160 236 175 229Q173 249 160 249T145 229Z" fill="#b23a47" stroke="#1d2a44" stroke-width="3.500" stroke-linejoin="round"/><path d="M155 232.500H165V238Q160 240 155 238Z" fill="#fff"/><path d="M152 244Q160 238 168 244Q160 249 152 244Z" fill="#ff9d9a"/>
   <path d="M52 122C46 56 92 16 160 16S274 56 268 122Z" fill="#fff" ${O}/>
   <path d="M218 30C246 48 262 78 262 118H236C240 84 234 54 218 30Z" fill="#d9e3ef"/>
   <path d="M142 18C136 48 135 84 136 120H184C185 84 184 48 178 18Q160 12 142 18Z" fill="#f4f7fb" ${O}/>
