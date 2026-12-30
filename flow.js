@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261230d';
-import { voice } from './voice.js?v=20261230d';
+import { t } from './i18n.js?v=20261230e';
+import { voice } from './voice.js?v=20261230e';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -965,7 +965,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const chips = STAGES.map((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.addEventListener('click', () => { if (!running) start(); jump(s.start); follow = true; }); // plays on from this stage
+    b.addEventListener('click', () => { if (!running) start(); jump(s.start); follow = true; tell(0); }); // plays on from this stage
     list.appendChild(b);
     return b;
   });
@@ -1037,8 +1037,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     chips.forEach((b, i) => { b.textContent = t(STAGES[i].key); });
     note.textContent = t('flowNote');
     again.textContent = t('flowAgain');
-    const v = voice.has(); sound.disabled = !v; sound.classList.toggle('off', !v || !voice.on); sound.setAttribute('aria-pressed', v && voice.on);
-    sound.textContent = t(!v ? 'flowNoVoice' : voice.on ? 'flowSoundOn' : 'flowSoundOff');
+    sound.classList.toggle('off', !voice.on); sound.setAttribute('aria-pressed', voice.on); sound.textContent = t(voice.on ? 'flowSoundOn' : 'flowSoundOff');
   };
 
   let tags = null;                                                     // machine names; left out in close-ups
@@ -1058,7 +1057,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const i = stageAt(time), s = STAGES[i];
     if (told !== s.key) {
       told = s.key;
-      const sec = voice.say(t(s.key) + '. ' + t(s.key + 'Text'));
+      const sec = voice.say(s.key, STAGES[i + 1]?.key);
       slow = Math.min(1, Math.max(0.3, (s.start + s.dur - time) / (sec + 0.8)));
     }
     const next = time + dt * (voice.busy ? slow : 1);
@@ -1075,16 +1074,15 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     text();
   }
   play.addEventListener('click', () => {
-    if (!running) return start();
+    if (!running) { start(); tell(0); return; } // speaks within the click: some browsers allow sound only then
     stop();
     camera.position.copy(homeView().pos); controls.target.copy(homeView().target);
   });
   again.addEventListener('click', () => { // from the first stage, with the camera where it was at the start
-    jump(0); follow = !calm;
+    jump(0); follow = !calm; tell(0);
     camera.position.copy(homeView().pos); controls.target.copy(homeView().target);
   });
   sound.addEventListener('click', () => { voice.on = !voice.on; told = ''; text(); });
-  voice.ready(text);
   const release = () => { follow = false; };
   controls.addEventListener('start', release); // the visitor takes over the camera
   document.getElementById('btnResetView')?.addEventListener('click', release);

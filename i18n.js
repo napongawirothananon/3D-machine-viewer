@@ -1,4 +1,4 @@
-import { mountBear } from './bear.js?v=20261230d';
+import { mountBear } from './bear.js?v=20261230e';
 // All interface text for the viewer pages. Edit wording here only.
 // Languages: th = ไทย, en = English, ja = 日本語.
 // Each key in STRINGS.th must also exist in en and ja; applyLang() falls back to th.
@@ -137,7 +137,6 @@ export const STRINGS = {
     flowAgain: 'เริ่มวิดีโอใหม่',
     flowSoundOn: 'ปิดเสียงบรรยาย',
     flowSoundOff: 'เปิดเสียงบรรยาย',
-    flowNoVoice: 'เครื่องนี้ไม่มีเสียงไทย',
     flowPlay: 'ดูการไหล: Chip → ลูกด้าย',
     flowStop: 'หยุด',
     flowChip: 'Chip เข้า Micro Super',
@@ -311,7 +310,6 @@ export const STRINGS = {
     flowAgain: 'Restart video',
     flowSoundOn: 'Turn voice off',
     flowSoundOff: 'Turn voice on',
-    flowNoVoice: 'No English voice here',
     flowPlay: 'Watch the flow: chip to yarn',
     flowStop: 'Stop',
     flowChip: 'Chip into Micro Super',
@@ -500,7 +498,6 @@ export const STRINGS = {
     flowAgain: '最初から再生',
     flowSoundOn: '音声をオフ',
     flowSoundOff: '音声をオン',
-    flowNoVoice: '日本語音声なし',
     flowPlay: '流れを見る：チップから糸へ',
     flowStop: '停止',
     flowChip: 'チップを Micro Super へ',
@@ -648,7 +645,7 @@ export function mountLangPicker() {
   const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here);
   document.querySelectorAll('[data-zone-nav]').forEach(nav => {
     nav.closest('header').after(nav); // its own bar under the header
-    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230d"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230d" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
+    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230e"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230e" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
     const does = () => nav.querySelectorAll('small').forEach((e, i) => { e.textContent = ZONES[i][3][document.documentElement.lang] || ZONES[i][3].th; });
     document.addEventListener('langchange', does); does();
     const cur = nav.querySelector('[aria-current]');

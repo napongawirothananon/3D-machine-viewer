@@ -1,37 +1,32 @@
-// Reads the captions of the flow simulation aloud with the voice of the visitor's own device (Web Speech API).
-import { getLang } from './i18n.js?v=20261230d';
+// Reads the captions of the flow simulation aloud: one recording for each stage and language (voice/<lang>/<stage>.mp3, lengths in voice/len.js).
+// Made from the captions by tools outside this site; Thai voice MakHamTTS, English and Japanese voice Kokoro-82M (both Apache-2.0).
+import { getLang } from './i18n.js?v=20261230e';
+import { LEN } from './voice/len.js?v=20261230e';
 
-const synth = window.speechSynthesis;
-const TAG = { th: 'th-TH', en: 'en-US', ja: 'ja-JP' };
-const pace = { th: 12, en: 14, ja: 6.5 }; // characters a second: a first guess, corrected after every stage
-const good = /natural|premium|enhanced|google|online/i;
-let on = localStorage.getItem('flowVoice') !== 'off', now = null; // now: the sentence being read
+const V = '?v=20261230e', url = (lang, key) => `voice/${lang}/${key}.mp3${V}`;
+const el = new Audio(), next = new Audio(); next.preload = 'auto';
+let on = localStorage.getItem('flowVoice') !== 'off', now = null, waiting = false, timer = 0; // waiting: the browser wants a click before it plays sound
 
-const pick = lang => synth?.getVoices().filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang)).sort((a, b) => good.test(b.name) - good.test(a.name))[0];
-// "1GR" as letters; remarks in brackets are for the eye only
-const spoken = s => s.replace(/\s*[（(][^)）]*[)）]/g, '').replace(/([1-5])GR\b/g, '$1 G R').replace(/\b(GGR|IGR|OFR|TR)\b/g, m => m.split('').join(' ')).replace(/: /g, ', ');
+const end = () => { now = null; waiting = false; clearTimeout(timer); };
+el.addEventListener('ended', end); el.addEventListener('error', end);
+const play = id => el.play().then(() => { waiting = false; }).catch(e => { if (now !== id) return; now = null; waiting = e.name === 'NotAllowedError' ? id : false; });
 
 export const voice = {
   get on() { return on; },
   set on(v) { on = v; localStorage.setItem('flowVoice', v ? 'on' : 'off'); if (!v) voice.stop(); },
-  has: () => !!pick(getLang()),
-  ready(fn) { synth?.addEventListener?.('voiceschanged', fn); },
   get busy() { return !!now; },
-  stop() { now = null; synth?.cancel(); },
-  // Reads the text; returns the seconds it will probably take, 0 when nothing is read.
-  say(text) {
+  stop() { end(); el.pause(); },
+  // Reads the caption of this stage; returns its length in seconds, 0 when nothing is read. after: the stage to load in advance.
+  say(key, after) {
     voice.stop();
-    const lang = getLang(), v = on && pick(lang);
-    if (!v) return 0;
-    const u = new SpeechSynthesisUtterance(spoken(text)), guess = u.text.length / pace[lang];
-    u.voice = v; u.lang = TAG[lang]; u.rate = 0.95;
-    let t0 = 0;
-    u.onstart = () => { t0 = performance.now(); };
-    u.onend = () => { if (now !== u) return; now = null; const s = (performance.now() - t0) / 1000; if (t0 && s > 2) pace[lang] = u.text.length / s; };
-    u.onerror = () => { if (now === u) now = null; };
-    now = u; synth.speak(u);
-    setTimeout(() => { if (now === u) now = null; }, guess * 2500 + 4000); // a voice that never reports its end must not stop the show
-    return guess;
+    const lang = getLang(), sec = LEN[lang]?.[key];
+    if (!on || !sec) return 0;
+    const id = now = { sec };
+    el.src = url(lang, key); play(id);
+    timer = setTimeout(() => { if (now === id) now = null; }, sec * 1500 + 6000); // a recording that does not arrive must not stop the show
+    if (after) next.src = url(lang, after);
+    return sec;
   },
 };
-addEventListener('pagehide', () => voice.stop());
+addEventListener('pointerup', () => { if (waiting && on) { now = waiting; play(now); } });
+document.addEventListener('visibilitychange', () => { if (!now) return; if (document.hidden) el.pause(); else play(now); }); // the picture stands still in a hidden tab

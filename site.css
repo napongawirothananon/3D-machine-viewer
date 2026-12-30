@@ -385,7 +385,7 @@ footer.site { background: var(--blue-soft); border-top: 0; }
 #flowBar.on #flowPlay { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.500' stroke-linecap='round'%3E%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E"); }
 /* flow simulation: restart and voice */
 .flow-tools { display: none; } #flowBar.on .flow-tools { display: grid; gap: 6px; }
-#flowBar .flow-tools .btn { padding: 8px 12px; font-size: 14px; } #flowSound:disabled { opacity: .75; cursor: default; }
+#flowBar .flow-tools .btn { padding: 8px 12px; font-size: 14px; }
 #flowAgain { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500M10 9v6l5-3z'/%3E%3C/svg%3E"); }
 #flowSound { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11'/%3E%3C/svg%3E"); }
 #flowSound.off { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5'/%3E%3C/svg%3E"); }
