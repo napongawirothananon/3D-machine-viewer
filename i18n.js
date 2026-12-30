@@ -1,4 +1,4 @@
-import { mountBear } from './bear.js?v=20261230g';
+import { mountBear } from './bear.js?v=20261230h';
 // All interface text for the viewer pages. Edit wording here only.
 // Languages: th = ไทย, en = English, ja = 日本語.
 // Each key in STRINGS.th must also exist in en and ja; applyLang() falls back to th.
@@ -663,7 +663,7 @@ export function mountLangPicker() {
   const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here);
   document.querySelectorAll('[data-zone-nav]').forEach(nav => {
     nav.closest('header').after(nav); // its own bar under the header
-    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230g"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230g" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
+    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230h"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230h" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
     const does = () => nav.querySelectorAll('small').forEach((e, i) => { e.textContent = ZONES[i][3][document.documentElement.lang] || ZONES[i][3].th; });
     document.addEventListener('langchange', does); does();
     const cur = nav.querySelector('[aria-current]');

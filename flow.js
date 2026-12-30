@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t, canFull, isFull, toggleFull } from './i18n.js?v=20261230g';
-import { voice } from './voice.js?v=20261230g';
+import { t, canFull, isFull, toggleFull } from './i18n.js?v=20261230h';
+import { voice } from './voice.js?v=20261230h';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
