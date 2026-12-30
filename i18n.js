@@ -1,4 +1,4 @@
-import { mountBear } from './bear.js?v=20261230b';
+import { mountBear } from './bear.js?v=20261230c';
 // All interface text for the viewer pages. Edit wording here only.
 // Languages: th = ไทย, en = English, ja = 日本語.
 // Each key in STRINGS.th must also exist in en and ja; applyLang() falls back to th.
@@ -134,6 +134,10 @@ export const STRINGS = {
     flow2GRText: 'เส้นด้ายพันรอบลูกกลิ้งคู่ของ 2GR ซึ่งหมุนเร็วกว่า 1GR เล็กน้อย จึงตึงและวิ่งนิ่ง ผิว 2GR ร้อนกว่า 1GR ทำให้เส้นด้ายนิ่มพร้อมถูกดึงยืด',
     flowLayers: 'ชั้นใน Pack จากบนลงล่าง',
     flowLayersNote: 'ภาพผ่าครึ่งตามไฟล์ Pack สีของชิ้นส่วนใส่ไว้ให้แยกชั้นง่าย ไม่ใช่สีจริง',
+    flowAgain: 'เริ่มวิดีโอใหม่',
+    flowSoundOn: 'ปิดเสียงบรรยาย',
+    flowSoundOff: 'เปิดเสียงบรรยาย',
+    flowNoVoice: 'เครื่องนี้ไม่มีเสียงไทย',
     flowPlay: 'ดูการไหล: Chip → ลูกด้าย',
     flowStop: 'หยุด',
     flowChip: 'Chip เข้า Micro Super',
@@ -161,7 +165,10 @@ export const STRINGS = {
     flowIGR: 'IGR: ส่งลงสู่ Interlace',
     flowIGRText: 'IGR เป็นลูกกลิ้งที่มีมอเตอร์หมุน เส้นด้ายพาดผ่านด้านบนแล้วเปลี่ยนทิศลงสู่ Interlace Air Guide ลูกกลิ้งหมุนไปพร้อมเส้นด้าย จึงเสียดสีน้อย',
     flowTension: 'Tension Detector: ตรวจจับแรงตึง',
-    flowTensionText: 'เส้นด้ายออกจาก OFR ผ่าน Guide Roller แล้วขึ้นไปแตะ Ceramic Guide ของ Tension Detector เพื่อตรวจจับแรงตึงของเส้นด้ายทุกเส้นตลอดเวลาก่อนพันเข้าลูก (กราฟเป็นภาพจำลอง ไม่ใช่ค่าจริง)',
+    flowTensionText: 'เส้นด้ายจาก OFR ผ่าน Guide Roller แล้วขึ้นไปแตะ Ceramic Guide ของ Tension Detector เส้นด้ายกดตรงนี้ Strain Gauge จะงอเล็กน้อย สัญญาณ Volt จึงสูงขึ้น ถ้าไม่กด สัญญาณก็ลดลง (เลื่อนเส้นด้ายเข้าออกเพื่ออธิบาย ไม่ใช่ค่าจริง)',
+    flowGaugeOn: 'เส้นด้ายกด',
+    flowGaugeOff: 'ไม่กด',
+    flowGaugeNote: 'ภาพประกอบ ไม่ใช่ค่าจริง',
     flowInterlace: 'Interlace Air Guide',
     flowInterlaceText: 'หัวเป่า 1 หัวต่อเส้นด้าย 1 เส้น ลมแรง 2 เส้นพุ่งใส่เส้นด้าย ทำให้เส้นใยพันกันเป็นปมถี่ๆ ตลอดเส้น ด้ายจึงไม่แตกเส้นตอนพันเข้าลูกและตอนนำไปใช้ต่อ',
     flowDoffShift: 'กลับ Cop 1: Yarn Shift Guide ลากเส้นด้าย',
@@ -301,6 +308,10 @@ export const STRINGS = {
     flow2GRText: 'The yarns wrap around the pair of 2GR rolls, which turn slightly faster than 1GR, so the yarn stays tight and steady. 2GR is hotter than 1GR and softens the yarn, ready to be drawn.',
     flowLayers: 'Layers of the Pack, top to bottom',
     flowLayersNote: 'Section from the Pack file. The part colours only help to tell the layers apart.',
+    flowAgain: 'Restart video',
+    flowSoundOn: 'Turn voice off',
+    flowSoundOff: 'Turn voice on',
+    flowNoVoice: 'No English voice here',
     flowPlay: 'Watch the flow: chip to yarn',
     flowStop: 'Stop',
     flowChip: 'Chip into Micro Super',
@@ -328,7 +339,10 @@ export const STRINGS = {
     flowIGR: 'IGR: down to the Interlace',
     flowIGRText: 'The IGR is a motor-driven roller. The yarn passes over the top and turns down to the Interlace Air Guide. The roller turns with the yarn, so there is little friction.',
     flowTension: 'Tension Detector: senses the tension',
-    flowTensionText: 'After the OFR the yarn goes round the Guide Roller and up across the ceramic guide of the Tension Detector, which senses the tension of every yarn all the time before winding. (The graph is an illustration, not real values.)',
+    flowTensionText: 'From the OFR the yarn goes round the Guide Roller and up across the ceramic guide of the Tension Detector. Where the yarn presses, the strain gauge bends slightly and its voltage rises. Without contact the signal falls. (The yarn is moved on and off only to explain this. No real values.)',
+    flowGaugeOn: 'Yarn presses',
+    flowGaugeOff: 'No contact',
+    flowGaugeNote: 'Illustration, not real values',
     flowInterlace: 'Interlace Air Guide',
     flowInterlaceText: 'One nozzle for each yarn. Two strong air streams hit the yarn and tangle its filaments into closely spaced knots along the whole length, so it does not split when it is wound and later used.',
     flowDoffShift: 'Cop change 1: Yarn Shift Guide drags the yarn',
@@ -483,6 +497,10 @@ export const STRINGS = {
     flow2GRText: '糸は 1GR より少し速い 2GR の 2 個のローラーに巻き付き、張って安定します。2GR は 1GR より熱く、糸を延伸できる柔らかさにします。',
     flowLayers: 'Pack の層 (上から下へ)',
     flowLayersNote: 'Pack ファイルの断面図です。色は層を見分けるためのもので、実際の色ではありません。',
+    flowAgain: '最初から再生',
+    flowSoundOn: '音声をオフ',
+    flowSoundOff: '音声をオン',
+    flowNoVoice: '日本語音声なし',
     flowPlay: '流れを見る：チップから糸へ',
     flowStop: '停止',
     flowChip: 'チップを Micro Super へ',
@@ -510,7 +528,10 @@ export const STRINGS = {
     flowIGR: 'IGR: Interlace へ送る',
     flowIGRText: 'IGR はモーターで回るローラーです。糸は上側を通って下へ向きを変え、Interlace Air Guide に入ります。糸と一緒に回るため、摩擦はわずかです。',
     flowTension: 'Tension Detector: 張力の検出',
-    flowTensionText: 'OFR を出た糸は Guide Roller を回り、Tension Detector のセラミックガイドに触れながら上がります。巻き取る前に、すべての糸の張力を常に検出します。(グラフはイメージで、実際の値ではありません。)',
+    flowTensionText: 'OFR を出た糸は Guide Roller を回り、Tension Detector のセラミックガイドに触れながら上がります。糸が押すとひずみゲージがわずかに曲がり、電圧の信号が上がります。強く押すほど信号は高くなり、触れないと下がります。(説明のために糸を動かしています。実際の値ではありません。)',
+    flowGaugeOn: '糸が接触',
+    flowGaugeOff: '接触なし',
+    flowGaugeNote: '説明用の図、実際の値ではありません',
     flowInterlace: 'Interlace Air Guide',
     flowInterlaceText: '糸 1 本にノズル 1 個です。2 本の強い空気流が糸に当たり、繊維が絡んで細かい間隔の結び目ができます。これにより、巻取り時や使用時に糸が割れません。',
     flowDoffShift: 'Cop 切替 1: Yarn Shift Guide が糸を寄せる',
@@ -627,7 +648,7 @@ export function mountLangPicker() {
   const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here);
   document.querySelectorAll('[data-zone-nav]').forEach(nav => {
     nav.closest('header').after(nav); // its own bar under the header
-    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230b"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230b" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
+    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230c"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230c" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
     const does = () => nav.querySelectorAll('small').forEach((e, i) => { e.textContent = ZONES[i][3][document.documentElement.lang] || ZONES[i][3].th; });
     document.addEventListener('langchange', does); does();
     const cur = nav.querySelector('[aria-current]');

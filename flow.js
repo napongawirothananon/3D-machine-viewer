@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261230b';
+import { t } from './i18n.js?v=20261230c';
+import { voice } from './voice.js?v=20261230c';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -44,10 +45,10 @@ const STAGES = [
   { key: 'flowDraw2', dur: 20, at: [1.95, 2.35, 1.15], dist: 1.8, dir: [-0.22, 0.1, 0.97], yarn: 0.724, run: 0.85 },
   { key: 'flowAG3', dur: 9, at: [2.24, 1.875, 1.31], dist: 0.42, dir: [-0.55, 0.15, 0.82], yarn: 0.745 },
   { key: 'flowRelax', dur: 17, at: [1.950, 1.85, 1.34], dist: 2.07, dir: [-0.22, 0.1, 0.97], yarn: 0.924, run: 0.85 },
-  { key: 'flowSlit', dur: 11, at: [1.225, 1.59, 1.315], dist: 0.46, dir: [0.66, 0.3, 0.69], yarn: 0.9465 },
-  { key: 'flowSep', dur: 9, at: [0.905, 1.55, 1.284], dist: 0.36, dir: [0.4, 0.42, 0.81], yarn: 0.9527 },
-  { key: 'flowIGR', dur: 10, at: [0.84, 1.5, 1.27], dist: 0.62, dir: [-0.35, 0.22, 0.91], yarn: 0.962 },
-  { key: 'flowInterlace', dur: 13, at: [0.795, 0.675, 1.272], dist: 0.56, dir: [-0.8, 0.15, 0.58], yarn: 0.985 },
+  { key: 'flowSlit', dur: 11, at: [1.225, 1.59, 1.315], dist: 0.46, dir: [0.66, 0.3, 0.69], yarn: 1, run: 0.12 },
+  { key: 'flowSep', dur: 9, at: [0.905, 1.55, 1.284], dist: 0.36, dir: [0.4, 0.42, 0.81], yarn: 1 },
+  { key: 'flowIGR', dur: 10, at: [0.84, 1.5, 1.27], dist: 0.62, dir: [-0.35, 0.22, 0.91], yarn: 1 },
+  { key: 'flowInterlace', dur: 13, at: [0.795, 0.675, 1.272], dist: 0.56, dir: [-0.8, 0.15, 0.58], yarn: 1 },
   { key: 'flowOFR', dur: 10, at: [0.88, 0.22, 1.27], dist: 0.85, dir: [-0.35, 0.28, 0.9], yarn: 1 },
   { key: 'flowTension', dur: 13, at: [1.29, 0.285, 1.447], dist: 0.46, dir: [0.6, 0.3, 0.74] },
   { key: 'flowTraverse', dur: 18, at: [1.25, 0.83, 1.4476], dist: 0.72, dir: [0.6, 0.8, 0.04] },
@@ -455,7 +456,8 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     }
     const line = fatLine(seg, dist, yarnMat);
     group.add(line);
-    return { line, path, end: path.p[path.p.length - 1], len: path.len };
+    let slit = 0; for (let i = 0; i < seg.length; i += 6) if (Math.hypot(seg[i] - 1.218, seg[i + 1] - 1.581) < 0.004) slit = i / seg.length; // share of the segments up to the Slit Guide
+    return { line, path, slit, end: path.p[path.p.length - 1], len: path.len };
   });
 
   // ---- Air Guides 1 to 3 and the Interlace Air Guide: air jets tangle the filaments of each yarn ----
@@ -589,26 +591,41 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, toneMapped: false }));
     o.scale.set(h * 7, h, 1); o.position.set(...p); o.renderOrder = 11; o.raycast = () => {}; group.add(o); return o;
   };
-  const partTags = { flowSlit: [label('Slit Guide', [1.225, 1.68, 1.33], 0.017, '#0b6fae'), label('Keba', [1.262, 1.555, 1.36], 0.014, '#b4501e')], flowSep: [label('Separate Bar', [0.905, 1.625, 1.285], 0.013, '#0b6fae')], flowTension: [label('Tension Detector', [1.25, 0.345, 1.447], 0.016, '#0b6fae'), label('Guide Roller', [1.26, 0.125, 1.447], 0.014, '#5d6b7d')] };
+  const partTags = { flowSlit: [label('Slit Guide', [1.225, 1.68, 1.33], 0.017, '#0b6fae'), label('Keba', [1.262, 1.555, 1.36], 0.014, '#b4501e')], flowSep: [label('Separate Bar', [0.905, 1.625, 1.285], 0.013, '#0b6fae')], flowTension: [label('Tension Detector', [1.25, 0.345, 1.447], 0.016, '#0b6fae'), label('Strain Gauge', [1.24, 0.238, 1.447], 0.014, '#c8650a'), label('Guide Roller', [1.26, 0.125, 1.447], 0.014, '#5d6b7d')] };
   const doffTags = { down: label('TR Box ▼', [2.16, 0.6, 1.34], 0.044, '#0b6fae'), up: label('TR Box ▲', [2.16, 0.6, 1.34], 0.044, '#0b6fae'), shift: label('Yarn Shift Guide', [2.1, 0.6, 1.2], 0.042, '#16834b'), cut: label('Cutter', [2.13, 1.05, 1.2], 0.044, '#c0392b'), turret: label('Turret', [2.0, 1.36, 1.3], 0.05, '#0b6fae'), push: label('Pusher', [1.62, 1.4, 1.6], 0.07, '#c8650a') };
   const doffYarn = lineMat({ color: 0xffe25a, linewidth: 4 }); // the yarn stands out while the cop changes
   const spark = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, toneMapped: false, map: canvasTexture(128, 128, (g, w) => { g.strokeStyle = '#ffd54a'; g.lineWidth = 9; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 26, w / 2 + Math.sin(a) * 26); g.lineTo(w / 2 + Math.cos(a) * 56, w / 2 + Math.sin(a) * 56); g.stroke(); } }) }));
   spark.position.set(2.0, 1.06, 1.2); spark.renderOrder = 12; spark.raycast = () => {}; group.add(spark);
+  const gaugeMat = new THREE.MeshBasicMaterial({ color: 0xffd54a, toneMapped: false });
   const HAIR = 15, HSEG = 5, fluffMat = lineMat({ linewidth: 2, color: 0xffd9a8 });
   const fluff = fatLine(new Array(4 * HAIR * HSEG * 6).fill(0), Array.from({ length: 4 * HAIR * HSEG * 2 }, () => 0), fluffMat); group.add(fluff);
   const slitZ = yarns.map(y => y.path.p.reduce((a, p) => (Math.abs(p.x - 1.218) < 0.002 && Math.abs(p.y - 1.581) < 0.002 ? p.z : a), 1.31));
-  const upLines = yarns.map((y, i) => { const w = D.winder[i], l = fatLine([y.end.x, y.end.y, y.end.z, w.trav, 0.7, w.z], [y.len, y.len + 0.5], yarnMat); group.add(l); return l; });
-  const trace = document.createElement('canvas'); trace.width = 420; trace.height = 190;
+  const upLines = yarns.map((y, i) => { const w = D.winder[i], l = fatLine([y.end.x, y.end.y, y.end.z, w.trav, 0.267, w.z, w.trav, 0.267, w.z, w.trav, 0.7, w.z], [y.len, y.len + 0.07, y.len + 0.07, y.len + 0.5], yarnMat); group.add(l); return l; });
+  const trace = document.createElement('canvas'); trace.width = 560; trace.height = 330;
   const traceTex = new THREE.CanvasTexture(trace), traceTag = new THREE.Sprite(new THREE.SpriteMaterial({ map: traceTex, depthTest: false, toneMapped: false }));
-  traceTag.scale.set(0.11, 0.0498, 1); traceTag.position.set(1.402, 0.325, 1.447); traceTag.renderOrder = 11; traceTag.raycast = () => {}; group.add(traceTag);
+  traceTag.scale.set(0.128, 0.0754, 1); traceTag.position.set(1.402, 0.325, 1.447); traceTag.renderOrder = 11; traceTag.raycast = () => {}; group.add(traceTag);
+  // Tension Detector: the yarn is led on and off the ceramic guide so that one can see what makes the signal. On the guide it bends the strain gauge and the
+  // signal rises; off the guide it falls back. Movement and curve are for explaining (ASSUMED), there is no real value in them.
+  const press = s => { // 0 = the yarn does not touch, 1 = it presses; s = seconds after the yarn starts to rise
+    if (s < 1.2) return 0;
+    const c = (s - 1.2) % 4.6, up = clamp01(c / 0.45), off = clamp01((c - 2.9) / 0.5);
+    return up * up * (3 - 2 * up) * (1 - off * off * (3 - 2 * off));
+  };
+  const signal = s => { const p = press(s); return p * (0.86 + 0.05 * Math.sin(s * 9) + 0.035 * Math.sin(s * 23 + 1)) + 0.012 * Math.sin(s * 31); };
+  const gauges = [];
+  scene.traverse(o => { if (/^Tension_Detector_(Ceramic_Guide|Ceramic_Plate|Clamp|Board)_/.test(o.name)) { o.parent.updateWorldMatrix(true, false); gauges.push({ o, pos: o.position.clone(), dir: new THREE.Vector3(-0.0022, 0, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(o.parent.matrixWorld.clone().invert())) }); } });
+  const setGauge = p => { for (const g of gauges) g.o.position.copy(g.pos).addScaledVector(g.dir, p); gaugeMat.color.set(0xffd54a).lerp(new THREE.Color(0xff5a2a), p); };
   function drawParts(shown) {
     for (const k in partTags) for (const o of partTags[k]) o.visible = k === shown;
     fluff.visible = shown === 'flowSlit'; traceTag.visible = shown === 'flowTension';
-    const from = STAGES[at('flowTension')].start + 1, up = clamp01((time - from) / 1.5);
+    const from = STAGES[at('flowTension')].start + 1, up = clamp01((time - from) / 1.5), force = shown === 'flowTension' ? press(time - from) : 1;
+    setGauge(shown === 'flowTension' ? force : 0);
     upLines.forEach((l, i) => { // the yarn leaves the Guide Roller and runs up through the detector
       const e = yarns[i].end, w = D.winder[i], b = l.geometry.attributes.instanceStart.data;
       l.visible = up > 0 && time < WIND.start; if (!l.visible) return;
-      b.array.set([e.x, e.y, e.z, e.x + (w.trav - e.x) * up, e.y + (0.7 - e.y) * up, e.z + (w.z - e.z) * up]); b.needsUpdate = true;
+      // through the ceramic guide: free of it (right) or pressed against it (left)
+      const gx = w.trav + 0.0065 - 0.0135 * force, gy = 0.267, a = clamp01(up / 0.14), c = clamp01((up - 0.14) / 0.86), mx = e.x + (gx - e.x) * a, my = e.y + (gy - e.y) * a, mz = e.z + (w.z - e.z) * a;
+      b.array.set([e.x, e.y, e.z, mx, my, mz, mx, my, mz, mx + (w.trav - gx) * c, my + (0.7 - gy) * c, mz]); b.needsUpdate = true;
     });
     if (fluff.visible) {
       const b = fluff.geometry.attributes.instanceStart.data;
@@ -625,13 +642,18 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       b.needsUpdate = true;
     }
     if (traceTag.visible) {
-      const g = trace.getContext('2d'), W = trace.width, H = trace.height, f = x => H * 0.62 + Math.sin(x * 0.05) * 7 + Math.sin(x * 0.131 + 1) * 5 + Math.sin(x * 0.37) * 3;
-      g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(9,20,38,.82)'; g.beginPath(); g.roundRect(0, 0, W, H, 14); g.fill();
-      g.fillStyle = '#fff'; g.font = '700 34px Helvetica, Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('Tension', 22, 32);
-      g.fillStyle = 'rgba(70,200,130,.28)'; g.fillRect(18, H * 0.62 - 32, W - 36, 64);
-      const n = (W - 60) * up; g.strokeStyle = '#ffd54a'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
-      for (let x = 0; x <= n; x += 4) g[x ? 'lineTo' : 'moveTo'](24 + x, f(x + time * 60)); g.stroke();
-      if (up > 0) { g.fillStyle = '#ff8a5c'; g.beginPath(); g.arc(24 + n, f(n + time * 60), 9, 0, 7); g.fill(); }
+      const g = trace.getContext('2d'), W = trace.width, H = trace.height, x0 = 62, x1 = W - 26, lo = 246, hi = 92, font = 'Helvetica, Arial, "Noto Sans Thai", "Noto Sans JP", sans-serif';
+      const now = time - from, span = 7, y = s => lo - (lo - hi) * signal(s), X = s => x1 - (now - s) / span * (x1 - x0);
+      g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(9,20,38,.88)'; g.beginPath(); g.roundRect(0, 0, W, H, 14); g.fill();
+      g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '700 32px ' + font; g.fillText('Strain Gauge', 22, 34);
+      g.textAlign = 'right'; g.font = '700 28px ' + font; g.fillStyle = force > 0.5 ? '#ff9a6b' : '#a9bdd6'; g.fillText(t(force > 0.5 ? 'flowGaugeOn' : 'flowGaugeOff'), W - 22, 34);
+      for (let s = Math.max(0, now - span); s < now; s += 0.05) if (press(s) > 0.5) { g.fillStyle = 'rgba(255,122,70,.2)'; g.fillRect(X(s), 70, 0.05 / span * (x1 - x0) + 1, lo - 70); } // while the yarn presses
+      g.strokeStyle = '#8fa6c4'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, 66); g.lineTo(x0, lo + 8); g.lineTo(x1, lo + 8); g.stroke();
+      g.save(); g.translate(34, (66 + lo) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillStyle = '#cfe0f7'; g.font = '700 26px ' + font; g.fillText('Volt', 0, 0); g.restore();
+      g.strokeStyle = '#ffd54a'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath();
+      const s0 = Math.max(0, now - span); g.moveTo(X(s0), y(s0)); for (let s = s0; s < now; s += 0.04) g.lineTo(X(s), y(s)); g.lineTo(x1, y(Math.max(0, now))); g.stroke();
+      g.fillStyle = '#ff8a5c'; g.beginPath(); g.arc(x1, y(Math.max(0, now)), 10, 0, 7); g.fill();
+      g.textAlign = 'left'; g.fillStyle = '#a9bdd6'; g.font = '25px ' + font; g.fillText(t('flowGaugeNote'), 22, H - 32);
       traceTex.needsUpdate = true;
     }
   }
@@ -919,7 +941,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const ofrMat = solid(0xdfe8f5);
   const partMat = solid(0x6f9fd8), touchMat = solid(0xf6f1e4); partMat.transparent = true; partMat.opacity = 0.62; partMat.depthWrite = false; // touchMat: the pieces the yarn touches
   const shiftMat = solid(0x35d07f), armMat = solid(0xff5a4d), boxMat = new THREE.MeshLambertMaterial({ color: 0x4aa3ff, emissive: 0x1d5fae, transparent: true, opacity: 0.4, depthWrite: false });
-  const focusOf = n => /^(MPT_|Roller_Bail_)/.test(n) ? boxMat : /^(Yarn_Shift_Guide|Shift_)/.test(n) ? shiftMat : /^(Yarn_Change_|Threading_Guide|Swing_Arm)/.test(n) ? armMat : /^(SlitGuide_Slit_Blades|SeparateBar_Pins_x5|IGR_Roll|Tension_Detector_(Ceramic|Slit)|Guide_Roller_(Front|Rear)_)/.test(n) ? touchMat : /^(SlitGuide|SeparateBar|IGR|Tension_Detector|Guide_Roller)_/.test(n) ? partMat : n.startsWith('Pusher_') ? pushMat : /^Hanetora_(Blade|Ceramic)_Lower/.test(n) ? lowMat : /^Hanetora_(Blade|Ceramic)_Upper/.test(n) ? upMat : focusMat;
+  const focusOf = n => n.startsWith('Tension_Detector_Board') ? gaugeMat : /^(MPT_|Roller_Bail_)/.test(n) ? boxMat : /^(Yarn_Shift_Guide|Shift_)/.test(n) ? shiftMat : /^(Yarn_Change_|Threading_Guide|Swing_Arm)/.test(n) ? armMat : /^(SlitGuide_Slit_Blades|SeparateBar_Pins_x5|IGR_Roll|Tension_Detector_(Ceramic|Slit)|Guide_Roller_(Front|Rear)_)/.test(n) ? touchMat : /^(SlitGuide|SeparateBar|IGR|Tension_Detector|Guide_Roller)_/.test(n) ? partMat : n.startsWith('Pusher_') ? pushMat : /^Hanetora_(Blade|Ceramic)_Lower/.test(n) ? lowMat : /^Hanetora_(Blade|Ceramic)_Upper/.test(n) ? upMat : focusMat;
   let focusNow = null;
   function setFocus(key) {
     if (key === focusNow || !ghosts) return;
@@ -943,13 +965,16 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   const chips = STAGES.map((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.addEventListener('click', () => { if (!running) start(); if (time < s.start) time = s.start; follow = true; view = i; hold = !s.go; }); // the steps of the cop change run on one after another
+    b.addEventListener('click', () => { if (!running) start(); jump(s.start); follow = true; }); // plays on from this stage
     list.appendChild(b);
     return b;
   });
   const note = document.createElement('div');
   note.className = 'flow-note';
-  bar.append(play, list, note);
+  const again = document.createElement('button'), sound = document.createElement('button'), tools = document.createElement('div');
+  again.className = sound.className = 'btn'; again.type = sound.type = 'button'; again.id = 'flowAgain'; sound.id = 'flowSound'; tools.className = 'flow-tools';
+  tools.append(again, sound);
+  bar.append(play, tools, list, note);
   const cap = document.createElement('div');
   cap.id = 'flowCap';
   const capB = document.createElement('b'), capP = document.createElement('p');
@@ -1011,18 +1036,36 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     play.textContent = running ? t('flowStop') : t('flowPlay');
     chips.forEach((b, i) => { b.textContent = t(STAGES[i].key); });
     note.textContent = t('flowNote');
+    again.textContent = t('flowAgain');
+    const v = voice.has(); sound.disabled = !v; sound.classList.toggle('off', !v || !voice.on); sound.setAttribute('aria-pressed', v && voice.on);
+    sound.textContent = t(!v ? 'flowNoVoice' : voice.on ? 'flowSoundOn' : 'flowSoundOff');
   };
 
   let tags = null;                                                     // machine names; left out in close-ups
-  let running = false, time = 0, view = -1, follow = false, hold = false;
+  let running = false, time = 0, view = -1, follow = false;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function start() {
-    running = true; time = 0; traPhase = 0; view = -1; follow = !calm; hold = false;
+    running = true; time = 0; traPhase = 0; view = -1; follow = !calm; told = '';
     setGhost(true); group.visible = true;
     if (!tags) { tags = []; scene.traverse(o => { if (o.isSprite && o.material.sizeAttenuation === false) tags.push([o, o.visible]); }); }
     bar.classList.add('on'); bar.parentElement.classList.add('flowing'); text();
   }
+  // Goes to a moment of the simulation and plays on from there.
+  function jump(s) { time = s; traPhase = Math.max(0, s - WIND.start) * 0.16; told = ''; }
+  // Every stage is read aloud once; a stage shorter than its text runs slower, so that picture and voice end together.
+  let told = '', slow = 1;
+  function tell(dt) {
+    const i = stageAt(time), s = STAGES[i];
+    if (told !== s.key) {
+      told = s.key;
+      const sec = voice.say(t(s.key) + '. ' + t(s.key + 'Text'));
+      slow = Math.min(1, Math.max(0.3, (s.start + s.dur - time) / (sec + 0.8)));
+    }
+    const next = time + dt * (voice.busy ? slow : 1);
+    return voice.busy && time < sum && next >= s.start + s.dur ? time : next;
+  }
   function stop() {
+    voice.stop(); setGauge(0);
     running = false; follow = false;
     group.visible = false; focusNow = null; setGhost(false);
     tags?.forEach(([o, v]) => { o.visible = v; }); tags = null;
@@ -1036,10 +1079,16 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     stop();
     camera.position.copy(homeView().pos); controls.target.copy(homeView().target);
   });
-  const release = () => { follow = hold = false; };
+  again.addEventListener('click', () => { // from the first stage, with the camera where it was at the start
+    jump(0); follow = !calm;
+    camera.position.copy(homeView().pos); controls.target.copy(homeView().target);
+  });
+  sound.addEventListener('click', () => { voice.on = !voice.on; told = ''; text(); });
+  voice.ready(text);
+  const release = () => { follow = false; };
   controls.addEventListener('start', release); // the visitor takes over the camera
   document.getElementById('btnResetView')?.addEventListener('click', release);
-  document.addEventListener('langchange', text);
+  document.addEventListener('langchange', () => { told = ''; text(); });
   text();
   bar.hidden = false;
 
@@ -1048,7 +1097,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
 
   function moveCamera(dt) {
     if (!follow) return;
-    if (!hold) view = time > sum ? -1 : stageAt(time);
+    view = time > sum ? -1 : stageAt(time);
     if (view < 0) { goal.copy(homeView().target); eye.copy(homeView().pos); }
     else {
       const s = STAGES[view];
@@ -1062,13 +1111,13 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
 
   function frame(dt) {
     if (!running) return;
-    time += dt;
+    time = frozen ? time : tell(dt);
     const f = i => clamp01((time - STAGES[i].start) / STAGES[i].dur);
     const now = stageAt(time);
-    chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === (hold ? view : now)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    const shown = STAGES[hold ? view : now].key;
+    chips.forEach((b, i) => { b.classList.toggle('done', i <= now); if (i === now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    const shown = STAGES[now].key;
     caption(shown); setFocus(shown); drawGuides(shown); drawRolls(shown); drawParts(shown);
-    const near = follow && STAGES[hold ? view : now].dist < 2.4; tags?.forEach(([o, v]) => { o.visible = v && !near; });
+    const near = follow && STAGES[now].dist < 2.4; tags?.forEach(([o, v]) => { o.visible = v && !near; });
     neckGroup.visible = shown === 'flowNeck'; if (neckGroup.visible) { drawNeck(); neckGroup.userData.halo.scale.setScalar(0.085 * (1 + 0.06 * Math.sin(time * 4))); }
     moveCamera(dt);
 
@@ -1100,7 +1149,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     });
     screwMesh.instanceMatrix.needsUpdate = true;
     screwMesh.instanceColor.needsUpdate = true;
-    const zoneNow = (hold ? view : now) - at('flowC1');
+    const zoneNow = now - at('flowC1');
     zoneMarks.forEach((z, i) => { z.ring.material.opacity = zoneNow === i ? 0.13 : 0.03; z.tag.visible = zoneNow >= 0 && zoneNow < 4; z.tag.material.opacity = zoneNow === i ? 1 : 0.55; });
 
     for (const p of tubes) {
@@ -1116,7 +1165,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     drawDirt(shown, melt);
     packMat.uniforms.beat.value = time * 5;
 
-    const c0 = at('flowCoolHeat'), coolNow = (hold ? view : now) - c0;
+    const c0 = at('flowCoolHeat'), coolNow = now - c0;
     const fk = f(c0) * K_AIR + f(c0 + 1) * (K_SET - K_AIR) + f(c0 + 2) * (1 - K_SET);
     const ak = clamp01((time - STAGES[c0].start - 3) / 4); // the air is already blowing when the filaments reach it
     airMat.dashOffset = -time * 0.55;
@@ -1144,7 +1193,10 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     let yk = 0;
     for (const s of STAGES) if (s.yarn && time > s.start) yk += (s.yarn - yk) * clamp01((time - s.start) / (s.dur * (s.run || 0.45))); // reaches the guide early, then the camera stays
     yarnMat.dashOffset = -time * 1.6;
-    for (const y of yarns) { y.line.geometry.instanceCount = Math.floor(yk * y.line.userData.count); y.line.visible = yk > 0; }
+    for (const y of yarns) { // the four yarns differ in length: they are kept in step up to the Slit Guide, and all run through to the Winder from there
+      const a = yarns[0].slit, k = yk < a ? yk * y.slit / a : y.slit + (yk - a) / (1 - a) * (1 - y.slit);
+      y.line.geometry.instanceCount = Math.round(k * y.line.userData.count); y.line.visible = yk > 0;
+    }
 
     // winding: the package grows, the yarn is traversed over its width
     let w = time - WIND.start; const on = w > 0, first = WIND.dur + DOFF.dur;
@@ -1238,7 +1290,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     frozen = q.has('hold');
     const settle = () => { follow = !q.has('cam'); for (let i = 0; i < 60; i++) moveCamera(0.2); };
     window.flowGhosts = () => [ghosts.length, ghosts.filter(g => g.small).length];
-    if (frozen) { settle(); window.flowSeek = s => { time = s; traPhase = Math.max(0, s - WIND.start) * 0.16; settle(); }; }
+    if (frozen) { settle(); window.flowSeek = s => { jump(s); settle(); }; }
   }
   return dt => frame(frozen ? 0 : dt);
 }
