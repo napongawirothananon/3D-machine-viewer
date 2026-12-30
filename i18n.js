@@ -1,3 +1,4 @@
+import { mountBear } from './bear.js?v=20261230a';
 // All interface text for the viewer pages. Edit wording here only.
 // Languages: th = ไทย, en = English, ja = 日本語.
 // Each key in STRINGS.th must also exist in en and ja; applyLang() falls back to th.
@@ -10,7 +11,7 @@ export const LANGS = [
 
 export const STRINGS = {
   th: {
-    siteTitle: 'ห้องดูเครื่องจักร 3D',
+    siteTitle: '3D Model',
     navHome: 'หน้าแรก',
     goOverview: 'ภาพรวม',
     overviewTitle: 'ภาพรวม: Chip → Spinning Zone → Winding Zone',
@@ -197,7 +198,7 @@ export const STRINGS = {
     noteHeatBox: 'โมเดลนี้ทำจากรูปถ่ายและคลิป ยังไม่มีแบบ ขนาดส่วนใหญ่เป็นค่าประมาณ (ASSUMED)',
   },
   en: {
-    siteTitle: '3D Machine Room',
+    siteTitle: '3D Model',
     navHome: 'Home',
     goOverview: 'Overview',
     overviewTitle: 'Overview: Chip → Spinning Zone → Winding Zone',
@@ -379,7 +380,7 @@ export const STRINGS = {
     homeFoot: 'Models made for learning. Unconfirmed values are labelled ASSUMED.',
   },
   ja: {
-    siteTitle: '3D機械ルーム',
+    siteTitle: '3D Model',
     navHome: 'ホーム',
     goOverview: '全体表示',
     overviewTitle: '全体: Chip → Spinning Zone → Winding Zone',
@@ -614,12 +615,13 @@ const ZONES = [
 ];
 const SPAN = { 'overview.html': [0, 6], 'spinning.html': [0, 4], 'winding.html': [5, 6] }; // stations shown on pages with several machines
 export function mountLangPicker() {
+  mountBear();
   const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here), [from, to] = SPAN[here] || [0, at];
   document.querySelectorAll('[data-zone-nav]').forEach(nav => {
     nav.closest('header').after(nav); // its own bar under the header
     ZONES.forEach(([href, name, icon], i) => {
       const on = i >= from && i <= to ? ' class="on"' : '';
-      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261229zg"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
+      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261230a"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
     });
     const cur = nav.querySelector('[aria-current]');
     if (cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;

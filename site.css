@@ -27,7 +27,7 @@ a { color: var(--blue); }
   background: var(--white); color: var(--ink);
   border-bottom: 1px solid var(--rule);
 }
-.topbar .brand { font-weight: 600; font-size: 17px; letter-spacing: 0.01em; color: var(--blue); text-decoration: none; }
+.topbar .brand { font-weight: 700; font-size: 21px; letter-spacing: 0.01em; color: var(--blue); text-decoration: none; }
 .topbar .page { font-size: 15px; opacity: 0.9; }
 .topbar .spacer { flex: 1; }
 .topbar a.nav { color: var(--ink); font-size: 14px; text-decoration: none; opacity: 0.9; }
@@ -186,7 +186,7 @@ main.home section + section { margin-top: 48px; }
 }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 32px); }
-  .home-page .topbar { gap: 6px; padding-inline: 16px; } .home-page .topbar .brand { font-size: 16px; }
+  .home-page .topbar { gap: 6px; padding-inline: 16px; } .home-page .topbar .brand { font-size: 18px; }
   .pfy-band .wrap > div { width: auto; }
   .fil-art { position: static; display: block; width: 100%; height: 110px; }
   .pfy-band .wrap { padding-block: 36px 20px; }

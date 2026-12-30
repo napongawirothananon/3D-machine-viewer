@@ -5,9 +5,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { toneModel } from './tone.js?v=20261230a';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { t, applyLang, mountLangPicker } from './i18n.js?v=20261229zg';
-import { initFlow } from './flow.js?v=20261229zg';
+import { t, applyLang, mountLangPicker } from './i18n.js?v=20261230a';
+import { initFlow } from './flow.js?v=20261230a';
 
 const body = document.body;
 const MACHINES = body.dataset.models
@@ -412,6 +413,7 @@ async function loadModel(m) {
   const root = parts[0].scene;
   for (let i = 1; i < parts.length; i++) root.add(...parts[i].scene.children);
   root.name = m.key;
+  toneModel(root);
   root.position.set(...(m.offset || [0, 0, 0]));
   root.rotation.y = m.rotY || 0; // optional turn about the vertical axis (overview only)
   scene.add(root);
