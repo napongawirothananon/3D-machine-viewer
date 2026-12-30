@@ -1,4 +1,4 @@
-import { mountBear } from './bear.js?v=20261230a';
+import { mountBear } from './bear.js?v=20261230b';
 // All interface text for the viewer pages. Edit wording here only.
 // Languages: th = ไทย, en = English, ja = 日本語.
 // Each key in STRINGS.th must also exist in en and ja; applyLang() falls back to th.
@@ -603,26 +603,33 @@ const FLAG = {
   ja: '<path fill="#fff" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="6.4" fill="#bc002d"/><circle cx="12" cy="12" r="11.5" fill="none" stroke="#c9ced6"/>',
 };
 // Builds the language switch into every [data-lang-slot] and the machine buttons into [data-zone-nav].
-// Machines in the order the material passes them, each with a line icon (24 x 24).
+// Machines in the order the material passes them, each with a small picture of its model and what it does.
 const ZONES = [
-  ['microsuper.html', 'Micro Super', '<path d="M3 4h7v4L8 11v3H5v-3L3 8zM14 4h7v4l-2 3v3h-3v-3l-2-3zM6.500 14l5.500 5 5.500-5M12 19v2.500"/>'],
-  ['extruder.html', 'Extruder', '<path d="M4 8h14v8H4zM18 10.500h4v3h-4M6.500 8l3 8M10.500 8l3 8M14.500 8l3 8M5 8V4h4v4M6 16v4M16 16v4"/>'],
-  ['heatbox.html', 'Heat Box', '<path d="M3 5h18v14H3zM8 8.500c-1.500 2 1.500 5 0 7M12 8.500c-1.500 2 1.500 5 0 7M16 8.500c-1.500 2 1.500 5 0 7"/>'],
-  ['pack.html', 'Pack', '<path d="M5 5.500v6.500c0 3.300 14 3.300 14 0V5.500M8.500 17v4M12 17.500V22M15.500 17v4"/><ellipse cx="12" cy="5.500" rx="7" ry="2.700"/>'],
-  ['chimney.html', 'Chimney', '<path d="M9 2.500v19M19 2.500v19M12.500 2.500v19M15.500 2.500v19M2 7h4.500M2 12h4.500M2 17h4.500M5 5.500L6.500 7 5 8.500M5 10.500L6.500 12 5 13.500M5 15.500L6.500 17 5 18.500"/>'],
-  ['takeup.html', 'Take Up', '<circle cx="8" cy="8" r="4.200"/><circle cx="16" cy="16.500" r="4.200"/><path d="M3.800 2v6M12.200 8c0 4-.4 5-.4 8.500M20.200 16.500V22"/>'],
-  ['winder.html', 'Winder', '<path d="M5 5.500h14v13H5zM2 9.500h3v5H2zM19 9.500h3v5h-3zM5 9l14-3.500M5 13.500L19 9M5 18l14-4.500M12 18.500l7-1"/>'],
-];
-const SPAN = { 'overview.html': [0, 6], 'spinning.html': [0, 4], 'winding.html': [5, 6] }; // stations shown on pages with several machines
+  ['microsuper', 'Micro Super', { th: 'ผสมเม็ด Chip', en: 'Blends chips', ja: 'Chip を混合' }],
+  ['extruder', 'Extruder', { th: 'หลอมเป็น Polymer', en: 'Melts to polymer', ja: 'ポリマーに溶融' }],
+  ['heatbox', 'Heat Box', { th: 'รักษาความร้อน', en: 'Keeps the heat', ja: '保温' }],
+  ['pack', 'Pack', { th: 'ฉีดเป็นเส้นใย', en: 'Spins filaments', ja: '紡糸' }],
+  ['chimney', 'Chimney', { th: 'เป่าลมเย็น', en: 'Cools with air', ja: '冷却' }],
+  ['takeup', 'Take Up', { th: 'ดึงยืดเส้นด้าย', en: 'Draws the yarn', ja: '延伸' }],
+  ['winder', 'Winder', { th: 'พันเป็นลูกด้าย', en: 'Winds packages', ja: '巻取り' }],
+].map(([id, name, does]) => [id + '.html', name, id, does]);
+// The material under the machines, 100 units each: chips, melt, filaments that cool, one yarn.
+const THREAD = (() => {
+  const ys = [1.5, 3.75, 6, 8.25, 10.5], fil = ys.map(y => `M362 6C384 6 384 ${y} 404 ${y}H520C556 ${y} 566 6 598 6`).join('');
+  return `<svg class="thread" viewBox="0 0 700 12" preserveAspectRatio="none" aria-hidden="true"><defs>
+   <linearGradient id="zt-m" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="190" y2="0"><stop stop-color="#ff7d3c" stop-opacity="0"/><stop offset="1" stop-color="#ff7d3c"/></linearGradient>
+   <linearGradient id="zt-c" gradientUnits="userSpaceOnUse" x1="110" y1="0" x2="180" y2="0"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffb48a" stop-opacity="0"/></linearGradient>
+   <linearGradient id="zt-f" gradientUnits="userSpaceOnUse" x1="390" y1="0" x2="490" y2="0"><stop stop-color="#ff7d3c"/><stop offset="1" stop-color="#d5e8ff"/></linearGradient></defs>
+   <path class="chip" d="M4 6.010L180 6" stroke="url(#zt-c)"/><path d="M120 6.010L366 6" stroke="url(#zt-m)" stroke-width="5"/><path d="${fil}" stroke="url(#zt-f)" stroke-width="1.300"/><path d="M594 6H700" stroke="#fff" stroke-width="3"/><path class="run" d="M150 6H366M596 6H700"/></svg>`;
+})();
 export function mountLangPicker() {
   mountBear();
-  const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here), [from, to] = SPAN[here] || [0, at];
+  const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here);
   document.querySelectorAll('[data-zone-nav]').forEach(nav => {
     nav.closest('header').after(nav); // its own bar under the header
-    ZONES.forEach(([href, name, icon], i) => {
-      const on = i >= from && i <= to ? ' class="on"' : '';
-      nav.insertAdjacentHTML('beforeend', `${i ? `<span aria-hidden="true"${i > from ? on : ''}></span>` : ''}<a href="${href}?v=20261230a"${on}${i === at ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i>${name}</a>`);
-    });
+    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230b"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230b" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
+    const does = () => nav.querySelectorAll('small').forEach((e, i) => { e.textContent = ZONES[i][3][document.documentElement.lang] || ZONES[i][3].th; });
+    document.addEventListener('langchange', does); does();
     const cur = nav.querySelector('[aria-current]');
     if (cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
   });

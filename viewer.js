@@ -5,10 +5,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { toneModel } from './tone.js?v=20261230a';
+import { toneModel } from './tone.js?v=20261230b';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { t, applyLang, mountLangPicker } from './i18n.js?v=20261230a';
-import { initFlow } from './flow.js?v=20261230a';
+import { t, applyLang, mountLangPicker } from './i18n.js?v=20261230b';
+import { initFlow } from './flow.js?v=20261230b';
 
 const body = document.body;
 const MACHINES = body.dataset.models
