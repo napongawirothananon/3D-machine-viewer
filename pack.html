@@ -4,32 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pack Spinning 2X1184 · 3D</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261230h">
+<link rel="stylesheet" href="site.css?v=20261230i">
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "./lib/three/three.module.min.js",
+    "three/addons/": "./lib/three/addons/"
   }
 }
 </script>
 </head>
-<body data-machine="pack" data-model="models/pack.glb?v=20261230h" data-label="Pack Spinning 2X1184" data-fit="3">
+<body data-machine="pack" data-model="models/pack.glb?v=20261230i" data-label="Pack Spinning 2X1184" data-fit="3">
 <header class="topbar machine-top">
-  <a class="brand" href="index.html?v=20261230h" data-i18n="siteTitle"></a>
+  <a class="brand" href="index.html?v=20261230i" data-i18n="siteTitle"></a>
   <span class="page">Pack Spinning 2X1184</span>
   <span class="spacer"></span>
   <nav class="zone-nav" aria-label="Zones" data-zone-nav></nav>
-  <a class="nav" href="index.html?v=20261230h" data-i18n="navHome"></a>
+  <a class="nav" href="index.html?v=20261230i" data-i18n="navHome"></a>
   <span data-lang-slot></span>
 </header>
 
 <div class="machine-page">
   <div id="view">
-    <div id="status">...</div>
+    <div id="status">กำลังโหลด / Loading / 読み込み中</div>
     <div id="hint" data-i18n="hintMouse"></div>
   </div>
   <aside id="side">
@@ -46,6 +43,6 @@
 </div>
 <div id="menu"></div>
 
-<script type="module" src="viewer.js?v=20261230h"></script>
+<script type="module" src="viewer.js?v=20261230i" onerror="document.getElementById('status').textContent='โหลดหน้านี้ไม่สำเร็จ กด Ctrl+F5 เพื่อลองใหม่ / Could not load. Press Ctrl+F5 / 読み込めません。Ctrl+F5 を押してください'"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 // Reads the captions of the flow simulation aloud: one recording for each stage and language (voice/<lang>/<stage>.mp3, lengths in voice/len.js).
 // Made from the captions by tools outside this site; Thai voice Capy Nano TTS, English and Japanese voice Kokoro-82M (both Apache-2.0).
-import { getLang } from './i18n.js?v=20261230h';
-import { LEN } from './voice/len.js?v=20261230h';
+import { getLang } from './i18n.js?v=20261230i';
+import { LEN } from './voice/len.js?v=20261230i';
 
-const V = '?v=20261230h', url = (lang, key) => `voice/${lang}/${key}.mp3${V}`;
+const V = '?v=20261230i', url = (lang, key) => `voice/${lang}/${key}.mp3${V}`;
 const el = new Audio(), next = new Audio(); next.preload = 'auto';
 let on = localStorage.getItem('flowVoice') !== 'off', now = null, waiting = false, timer = 0; // waiting: the browser wants a click before it plays sound
 
