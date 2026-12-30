@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261230e';
-import { voice } from './voice.js?v=20261230e';
+import { t, canFull, isFull, toggleFull } from './i18n.js?v=20261230f';
+import { voice } from './voice.js?v=20261230f';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -973,8 +973,11 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
   note.className = 'flow-note';
   const again = document.createElement('button'), sound = document.createElement('button'), tools = document.createElement('div');
   again.className = sound.className = 'btn'; again.type = sound.type = 'button'; again.id = 'flowAgain'; sound.id = 'flowSound'; tools.className = 'flow-tools';
-  tools.append(again, sound);
-  bar.append(play, tools, list, note);
+  const full = document.createElement('button'); full.className = 'btn'; full.type = 'button'; full.id = 'flowFull'; full.hidden = !canFull;
+  full.addEventListener('click', toggleFull);
+  document.addEventListener('fullscreenchange', () => text());
+  tools.append(again, sound, full);
+  bar.append(play, tools, list); list.append(note);
   const cap = document.createElement('div');
   cap.id = 'flowCap';
   const capB = document.createElement('b'), capP = document.createElement('p');
@@ -1036,18 +1039,33 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     play.textContent = running ? t('flowStop') : t('flowPlay');
     chips.forEach((b, i) => { b.textContent = t(STAGES[i].key); });
     note.textContent = t('flowNote');
-    again.textContent = t('flowAgain');
+    again.textContent = t('flowAgain'); full.textContent = t(isFull() ? 'flowFullOff' : 'flowFullOn'); full.classList.toggle('off', isFull());
     sound.classList.toggle('off', !voice.on); sound.setAttribute('aria-pressed', voice.on); sound.textContent = t(voice.on ? 'flowSoundOn' : 'flowSoundOff');
   };
 
   let tags = null;                                                     // machine names; left out in close-ups
   let running = false, time = 0, view = -1, follow = false;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // While it plays the model gets the room: the list of parts slides away and, on a low screen, the machine menu too (site.css). Both come back afterwards.
+  const page = bar.closest('.machine-page'); let hadSide = false;
+  function stagePage(playing) {
+    document.body.classList.toggle('flow-on', playing);
+    if (playing) { hadSide = !page.classList.contains('side-off'); page.classList.add('side-off'); } else if (hadSide) page.classList.remove('side-off');
+    dispatchEvent(new Event('resize'));
+  }
+  // Free room between the panel on the left, the buttons on the right and the text below; the picture is centred in it.
+  function fitPage(w, h) {
+    const capH = cap.offsetHeight + 24, room = h - capH - 24;
+    if (!panel.hidden) { panel.style.zoom = 1; const z = Math.min(1, room / panel.offsetHeight); if (z < 1) panel.style.zoom = z.toFixed(3); }
+    const left = panel.hidden ? 0 : panel.getBoundingClientRect().width + 12, right = bar.offsetWidth + 36;
+    free = { x: (right - left) / 2, y: capH / 2, k: Math.max(1, 0.72 * h / (h - capH), 0.52 * w / (w - left - right)) };
+  }
+  let free = { x: 0, y: 0, k: 1 }, fitKey = '';
   function start() {
     running = true; time = 0; traPhase = 0; view = -1; follow = !calm; told = '';
     setGhost(true); group.visible = true;
     if (!tags) { tags = []; scene.traverse(o => { if (o.isSprite && o.material.sizeAttenuation === false) tags.push([o, o.visible]); }); }
-    bar.classList.add('on'); bar.parentElement.classList.add('flowing'); text();
+    bar.classList.add('on'); bar.parentElement.classList.add('flowing'); stagePage(true); text();
   }
   // Goes to a moment of the simulation and plays on from there.
   function jump(s) { time = s; traPhase = Math.max(0, s - WIND.start) * 0.16; told = ''; }
@@ -1070,7 +1088,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     tags?.forEach(([o, v]) => { o.visible = v; }); tags = null;
     setBox('L', 0); setBox('R', 0); setRiders(0, 0, 0, 0); setTurret(0, 0, 0); setBlades(0, 0, 0);
     camera.clearViewOffset();
-    bar.classList.remove('on'); bar.parentElement.classList.remove('flowing'); chips.forEach(b => b.removeAttribute('aria-current'));
+    bar.classList.remove('on'); bar.parentElement.classList.remove('flowing'); stagePage(false); chips.forEach(b => b.removeAttribute('aria-current'));
     text();
   }
   play.addEventListener('click', () => {
@@ -1100,7 +1118,7 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     else {
       const s = STAGES[view];
       goal.fromArray(s.at);
-      eye.fromArray(s.dir || [-0.72, 0.28, 0.64]).normalize().multiplyScalar(s.dist * Math.max(1, 1.35 / camera.aspect)).add(goal);
+      eye.fromArray(s.dir || [-0.72, 0.28, 0.64]).normalize().multiplyScalar(s.dist * Math.max(1, 1.35 / camera.aspect) * free.k).add(goal);
     }
     const k = calm ? 1 : 1 - Math.exp(-dt * 1.8);
     controls.target.lerp(goal, k);
@@ -1274,9 +1292,11 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
     setBlades(traPhase, bailY - home - D.trPose.L, bailY - home - D.trPose.R);
     renderer.getSize(tmp);
     for (const m of lineMats) m.resolution.set(tmp.x, tmp.y);
-    // keep the picture clear of the stage list on the right
-    // and of the Godet panel on the left and the text below
-    if (tmp.x > 760) camera.setViewOffset(tmp.x, tmp.y, panel.hidden ? 125 : -(panel.offsetWidth - 230) / 2, shown === 'flowTraverse' || !panel.hidden ? 70 : 0, tmp.x, tmp.y); else camera.clearViewOffset();
+    if (tmp.x > 760) {
+      const key = [tmp.x, tmp.y, shown, document.documentElement.lang].join(); // measured again only when something changed
+      if (key !== fitKey) { fitKey = key; fitPage(tmp.x, tmp.y); }
+      camera.setViewOffset(tmp.x, tmp.y, free.x, free.y, tmp.x, tmp.y);
+    } else { free = { x: 0, y: 0, k: 1 }; fitKey = ''; panel.style.zoom = 1; camera.clearViewOffset(); }
   }
 
   // review hook: ?flow=12 starts the simulation 12 s in and holds it there

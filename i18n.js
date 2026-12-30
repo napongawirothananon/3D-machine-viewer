@@ -1,4 +1,4 @@
-import { mountBear } from './bear.js?v=20261230e';
+import { mountBear } from './bear.js?v=20261230f';
 // All interface text for the viewer pages. Edit wording here only.
 // Languages: th = ไทย, en = English, ja = 日本語.
 // Each key in STRINGS.th must also exist in en and ja; applyLang() falls back to th.
@@ -134,9 +134,11 @@ export const STRINGS = {
     flow2GRText: 'เส้นด้ายพันรอบลูกกลิ้งคู่ของ 2GR ซึ่งหมุนเร็วกว่า 1GR เล็กน้อย จึงตึงและวิ่งนิ่ง ผิว 2GR ร้อนกว่า 1GR ทำให้เส้นด้ายนิ่มพร้อมถูกดึงยืด',
     flowLayers: 'ชั้นใน Pack จากบนลงล่าง',
     flowLayersNote: 'ภาพผ่าครึ่งตามไฟล์ Pack สีของชิ้นส่วนใส่ไว้ให้แยกชั้นง่าย ไม่ใช่สีจริง',
-    flowAgain: 'เริ่มวิดีโอใหม่',
-    flowSoundOn: 'ปิดเสียงบรรยาย',
-    flowSoundOff: 'เปิดเสียงบรรยาย',
+    flowAgain: 'เริ่มใหม่',
+    flowSoundOn: 'ปิดเสียง',
+    flowSoundOff: 'เปิดเสียง',
+    flowFullOn: 'เต็มหน้าจอ',
+    flowFullOff: 'ออกเต็มจอ',
     flowPlay: 'ดูการไหล: Chip → ลูกด้าย',
     flowStop: 'หยุด',
     flowChip: 'Chip เข้า Micro Super',
@@ -307,9 +309,11 @@ export const STRINGS = {
     flow2GRText: 'The yarns wrap around the pair of 2GR rolls, which turn slightly faster than 1GR, so the yarn stays tight and steady. 2GR is hotter than 1GR and softens the yarn, ready to be drawn.',
     flowLayers: 'Layers of the Pack, top to bottom',
     flowLayersNote: 'Section from the Pack file. The part colours only help to tell the layers apart.',
-    flowAgain: 'Restart video',
-    flowSoundOn: 'Turn voice off',
-    flowSoundOff: 'Turn voice on',
+    flowAgain: 'Restart',
+    flowSoundOn: 'Voice off',
+    flowSoundOff: 'Voice on',
+    flowFullOn: 'Full screen',
+    flowFullOff: 'Exit full screen',
     flowPlay: 'Watch the flow: chip to yarn',
     flowStop: 'Stop',
     flowChip: 'Chip into Micro Super',
@@ -495,9 +499,11 @@ export const STRINGS = {
     flow2GRText: '糸は 1GR より少し速い 2GR の 2 個のローラーに巻き付き、張って安定します。2GR は 1GR より熱く、糸を延伸できる柔らかさにします。',
     flowLayers: 'Pack の層 (上から下へ)',
     flowLayersNote: 'Pack ファイルの断面図です。色は層を見分けるためのもので、実際の色ではありません。',
-    flowAgain: '最初から再生',
-    flowSoundOn: '音声をオフ',
-    flowSoundOff: '音声をオン',
+    flowAgain: '最初から',
+    flowSoundOn: '音声オフ',
+    flowSoundOff: '音声オン',
+    flowFullOn: '全画面',
+    flowFullOff: '全画面を終了',
     flowPlay: '流れを見る：チップから糸へ',
     flowStop: '停止',
     flowChip: 'チップを Micro Super へ',
@@ -640,12 +646,24 @@ const THREAD = (() => {
    <linearGradient id="zt-f" gradientUnits="userSpaceOnUse" x1="390" y1="0" x2="490" y2="0"><stop stop-color="#ff7d3c"/><stop offset="1" stop-color="#d5e8ff"/></linearGradient></defs>
    <path class="chip" d="M4 6.010L180 6" stroke="url(#zt-c)"/><path d="M120 6.010L366 6" stroke="url(#zt-m)" stroke-width="5"/><path d="${fil}" stroke="url(#zt-f)" stroke-width="1.300"/><path d="M594 6H700" stroke="#fff" stroke-width="3"/><path class="run" d="M150 6H366M596 6H700"/></svg>`;
 })();
+// Full screen: a button in the header of every page and the F key.
+export const canFull = !!document.documentElement.requestFullscreen;
+export const isFull = () => !!document.fullscreenElement;
+export const toggleFull = () => { if (isFull()) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+function mountFull() {
+  const slot = document.querySelector('[data-lang-slot]');
+  if (!canFull || !slot) return;
+  const b = document.createElement('button'), label = () => { b.textContent = t(isFull() ? 'flowFullOff' : 'flowFullOn'); b.title = b.textContent + ' (F)'; b.classList.toggle('off', isFull()); };
+  b.type = 'button'; b.className = 'btn full-btn'; b.addEventListener('click', toggleFull); slot.before(b); label();
+  document.addEventListener('fullscreenchange', label); document.addEventListener('langchange', label);
+  document.addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, textarea, select, [contenteditable]')) toggleFull(); });
+}
 export function mountLangPicker() {
-  mountBear();
+  mountBear(); mountFull();
   const here = location.pathname.split('/').pop(), at = ZONES.findIndex(z => z[0] === here);
   document.querySelectorAll('[data-zone-nav]').forEach(nav => {
     nav.closest('header').after(nav); // its own bar under the header
-    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230e"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230e" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
+    nav.innerHTML = `<div class="line">${ZONES.map(([href, name, id], i) => `<a href="${href}?v=20261230f"${i === at ? ' aria-current="page"' : ''}><img src="img/nav-${id}.webp?v=20261230f" alt="" width="62" height="52"><span><b>${name}</b><small></small></span></a>`).join('')}${THREAD}</div>`;
     const does = () => nav.querySelectorAll('small').forEach((e, i) => { e.textContent = ZONES[i][3][document.documentElement.lang] || ZONES[i][3].th; });
     document.addEventListener('langchange', does); does();
     const cur = nav.querySelector('[aria-current]');
