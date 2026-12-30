@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { t } from './i18n.js?v=20261230c';
-import { voice } from './voice.js?v=20261230c';
+import { t } from './i18n.js?v=20261230d';
+import { voice } from './voice.js?v=20261230d';
 
 const PACK_DIR = [-0.95, 0.2, 0.2];
 const SCREW_VIEW = { dist: 0.95, dir: [-0.93, 0.26, 0.26] };
@@ -1247,14 +1247,14 @@ export async function initFlow({ scene, camera, controls, renderer, components, 
       const tail = tails[k.i]; tail.visible = changing && cut && c < NEW_WIND + 1.2;
       if (tail.visible) { // the cut end runs back to the full package
         const P = pathAt(COPS.tf, COPS.tail, 1249 + 12 * (c - NEW_WIND) / 1.2), b = tail.geometry.attributes.instanceStart.data;
-        for (let j = 0; j < P.length - 1; j++) for (const e of [0, 1]) b.array.set([k.piv[0] + P[j + e][0], k.piv[1] + P[j + e][1], k.w.z + P[j + e][2]], j * 6 + e * 3);
+        for (let j = 0; j < P.length - 1; j++) for (const e of [0, 1]) b.array.set([k.piv[0] + P[j + e][0], k.piv[1] + P[j + e][2], k.w.z + P[j + e][1]], j * 6 + e * 3);
         b.needsUpdate = true;
       }
       if (changing && !cut) {
         const f = c < 8.9 ? 1066 + 27 * drop : c < 16.5 ? Math.max(1093, turnF) : arm > 0 ? 1235 + 8 * arm : 1201 + 25 * rise;
         q.length = 1;
-        const side = c < 8.9 ? Math.max(0, drag * 1.483 - 0.483) : 1; // the guide meets the yarn after a third of its way
-        for (const [x, y, z2] of pathAt(COPS.f, COPS.run, f)) q.push([k.piv[0] + x, k.piv[1] + y, k.w.z + z2 * side]);
+        const side = Math.max(0, (SHIFT * drag - (k.i % 2 ? 0.0934 : 0.0864)) / 0.1776); // the edge of the guide meets the yarn after a third of its way and pushes it from there on
+        for (const [x, z2, y] of pathAt(COPS.f, COPS.run, f)) q.push([k.piv[0] + x, k.piv[1] + y, k.w.z + z2 * side]); // in the file: across, along the Spindle, height
         while (q.length <= RUN) q.push(q[q.length - 1]);
       } else for (let j = 0, m = RUN + 1 - q.length; j < m; j++) { const g = j / (m - 1) * Math.PI / 2; q.push([k.w.bail[0] + Math.cos(g) * (BAIL + 0.002), by + Math.sin(g) * (BAIL + 0.002), zp]); }
       for (let j = 0; j < RUN; j++) { a.set(q[j], j * 6); a.set(q[j + 1], j * 6 + 3); }

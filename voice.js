@@ -1,5 +1,5 @@
 // Reads the captions of the flow simulation aloud with the voice of the visitor's own device (Web Speech API).
-import { getLang } from './i18n.js?v=20261230c';
+import { getLang } from './i18n.js?v=20261230d';
 
 const synth = window.speechSynthesis;
 const TAG = { th: 'th-TH', en: 'en-US', ja: 'ja-JP' };
